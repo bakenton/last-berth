@@ -145,7 +145,7 @@ function survey(G){
    relative to a courier (a freighter drinks more per trip, far less per ton).
    v4.46 (Nikita, 03.11, run 316286103: «ёмкость оверкил, никакая планета столько не добывает»): one Freighter VI held 130 799
    and carried ~1500 a year where a world makes 4–19 (up to ~120 with machines). Every class now grows GEN_CAP ×1.5 a
-   generation (v5.45 step 2: ×2.0 — far worlds make PROD_RING^ring more and the piles on their surfaces were 200-700 years of output; Claude — awaits Nikita, it undoes part of 03.11): a new generation buys speed and reach, the newest hull of a class carries about one world. */
+   generation (v5.45 step 2: ×2.0 — far worlds make PROD_RING^ring more and the piles on their surfaces were 200-700 years of output; Nikita 21.11 kept 2.0 for every generation: a jump only for the elder ones (1.5 up to IV, then x2.5-3.5; six variants) does not hold the bots' floor, because serial and bank never leave IV and rush and ark reach V too late. It undoes part of 03.11): a new generation buys speed and reach, the newest hull of a class carries about one world. */
 var HULL_BASE=[
   {key:'courier',  cap:70,  speed:1.70, metal:40,  fuel:14,  parts:0,  days:7,  reach:0, crew:8,  burn:1.0},
   {key:'hauler',   cap:240, speed:1.05, metal:100, fuel:45,  parts:26, parts0:0, days:13, reach:3, crew:20, burn:1.6},   // v4.49 (Nikita 04.11): Generation I — 100 metal (was 130), no parts (parts0; was 26)
@@ -397,7 +397,7 @@ var K={
      SURVEY_PRICE — food / metal / fuel of charting the ring AFTER the n-th (n = SECTORS.length, 1..6 → rings II..VII), by table like ARK_PRICE;
      parts and people stay on the old formulas. DRIVE_PRICE — metal and fuel Earth pays when the programme of generation II..VII starts (by driveLvl 0..5),
      on top of the parts. Past the table's end the last entry stands (surveyCost / drivePrice are safe past RING_LAST). */
-  SURVEY_PRICE:{food:[900,1400,2100,5200,9000,15000], metal:[300,410,580,1900,3500,5000], fuel:[350,520,760,1700,2900,4300]},
+  SURVEY_PRICE:{food:[900,1400,2100,5200,9000,15000], metal:[300,410,580,5200,9000,15000], fuel:[350,520,760,1700,2900,4300]},
   DRIVE_PRICE:{metal:[300,500,800,2200,3800,6000], fuel:[150,300,500,1300,2300,3900]},
   ARK_PRICE:{food:[1800,5200,11800,22000,34000,43000,48000], metal:[600,2000,6000,13000,24000,36000,45000]},
   ARK_HOLD:[
