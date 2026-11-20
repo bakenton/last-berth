@@ -2180,6 +2180,7 @@ function startDriveWhy(){ if(G.drive) return 'running';
   if((G.driveLvl||0)>=K.GEN_LAST) return 'genlast';   // v5.41
   if(settledCount(G)<driveReachFor(G)) return ['needsettled',{n:driveReachFor(G),r:settledCount(G)}];
   if(!driveHost()) return ['nohost',{n:K.DRIVE_POP}];
+  var sw=shortWhy(drivePrice(G),G.earth); if(sw[0]!=='ok') return sw;   // v5.45: metal and fuel of the launch — the same words as every other price
   return 'ok' }
 /* Nikita, 26.10: «непонятно что за программа двигателя» — a note that opens and closes any time; the choice stays between runs */
 function driveHelpOn(){ if(U.driveHelp===undefined){ U.driveHelp=false; try{ U.driveHelp=localStorage.getItem('lb.driveHelp')==='1' }catch(e){} } return U.driveHelp }
@@ -2212,7 +2213,7 @@ function sideTech(){ var g=G.gen||0, lvl=G.driveLvl||0, s=settledCount(G), need=
   if(!ws.length) o+=hint(esc(T('u_noWorks')));
   var dA=G.drive?0:driveAhead(G); if(dA) o+=alertBox('ring',esc(fill(T('u_driveAhead'),{s:secName(dA-1)})),true);   // v5.34 (p.12): a warning, nothing refused
   if(!G.drive){ var w=startDriveWhy(), lbl=(typeof w!=='string'&&w[0]==='needsettled')?fill(T('u_startMore'),{n:need-s}):T('u_start');
-    o+=btn(esc(lbl),'drive',null,'pri full','tTech',offW(w)) }
+    o+='<div class="prow">'+price(drivePrice(G),G.earth)+'</div>'+btn(esc(lbl),'drive',null,'pri full','tTech',offW(w)) }
   o+=techGains(g,lvl);
   o+=sec(esc(T('u_ringNextH')),esc(fill(T('u_charted'),{n:SECTORS.length})).toUpperCase())+ringRow();
   var lim=sectorLimit(g), beyond=freeWorlds().filter(function(p){ return p.sec>lim }).length;

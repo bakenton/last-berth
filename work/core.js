@@ -71,12 +71,18 @@ function openSector(G){
 }
 
 /* what it costs to push the chart one sector further out */
-function surveyCost(n){
+/* v5.45: the old formula, kept as it was — the gift a world gives on settling (giftFor) still reads THIS, so it does not grow with the new prices */
+function giftBase(n){
   return { metal: Math.round(140*Math.pow(1.40,n)),
            food:  Math.round(400*Math.pow(1.52,n)),
            fuel:  Math.round(210*Math.pow(1.48,n)),
            parts: Math.round(40*Math.pow(1.50,n)),   // v3.2: parts were the one gate on every survey
            people: Math.round(K.SURVEY_PEOPLE*Math.pow(K.SURVEY_PEOPLE_GROW,n)) };
+}
+function surveyCost(n){
+  var c=giftBase(n), P=K.SURVEY_PRICE, i=Math.min(n,P.food.length)-1;   // n=0 (the start ring) keeps the old numbers; past the table the last row stands
+  if(i>=0){ c.food=P.food[i]; c.metal=P.metal[i]; c.fuel=P.fuel[i] }
+  return c;
 }
 /* v3.2: the chart is no longer bounded by what the fleet can reach. You may
    chart a sector you cannot yet fly to — seeing the prize before you can take
@@ -367,6 +373,12 @@ var K={
      ARK_HOLD — what of Earth's stock rides along, by rings held: the old level caps for rings 1-4, every further ring adds the
      last step (Claude — awaiting review). ARK_CELLS — the cells of the convoy ring on the screen. */
   ARK_RING:600, ARK_CAP:50000,
+  /* v5.45 step 1 (Nikita 20.11: «ресурсов слишком много, тратить не на что»): charting a ring and launching a drive generation cost real stock now.
+     SURVEY_PRICE — food / metal / fuel of charting the ring AFTER the n-th (n = SECTORS.length, 1..6 → rings II..VII), by table like ARK_PRICE;
+     parts and people stay on the old formulas. DRIVE_PRICE — metal and fuel Earth pays when the programme of generation II..VII starts (by driveLvl 0..5),
+     on top of the parts. Past the table's end the last entry stands (surveyCost / drivePrice are safe past RING_LAST). */
+  SURVEY_PRICE:{food:[1800,3500,6000,9500,14000,20000], metal:[800,1600,3000,5000,8000,12000], fuel:[900,1800,3200,5000,7500,11000]},
+  DRIVE_PRICE:{metal:[600,1500,3500,7000,12000,20000], fuel:[400,1000,2500,5000,9000,15000]},
   ARK_PRICE:{food:[1800,5200,11800,22000,34000,43000,48000], metal:[600,2000,6000,13000,24000,36000,45000]},
   ARK_HOLD:[
     {metal:500,  parts:500,  food:1500, fuel:1500},
@@ -712,7 +724,7 @@ function rareWorld(G,sec){ var d=G.rares||(G.rares={});
   return d[sec] }
 function giftFor(G,pid){
   var p=planet(pid); if(!p||(G.settled&&G.settled[pid]!==undefined)||G.colonies[pid]||(G.ghost&&G.ghost[pid])) return null;
-  var c=surveyCost(p.sec+1), g={}, n=0, dk;
+  var c=giftBase(p.sec+1), g={}, n=0, dk;   // v5.45: the old formula — the gift does not grow with the survey price
   if(dockWorld(G,p.sec)===pid&&(dk=classFor(p.sec,G.gen||0))){ g.dock=dk; n++ }   // v5.29: the ring's dock — the class of the hull that stands in it
   var rw=rareWorld(G,p.sec);   // v5.35: survivors or an engine core
   if(rw&&rw.p===pid){ if(rw.k==='folk'){ g.folk=Math.max(1,Math.round(K.RARE_FOLK*c.people)); n++ } else if(isOpen(G,'parts')){ g.core=Math.max(1,Math.round(K.RARE_CORE*driveWorkFor(G))); n++ } }
@@ -1397,6 +1409,11 @@ function search(G,shipId,missId){
 /* the drive programme is repeatable: every mark cuts crossings and signal lag
    again, costs more parts than the last, and demands more reach. There is no
    final mark, which is where the endless half of the progression lives. */
+function drivePrice(G){   // v5.45: metal and fuel of launching the next generation — only of what the player has already opened
+  var l=Math.min(G.driveLvl||0,K.DRIVE_PRICE.metal.length-1), c={};
+  if(isOpen(G,'metal')) c.metal=K.DRIVE_PRICE.metal[l];
+  if(isOpen(G,'fuel')) c.fuel=K.DRIVE_PRICE.fuel[l];
+  return c }
 function startDrive(G){   // v5.44 (Nikita 19.11, p.17): the programme is the empire's, not a world's — no works world is named; G.drive is a flag (an old save holds a world's id: truthy all the same)
   if(G.drive) return 'running';
   if((G.driveLvl||0)>=K.GEN_LAST) return 'genlast';   // v5.41: Generation VII is the last
@@ -1406,6 +1423,11 @@ function startDrive(G){   // v5.44 (Nikita 19.11, p.17): the programme is the em
   for(var wk0 in G.colonies){ if(planet(wk0).kind==='works'){ hasW=true; if(G.colonies[wk0].pop>=K.DRIVE_POP) hasPop=true } }
   if(!hasW) return 'notworks';
   if(!hasPop) return 'pop';
+  var dp=drivePrice(G);   // v5.45: the last gate — Earth pays metal and fuel to launch the generation
+  if(dp.metal&&G.earth.metal<dp.metal) return 'metal';
+  if(dp.fuel&&G.earth.fuel<dp.fuel) return 'fuel';
+  if(dp.metal){ G.earth.metal-=dp.metal; fl(G,'metal.drive',-dp.metal) }
+  if(dp.fuel){ G.earth.fuel-=dp.fuel; fl(G,'fuel.drive',-dp.fuel) }
   G.drive=1; G.driveWork=G.driveBank||0; G.driveBank=0;   // v5.35: an engine core found on a world waits for the programme
   for(var wk in G.colonies){ if(planet(wk).kind==='works'){
     fl(G,'s.parts.drive',-(G.colonies[wk].store.parts||0)); G.driveWork+=(G.colonies[wk].store.parts||0); G.colonies[wk].store.parts=0 } }

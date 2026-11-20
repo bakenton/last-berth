@@ -34,10 +34,10 @@ const out=[]; const ok=(n,c,x)=>out.push((c?'PASS ':'FAIL ')+n+(x!==undefined?' 
   // ---------- A. no helper: ring I — the numbers before the landing, the landing by the real clock, the card after ----------
   const p=await UI.newPage(b,{vp:{width:1440,height:900}}); const U=UI.ui(p);
   await U.start('en',11); await U.pause();
-  const k=await p.evaluate(()=>({share:K.GIFT_SHARE,rings:K.GIFT_FUEL_RINGS,c1:surveyCost(1),c2:surveyCost(2),c3:surveyCost(3)}));
+  const k=await p.evaluate(()=>({share:K.GIFT_SHARE,rings:K.GIFT_FUEL_RINGS,c1:giftBase(1),c2:giftBase(2),c3:giftBase(3)}));
   ok('the rule is in K: share 0.8, fuel from the first 2 rings', k.share===0.8&&k.rings===2, JSON.stringify(k));
   const W=await lowest(p,0), g0=await p.evaluate(w=>giftFor(LN,w),W);
-  ok('core, ring I: 48 parts and 249 fuel — 80% of what charting ring II costs', !!g0&&g0.parts===48&&g0.fuel===249&&g0.parts===Math.round(0.8*k.c1.parts)&&g0.fuel===Math.round(0.8*k.c1.fuel), JSON.stringify(g0));
+  ok('core, ring I: 48 parts and 249 fuel — 80% of what charting ring II cost under the old formula (giftBase, v5.45: the gift does not follow the new survey price)', !!g0&&g0.parts===48&&g0.fuel===249&&g0.parts===Math.round(0.8*k.c1.parts)&&g0.fuel===Math.round(0.8*k.c1.fuel), JSON.stringify(g0));
   ok('nothing by a world that is not chosen: no chips on the chart', (await seen(p)).nchips===0);
   // v5.34: hover — the gift is in the tip by the world, not on the chart
   const pt0=await U.point(W); if(pt0){ await p.mouse.move(pt0.x,pt0.y); await p.waitForTimeout(250) }
