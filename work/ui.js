@@ -631,7 +631,7 @@ function earthRunout(res){ var t=trend(res); return t!==null&&t<-0.05&&G.earth[r
 function lineThin(pid){ var f=lineFit(G,pid), lr=lineRate(G,pid); if(!f||!lr||f.gap<=0.01) return false;
   if(planet(pid).kind==='works') return f.carries<f.need*FORGE_WARN;   // v4.38: a hull in the yards for the line counts
   return lr.piling&&lr.sitting>FIT_PILE&&(f.carries<f.need*THIN_WARN||earthRunout(lr.dep)) }
-function seamYears(pid){ var c=G.colonies[pid], p=planet(pid); if(!c||p.kind==='works'||G.reserves[pid]===Infinity||G.reserves[pid]<=0) return Infinity; var r=c.pop*p.rich*K.PROD*rateMult(c); return r>0.001?G.reserves[pid]/r:Infinity }
+function seamYears(pid){ var c=G.colonies[pid], p=planet(pid); if(!c||p.kind==='works'||G.reserves[pid]===Infinity||G.reserves[pid]<=0) return Infinity; var r=c.pop*p.rich*prodOf(p)*rateMult(c); return r>0.001?G.reserves[pid]/r:Infinity }
 var BAD_ST={dead:1,cut:1,starve:1};
 
 /* ---------- the map ---------- */
@@ -2093,9 +2093,9 @@ function winWorld(pid){
   var pans=tabs.map(function(t){ return '<div class="wpan" data-wtab="'+t[0]+'" data-pan="wtab:'+t[0]+'"'+(t[0]===U.wtab?'':' hidden')+'>'+t[2]+'</div>' }).join('');
   return '<div class="win wt">'+head(esc(pname(pid)),wsub(p),wmark(p.kind,true,16),null,p.kind==='works'?'works':'world')+'<div class="bd wtb">'+rail+'<div class="wbody">'+pans+'</div></div>'+nav+'</div>' }
 /* v4.10 (Nikita, 27.09: 'слишком много непонятных цифр'): the seam is told in years at the current pace */
-function seamShort(pid){ var res=G.reserves[pid], c=G.colonies[pid], p=planet(pid), rate=c?c.pop*p.rich*K.PROD*rateMult(c):0; return rate<=0.001?num(res):fill(T('u_yShort'),{n:num(res/rate)}) }
+function seamShort(pid){ var res=G.reserves[pid], c=G.colonies[pid], p=planet(pid), rate=c?c.pop*p.rich*prodOf(p)*rateMult(c):0; return rate<=0.001?num(res):fill(T('u_yShort'),{n:num(res/rate)}) }
 function seamLeft(pid){ var res=G.reserves[pid], c=G.colonies[pid], p=planet(pid);
-  var rate=c?c.pop*p.rich*K.PROD*rateMult(c):0; if(rate<=0.001) return num(res);
+  var rate=c?c.pop*p.rich*prodOf(p)*rateMult(c):0; if(rate<=0.001) return num(res);
   return fill(T('u_yearsN'),{n:num(res/rate)}) }
 /* the hull picker: send a free hull, or move one off its line; closed by «keep it where it is» or a press beside it */
 function picker(){ var a=U.pop.split(':'), kind=a[1], s=shipById(G,+a[2]); if(!s) return '';
