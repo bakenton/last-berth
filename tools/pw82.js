@@ -35,7 +35,8 @@ const toasts=p=>p.evaluate(()=>[...document.querySelectorAll('#toasts .toast')].
   await setup(p,U);
   // 1/2 — the tables and the gift
   const T=await p.evaluate(()=>{ const r=[]; for(let n=0;n<=8;n++){ const c=surveyCost(n), g=giftBase(n); r.push({n,f:c.food,m:c.metal,u:c.fuel,pa:c.parts,pe:c.people,gp:g.parts,gpe:g.people}) } return r });
-  const F=[1800,3500,6000,9500,14000,20000], M=[800,1600,3000,5000,8000,12000], Fu=[900,1800,3200,5000,7500,11000];
+  const KP=await p.evaluate(()=>({s:K.SURVEY_PRICE,d:K.DRIVE_PRICE})), F=KP.s.food, M=KP.s.metal, Fu=KP.s.fuel, DM=KP.d.metal[0], DF=KP.d.fuel[0];   // v5.45 r2: the numbers live in K; the test reads the tables it checks the game against
+  ok('0: the tables have six rows each and only grow', [F,M,Fu,KP.d.metal,KP.d.fuel].every(a=>a.length===6&&a.every((v,i)=>i===0||v>=a[i-1])), JSON.stringify(KP));
   ok('1: surveyCost(1..8) reads the tables; n>6 holds the last row', [1,2,3,4,5,6,7,8].every(n=>{ const e=T[n], i=Math.min(n,6)-1; return e.f===F[i]&&e.m===M[i]&&e.u===Fu[i] }), JSON.stringify(T.slice(1,4)));
   ok('1: parts and people stay on the old formula; n=0 keeps the old numbers', T.every(e=>e.pa===e.gp&&e.pe===e.gpe)&&T[0].f===400&&T[0].m===140);
   const g=await p.evaluate(()=>{ const w=PLANETS.filter(x=>!LN.colonies[x.id]&&!(LN.settled&&LN.settled[x.id]!==undefined)&&x.sec===0)[0]; const gf=w&&giftFor(LN,w.id); const b=giftBase(1); return {gf,b:{parts:Math.round(K.GIFT_SHARE*b.parts),fuel:Math.round(K.GIFT_SHARE*b.fuel)}} });
@@ -43,24 +44,24 @@ const toasts=p=>p.evaluate(()=>[...document.querySelectorAll('#toasts .toast')].
   // 3 — drive card
   await openTech(p,U);
   const d0=await drv(p);
-  ok('3: the price row on the drive card shows 600 metal and 400 fuel', /600/.test(d0.price||'')&&/400/.test(d0.price||'')&&d0.why==='', JSON.stringify(d0));
+  ok('3: the price row on the drive card shows the table metal and fuel', d0.price&&d0.price.replace(/[\s,]+/g,'').indexOf(String(DM))>=0&&d0.price.replace(/[\s,]+/g,'').indexOf(String(DF))>=0&&d0.why==='', JSON.stringify(d0));
   await p.screenshot({path:SHOTS+'/drive-price-1440.png'});
-  await p.evaluate(()=>{ LN.earth.metal=599; LNdraw() }); await openTech(p,U);
+  await p.evaluate(()=>{ LN.earth.metal=K.DRIVE_PRICE.metal[0]-1; LNdraw() }); await openTech(p,U);
   const dm=await drv(p);
   await U.tap('#side [data-act="drive"]'); await p.waitForTimeout(250);
   const tm=await toasts(p), stm=await p.evaluate(()=>({drive:LN.drive,metal:LN.earth.metal}));
-  ok('3: 599 metal → refused with short_metal, the press says so, nothing paid', dm.why==='short_metal'&&/metal/i.test(tm)&&!stm.drive&&Math.round(stm.metal)===599, JSON.stringify({dm,tm,stm}));
-  await p.evaluate(()=>{ LN.earth.metal=50000; LN.earth.fuel=399; LNU.notes=[]; LNdraw() }); await openTech(p,U);
+  ok('3: one metal short → refused with short_metal, the press says so, nothing paid', dm.why==='short_metal'&&/metal/i.test(tm)&&!stm.drive&&Math.round(stm.metal)===DM-1, JSON.stringify({dm,tm,stm}));
+  await p.evaluate(()=>{ LN.earth.metal=50000; LN.earth.fuel=K.DRIVE_PRICE.fuel[0]-1; LNU.notes=[]; LNdraw() }); await openTech(p,U);
   const df=await drv(p);
   await U.tap('#side [data-act="drive"]'); await p.waitForTimeout(250);
   const tf=await toasts(p), stf=await p.evaluate(()=>({drive:LN.drive,fuel:LN.earth.fuel}));
-  ok('3: 399 fuel → refused with short_fuel', df.why==='short_fuel'&&/fuel/i.test(tf)&&!stf.drive&&Math.round(stf.fuel)===399, JSON.stringify({df,tf,stf}));
+  ok('3: one fuel short → refused with short_fuel', df.why==='short_fuel'&&/fuel/i.test(tf)&&!stf.drive&&Math.round(stf.fuel)===DF-1, JSON.stringify({df,tf,stf}));
   // 4 — pays
   await p.evaluate(()=>{ LN.earth.metal=5000; LN.earth.fuel=3000; LNU.notes=[]; LNdraw() }); await openTech(p,U);
   const b0=await p.evaluate(()=>({m:LN.earth.metal,f:LN.earth.fuel}));
   await U.tap('#side [data-act="drive"]'); await p.waitForTimeout(300);
   const b1=await p.evaluate(()=>({m:LN.earth.metal,f:LN.earth.fuel,drive:LN.drive}));
-  ok('4: a click starts the programme and Earth pays 600 metal and 400 fuel', b1.drive===1&&b0.m-b1.m>=600&&b0.m-b1.m<=700&&b0.f-b1.f>=400&&b0.f-b1.f<=470, JSON.stringify({b0,b1}));
+  ok('4: a click starts the programme and Earth pays the table metal and fuel', b1.drive===1&&b0.m-b1.m>=DM&&b0.m-b1.m<=DM+100&&b0.f-b1.f>=DF&&b0.f-b1.f<=DF+70, JSON.stringify({b0,b1}));
   // 5 — survey price
   const S=await p.evaluate(()=>{ LNU.notes=[]; LN.settled=LN.settled||{}; PLANETS.filter(x=>LN.settled[x.id]===undefined&&!LN.colonies[x.id]).slice(0,8).forEach(x=>{ LN.settled[x.id]=LN.day }); /* the ring gate: worlds ever settled */ LN.earth.metal=LN.earth.food=LN.earth.fuel=60000; LN.earth.parts=5000; LN.earth.people=Math.max(LN.earth.people,6000); const n=SECTORS.length, c=surveyCost(n); return {n,c,sv:canSurvey(LN),settled:settledCount(LN),need:K.SURVEY_REACH*n} });
   await p.evaluate(()=>LNdraw()); await openTech(p,U);
@@ -78,7 +79,7 @@ const toasts=p=>p.evaluate(()=>[...document.querySelectorAll('#toasts .toast')].
   await setup(q,V); await openTech(q,V);
   const ph=await q.evaluate(()=>({sw:document.documentElement.scrollWidth,iw:innerWidth,pr:[...document.querySelectorAll('#side .prow')].map(e=>e.innerText.replace(/\s+/g,' ').trim())}));
   await q.screenshot({path:SHOTS+'/drive-price-390.png'});
-  await q.evaluate(()=>{ LN.earth.metal=100; LNdraw() }); await openTech(q,V);
+  await q.evaluate(()=>{ LN.earth.metal=K.DRIVE_PRICE.metal[0]-1; LNdraw() }); await openTech(q,V);
   await q.screenshot({path:SHOTS+'/drive-short-390.png'});
   ok('6: 390 px — no horizontal scroll, the price rows are there', ph.sw<=ph.iw&&ph.pr.length>=1, JSON.stringify(ph));
   ok('7: no page errors', !p.errs.length&&!q.errs.length, p.errs.concat(q.errs).join(' | '));
