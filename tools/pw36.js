@@ -34,7 +34,7 @@ const out=[]; const ok=(n,c,x)=>out.push((c?'PASS ':'FAIL ')+n+(x!==undefined?' 
   const plus=await p.evaluate(()=>{ var bt=document.querySelector('#ovl [data-act="order"][data-c="courier"]'); return bt?{d:bt.getAttribute('aria-disabled'),w:bt.getAttribute('data-why')}:null });
   ok('v4.34: the order + is open on a spent seam with a pile', plus&&plus.d!=='true', JSON.stringify(plus));
   await U.tap('#ovl [data-act="order"][data-p="'+mine+'"][data-c="courier"]');
-  ok('pressing + is accepted: the yards lay one down', /yards lay down/.test(await toast())&&!/Nothing to carry/.test(await toast()), await toast());
+  ok('pressing + is accepted: the yards build one', /yards build/.test(await toast())&&!/Nothing to carry/.test(await toast()), await toast());
   await p.evaluate(()=>{ buildShip(LN,hullAt('courier',0)) }); await run(10); await show(mine);
   const sendOk=await p.evaluate(()=>!!document.querySelector('#ovl #addblk [data-act="assign"]'));
   if(sendOk){ await U.tap('#ovl #addblk [data-act="assign"]'); ok('a free hull is sent to collect the pile', /sent to|on its way/i.test(await toast()), await toast()); }
@@ -63,7 +63,7 @@ const out=[]; const ok=(n,c,x)=>out.push((c?'PASS ':'FAIL ')+n+(x!==undefined?' 
   ok('before pressing: the window names who stays behind', /stay behind/.test(await win())||await p.evaluate(()=>{ const bt=document.querySelector('#ovl [data-act="evac"]'); return !!bt&&bt.getAttribute('aria-disabled')!=='true' }), (await win()).slice(-260));
   await U.tap('#ovl [data-act="evac"]');
   const te=await toast();
-  ok('pressing Evacuate: the free courier goes, and the message says 25 stay behind', /on its way to lift/.test(te)&&/25 people will stay behind/.test(te), te);
+  ok('pressing Evacuate: the free courier goes, and the message says 25 stay behind', /on its way to evacuate/.test(te)&&/25 people will stay behind/.test(te), te);
   const ev=await p.evaluate(id=>LN.ships.filter(s=>s.job==='evac'&&s.dest===id).map(s=>HULLS[s.hull].key),mine);
   ok('the hull on the evacuation is a courier', ev.length===1&&ev[0]==='courier', JSON.stringify(ev));
   await run(60);
@@ -81,7 +81,7 @@ const out=[]; const ok=(n,c,x)=>out.push((c?'PASS ':'FAIL ')+n+(x!==undefined?' 
   ok('with a Courier II (hold 105, v4.46) free: "everyone fits"', /everyone fits/.test(await win())||/105/.test(await win()), (await win()).match(/[^.]*fits[^.]*/)?.[0]);
   await p.evaluate(()=>{ document.getElementById('toasts').innerHTML=''; });   // старые тосты не должны попасть в проверку
   await U.tap('#ovl [data-act="evac"]');
-  ok('…and the plain message: "on its way"', /on its way to lift/.test(await toast())&&!/stay behind/.test(await toast()), await toast());
+  ok('…and the plain message: "on its way"', /on its way to evacuate/.test(await toast())&&!/stay behind/.test(await toast()), await toast());
 
   ok('no page errors', p.errs.length===0, p.errs.join(' | '));
   await b.close();

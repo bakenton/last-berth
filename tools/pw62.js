@@ -37,8 +37,8 @@ const out=[]; const ok=(n,c,x)=>out.push((c?'PASS ':'FAIL ')+n+(x!==undefined?' 
   ok('the survey of ring 3 is allowed', await p.evaluate(()=>canSurvey(LN)==='ok'&&SECTORS.length===2));
   await U.clear();   // the whole-screen note «a ring can be charted» comes with it
   await U.tap('#cards .ocard');
-  const why=await p.evaluate(()=>[...document.querySelectorAll('#goals .orow')].map(e=>e.innerText.replace(/\s+/g,' ').trim()).filter(s=>/chart ring 3/i.test(s)));
-  ok('journal, Now: «Chart ring 3» names word of the Night as its reason (v5.41)', why.length===1&&/word of the Night/i.test(why[0]), why.join(' | ')+' · '+await p.evaluate(()=>objectives(LN).now.map(o=>o.code).join(' ')+' · '+[...document.querySelectorAll('#goals .orow')].map(e=>e.innerText.replace(/\s+/g,' ').trim()).join(' | ')));
+  const why=await p.evaluate(()=>[...document.querySelectorAll('#goals .orow')].map(e=>e.innerText.replace(/\s+/g,' ').trim()).filter(s=>/survey ring 3/i.test(s)));
+  ok('journal, Now: «Survey ring 3» names word of the Night as its reason (v5.41)', why.length===1&&/word of the Night/i.test(why[0]), why.join(' | ')+' · '+await p.evaluate(()=>objectives(LN).now.map(o=>o.code).join(' ')+' · '+[...document.querySelectorAll('#goals .orow')].map(e=>e.innerText.replace(/\s+/g,' ').trim()).join(' | ')));
   await p.keyboard.press('Escape');
   await U.tab('tech');
   await U.tap('#side [data-act="survey"]');

@@ -31,7 +31,7 @@ const out=[]; const ok=(n,c,x)=>out.push((c?'PASS ':'FAIL ')+n+(x!==undefined?' 
   ok('the strip shows the births multiplier', /BIRTHS ×1\.00/i.test(strip), strip);
   await U.tap('#tabs [data-act="tab"][data-v="earth"]'); await p.waitForTimeout(300);
   const ew=await p.evaluate(()=>document.querySelector('#ovl .win').innerText);
-  ok('the Earth window shows births and the 80-year mark', /Births\s+×1\.00/.test(ew)&&/×1\.50 with food for 80 years/.test(ew), (ew.match(/Births[^\n]*\n[^\n]*/)||[''])[0]);
+  ok('the Earth window shows births and the 80-year mark', /Births\s+×1\.00/.test(ew)&&/×1\.50 with 80 years of rations in store/.test(ew), (ew.match(/Births[^\n]*\n[^\n]*/)||[''])[0]);
 
   // 4. v5.01 (F-55 → exchange, Nikita 05.11): Earth's exchange — get one resource for two others; mouse on the visible buttons
   await p.evaluate(()=>{ LN.earth.metal=9000; LN.earth.food=5000; LN.earth.fuel=5000; LN.earth.parts=0; ['metal','fuel','parts'].forEach(k=>openRes(LN,k)); LNU.win='earth'; LNdraw() }); await p.waitForTimeout(250);
