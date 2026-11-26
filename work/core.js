@@ -1,6 +1,6 @@
 /* LONG NIGHT — core simulation. No DOM. Pure state + pure-ish mutators. */
 
-var VERSION={v:'5.44'};   // v4.40: the build's version — the run log and the main menu show it; tools/close-iter.js bump writes it here
+var VERSION={v:'5.45'};   // v4.40: the build's version — the run log and the main menu show it; tools/close-iter.js bump writes it here
 function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 
 /* ---------- the chart builds itself ----------
@@ -71,12 +71,18 @@ function openSector(G){
 }
 
 /* what it costs to push the chart one sector further out */
-function surveyCost(n){
+/* v5.45: the old formula, kept as it was — the gift a world gives on settling (giftFor) still reads THIS, so it does not grow with the new prices */
+function giftBase(n){
   return { metal: Math.round(140*Math.pow(1.40,n)),
            food:  Math.round(400*Math.pow(1.52,n)),
            fuel:  Math.round(210*Math.pow(1.48,n)),
            parts: Math.round(40*Math.pow(1.50,n)),   // v3.2: parts were the one gate on every survey
            people: Math.round(K.SURVEY_PEOPLE*Math.pow(K.SURVEY_PEOPLE_GROW,n)) };
+}
+function surveyCost(n){
+  var c=giftBase(n), P=K.SURVEY_PRICE, i=Math.min(n,P.food.length)-1;   // n=0 (the start ring) keeps the old numbers; past the table the last row stands
+  if(i>=0){ c.food=P.food[i]; c.metal=P.metal[i]; c.fuel=P.fuel[i] }
+  return c;
 }
 /* v3.2: the chart is no longer bounded by what the fleet can reach. You may
    chart a sector you cannot yet fly to — seeing the prize before you can take
@@ -119,7 +125,7 @@ function survey(G){
    relative to a courier (a freighter drinks more per trip, far less per ton).
    v4.46 (Nikita, 03.11, run 316286103: «ёмкость оверкил, никакая планета столько не добывает»): one Freighter VI held 130 799
    and carried ~1500 a year where a world makes 4–19 (up to ~120 with machines). Every class now grows GEN_CAP ×1.5 a
-   generation: a new generation buys speed and reach, the newest hull of a class carries about one world. */
+   generation (v5.45 step 2: ×2.0 — far worlds make PROD_RING^ring more and the piles on their surfaces were 200-700 years of output; Nikita 21.11 kept 2.0 for every generation: a jump only for the elder ones (1.5 up to IV, then x2.5-3.5; six variants) does not hold the bots' floor, because serial and bank never leave IV and rush and ark reach V too late. It undoes part of 03.11): a new generation buys speed and reach, the newest hull of a class carries about one world. */
 var HULL_BASE=[
   {key:'courier',  cap:70,  speed:1.70, metal:40,  fuel:14,  parts:0,  days:7,  reach:0, crew:8,  burn:1.0},
   {key:'hauler',   cap:240, speed:1.05, metal:100, fuel:45,  parts:26, parts0:0, days:13, reach:3, crew:20, burn:1.6},   // v4.49 (Nikita 04.11): Generation I — 100 metal (was 130), no parts (parts0; was 26)
@@ -367,6 +373,12 @@ var K={
      ARK_HOLD — what of Earth's stock rides along, by rings held: the old level caps for rings 1-4, every further ring adds the
      last step (Claude — awaiting review). ARK_CELLS — the cells of the convoy ring on the screen. */
   ARK_RING:600, ARK_CAP:50000,
+  /* v5.45 step 1 (Nikita 20.11: «ресурсов слишком много, тратить не на что»): charting a ring and launching a drive generation cost real stock now.
+     SURVEY_PRICE — food / metal / fuel of charting the ring AFTER the n-th (n = SECTORS.length, 1..6 → rings II..VII), by table like ARK_PRICE;
+     parts and people stay on the old formulas. DRIVE_PRICE — metal and fuel Earth pays when the programme of generation II..VII starts (by driveLvl 0..5),
+     on top of the parts. Past the table's end the last entry stands (surveyCost / drivePrice are safe past RING_LAST). */
+  SURVEY_PRICE:{food:[900,1400,2100,5200,9000,15000], metal:[300,410,580,5200,9000,15000], fuel:[350,520,760,1700,2900,4300]},
+  DRIVE_PRICE:{metal:[300,500,800,2200,3800,6000], fuel:[150,300,500,1300,2300,3900]},
   ARK_PRICE:{food:[1800,5200,11800,22000,34000,43000,48000], metal:[600,2000,6000,13000,24000,36000,45000]},
   ARK_HOLD:[
     {metal:500,  parts:500,  food:1500, fuel:1500},
@@ -376,6 +388,7 @@ var K={
   ARK_CELLS:36,
   HACK_TOP:6,          // the hack (web/hack.js): the serpent's level is the generation it opens, 1…HACK_TOP (Nikita, 04.11)
   PROD:0.105,
+  PROD_RING:1.5,         // v5.45 step 2: a non-works world's output grows this much more per ring on top of its richness (prodOf) — the far rings must pay for the dearer charting
   REFINE:0.075,        // parts per pop per rich per day on a works world
   REFINE_COST:1.2,     // metal burned per part
   REFINE_METAL:1.0,    // metal burned per part
@@ -394,7 +407,7 @@ var K={
   FUEL_PER_DIST:0.135, // charged on every departure (a long line drinks fuel)
   FOUND_FUEL:10,       // v5.32 (Nikita 16.11, «Да, ставим»): a departure with settlers costs this many times the fuel (by distance: a world of ring 1 costs 39-60, of ring 2 100-110; was 4-6 and 10-11 against a gift of 249-368). FUEL_PER_DIST itself is not touched: x2 on every run is on the edge, x3 breaks the game (design/PLAYTEST-v529-nikita.md)
   MIN_FOUND:10,
-  RESERVE_BASE:2100, RESERVE_GROW:2.15,   // a seam in sector n holds BASE * GROW^n * richness
+  RESERVE_BASE:2100, RESERVE_GROW:1.85,   // a seam in sector n holds BASE * GROW^n * richness; v5.45 step 2: 2.15 -> 1.85 beside PROD_RING 1.5, so a seam lasts ~170-300 years in rings I-III and ~300-1100 further out (it was 400 to 30 000)
   SURVEY_REACH:3,      // reach needed per sector already open before the next can be charted
   RARE_CHANCE:0.6, RARE_FOLK:0.6, RARE_CORE:0.25,   // v5.35 (p.17): a ring holds a second rare find with this chance; survivors — this share of the next ring's survey party; an engine core — this share of the next drive mark's work
   GIFT_SHARE:0.8,      // v5.27 (Nikita 13.11: «Да, 80%»): a world settled for the first time gives Earth this share of what charting the NEXT ring costs, in parts and in fuel (giftFor)
@@ -406,7 +419,7 @@ var K={
      couriers for 2800 years. Metal now grows with the hold; the gate on late generations is parts,
      which sat at 12k unused in that run. Bots: pro 38.4 -> 46.9, invariant holds. Claude — awaiting review.
      v4.46 (Nikita, 03.11): the hold grows ×1.5 and metal with it (hold per metal stays flat); parts keep ×3.4 — the late sink. */
-  GEN_CAP:1.5, GEN_SPEED:1.12, GEN_COST:1.5, GEN_FUEL:2.2, GEN_PARTS:3.4,   // hull generation scaling
+  GEN_CAP:2.0, GEN_SPEED:1.12, GEN_COST:1.5, GEN_FUEL:2.2, GEN_PARTS:3.4,   // hull generation scaling
   SCRAP_METAL:0.5, SCRAP_PARTS:0.35,   // what the breakers pay
   GEN_OVERLAP:1,       // a generation stays buildable this many generations after the next one lands
   /* range now lives in CLASS_RANGE above: sector limit = class base + generation */
@@ -493,7 +506,7 @@ function kitBurn(c){ return K.KIT_FUEL*kitTier(c) }
 function kitFloor(G){ return Math.max(K.FEED_FUEL_FLOOR,(G.fuelRate||0)*K.EARTH_METAL_KEEP) }
 /* v4.31 (Nikita, 13.10, F-37): what the next kit does to this world in numbers — output a year now and with it, fuel a year more */
 function kitGain(G,pid){ var c=G.colonies[pid], p=planet(pid); if(!c||!p) return null;
-  var base=(p.kind==='works' ? c.pop*p.rich*K.REFINE : (G.reserves[pid]>0 ? c.pop*p.rich*K.PROD : 0));
+  var base=(p.kind==='works' ? c.pop*p.rich*K.REFINE : (G.reserves[pid]>0 ? c.pop*p.rich*prodOf(p) : 0));
   var tq=tremorMult(G,p.sec);   // v5.42 (the reviewer)
   return {now:base*rateMult(c)*tq, with:base*Math.pow(K.KIT_OUT,kitTier(c)+1)*tq, fuel:K.KIT_FUEL, res:p.kind==='works'?'parts':p.dep} }
 function kitCost(c){ var t=kitTier(c)+1, m=Math.round(K.KIT_METAL*Math.pow(K.KIT_GROW,t-1)), p=Math.round(K.KIT_PARTS*Math.pow(K.KIT_GROW,t-1));
@@ -712,7 +725,7 @@ function rareWorld(G,sec){ var d=G.rares||(G.rares={});
   return d[sec] }
 function giftFor(G,pid){
   var p=planet(pid); if(!p||(G.settled&&G.settled[pid]!==undefined)||G.colonies[pid]||(G.ghost&&G.ghost[pid])) return null;
-  var c=surveyCost(p.sec+1), g={}, n=0, dk;
+  var c=giftBase(p.sec+1), g={}, n=0, dk;   // v5.45: the old formula — the gift does not grow with the survey price
   if(dockWorld(G,p.sec)===pid&&(dk=classFor(p.sec,G.gen||0))){ g.dock=dk; n++ }   // v5.29: the ring's dock — the class of the hull that stands in it
   var rw=rareWorld(G,p.sec);   // v5.35: survivors or an engine core
   if(rw&&rw.p===pid){ if(rw.k==='folk'){ g.folk=Math.max(1,Math.round(K.RARE_FOLK*c.people)); n++ } else if(isOpen(G,'parts')){ g.core=Math.max(1,Math.round(K.RARE_CORE*driveWorkFor(G))); n++ } }
@@ -1397,6 +1410,11 @@ function search(G,shipId,missId){
 /* the drive programme is repeatable: every mark cuts crossings and signal lag
    again, costs more parts than the last, and demands more reach. There is no
    final mark, which is where the endless half of the progression lives. */
+function drivePrice(G){   // v5.45: metal and fuel of launching the next generation — only of what the player has already opened
+  var l=Math.min(G.driveLvl||0,K.DRIVE_PRICE.metal.length-1), c={};
+  if(isOpen(G,'metal')) c.metal=K.DRIVE_PRICE.metal[l];
+  if(isOpen(G,'fuel')) c.fuel=K.DRIVE_PRICE.fuel[l];
+  return c }
 function startDrive(G){   // v5.44 (Nikita 19.11, p.17): the programme is the empire's, not a world's — no works world is named; G.drive is a flag (an old save holds a world's id: truthy all the same)
   if(G.drive) return 'running';
   if((G.driveLvl||0)>=K.GEN_LAST) return 'genlast';   // v5.41: Generation VII is the last
@@ -1406,6 +1424,11 @@ function startDrive(G){   // v5.44 (Nikita 19.11, p.17): the programme is the em
   for(var wk0 in G.colonies){ if(planet(wk0).kind==='works'){ hasW=true; if(G.colonies[wk0].pop>=K.DRIVE_POP) hasPop=true } }
   if(!hasW) return 'notworks';
   if(!hasPop) return 'pop';
+  var dp=drivePrice(G);   // v5.45: the last gate — Earth pays metal and fuel to launch the generation
+  if(dp.metal&&G.earth.metal<dp.metal) return 'metal';
+  if(dp.fuel&&G.earth.fuel<dp.fuel) return 'fuel';
+  if(dp.metal){ G.earth.metal-=dp.metal; fl(G,'metal.drive',-dp.metal) }
+  if(dp.fuel){ G.earth.fuel-=dp.fuel; fl(G,'fuel.drive',-dp.fuel) }
   G.drive=1; G.driveWork=G.driveBank||0; G.driveBank=0;   // v5.35: an engine core found on a world waits for the programme
   for(var wk in G.colonies){ if(planet(wk).kind==='works'){
     fl(G,'s.parts.drive',-(G.colonies[wk].store.parts||0)); G.driveWork+=(G.colonies[wk].store.parts||0); G.colonies[wk].store.parts=0 } }
@@ -1714,10 +1737,12 @@ function orderTick(G){ var O=G.orders, o=O&&!Array.isArray(O)&&O.on; if(!o) retu
 
 /* ---------- tick ---------- */
 
+/* v5.45 step 2: output per pop per rich a year of a mine / farm / well in this world's ring (works keep REFINE) */
+function prodOf(p){ return K.PROD*Math.pow(K.PROD_RING,p.sec||0) }
 function lineRate(G,pid){
   var p=planet(pid), c=G.colonies[pid]; if(!c) return null;
   var makes = (p.kind==='works' ? c.pop*p.rich*K.REFINE
-            : (G.reserves[pid]>0 ? c.pop*p.rich*K.PROD : 0))*rateMult(c)*tremorMult(G,p.sec);   // v4.4: kits; v5.42: a shaking ring
+            : (G.reserves[pid]>0 ? c.pop*p.rich*prodOf(p) : 0))*rateMult(c)*tremorMult(G,p.sec);   // v4.4: kits; v5.42: a shaking ring
   var own=makes, feed=0; for(var fk in G.colonies){ if(fk!==pid&&G.colonies[fk].via===pid){ var fr0=lineRate(G,fk); if(fr0) feed+=fr0.own } } makes+=feed;   // nodes-1.00
   // count the hulls actually standing on a line that touches this world.
   // (this used to test s.route, which lines have not set since v0.9 — every
@@ -1970,7 +1995,7 @@ function tickCore(G){
       forgeTally(G,k,c,p,want,made);
     } else {
       if(kitTier(c)>0) forgeTally(G,k,c,p,0,0);
-      var out=Math.min(c.pop*p.rich*K.PROD*mult, G.reserves[k]);
+      var out=Math.min(c.pop*p.rich*prodOf(p)*mult, G.reserves[k]);
       G.reserves[k]-=out;
       c.store[p.dep]=(c.store[p.dep]||0)+out; fl(G,'s.'+p.dep+'.mine',out); c.mined=(c.mined||0)+out;
       if(G.reserves[k]<=0&&!c.dry){c.dry=true;G.pauseNow=true;log(G,'depleted',{p:k})}
@@ -2012,7 +2037,7 @@ function tickCore(G){
     if(keys.length){
       var k=keys[Math.floor(R()*keys.length)], c=G.colonies[k], p=planet(k), roll=R();
       if(roll<0.42){
-        var b=Math.round(c.pop*p.rich*K.PROD*40*(0.6+R()));
+        var b=Math.round(c.pop*p.rich*prodOf(p)*40*(0.6+R()));
         c.store[p.dep]=(c.store[p.dep]||0)+b; fl(G,'s.'+p.dep+'.event',b);
         log(G,'ev_rich',{p:k,q:b,dep:p.dep}); G.pauseNow=true;
       } else if(roll<0.58&&G.reserves[k]!==Infinity&&G.reserves[k]>0){
@@ -2148,7 +2173,7 @@ function advice(G){
   if(kitOpen(G)){ var bk=null, bv=0;
     for(k in G.colonies){ var ck=G.colonies[k], pk=planet(k); if(!pk) continue; if(canKit(G,k)!=='ok') continue;
       var kk2=kitCost(ck); if(lineHold(G,k)<kk2.w) continue;
-      if(G.reserves[k]!==Infinity&&G.reserves[k]<ck.pop*pk.rich*K.PROD*Math.pow(K.KIT_OUT,kk2.tier)*150) continue;   // seam would be gone inside 150 years
+      if(G.reserves[k]!==Infinity&&G.reserves[k]<ck.pop*pk.rich*prodOf(pk)*Math.pow(K.KIT_OUT,kk2.tier)*150) continue;   // seam would be gone inside 150 years
       var v=ck.pop*pk.rich; if(v>bv){ bv=v; bk={pid:k,t:kk2.tier} } }
     if(bk){ var kg=kitGain(G,bk.pid); out.push({code:'a_kit',sev:'ok',pid:bk.pid,t:bk.t,kx:Math.round(kg.now),ky:Math.round(kg.with)}) } }
   // v4.4: rations pile up for the ark — say so, or the player reads it as waste

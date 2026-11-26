@@ -57,7 +57,7 @@ const out=[]; const ok=(n,c,x)=>out.push((c?'PASS ':'FAIL ')+n+(x!==undefined?' 
   // v4.30: the journal is gone; the build is checked in LN.log, the quiet settlement-head voice as a log voice (its card is #pfL.low)
   ok('log kit_built ×1.6 (LN.log)', await p.evaluate(()=>LN.log.some(l=>l.code==='kit_built')));
   ok('voice from the settlement head in the chronicle (LN.log)', await p.evaluate(()=>LN.log.some(l=>l.code==='voice'&&l.d.role==='role_head'&&/^kit_built/.test(l.d.k))));
-  ok('output multiplied ×1.6', await p.evaluate(id=>{ const c=LN.colonies[id], q=planet(id); return Math.abs(lineRate(LN,id).makes-c.pop*q.rich*K.PROD*1.6)<1e-6 },mine));
+  ok('output multiplied ×1.6', await p.evaluate(id=>{ const c=LN.colonies[id], q=planet(id); return Math.abs(lineRate(LN,id).makes-c.pop*q.rich*prodOf(q)*1.6)<1e-6 },mine));
   ok('stockyard bottomless', await p.evaluate(id=>storeCap(LN.colonies[id])===Infinity,mine));
   await run(60);
   // v5.23: fuel is abstract — no hull carries it and none lies on the world; the machines burn Earth's stock

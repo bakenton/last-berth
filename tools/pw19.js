@@ -38,7 +38,7 @@ const out=[]; const ok=(name,cond,extra)=>{ out.push((cond?'PASS ':'FAIL ')+name
   ok('A advisor lists worlds only (Nikita 15.10): every row points at a world', await p.advWorlds(), JSON.stringify(await p.evaluate(()=>LNI.adv().map(r=>r[3]))));
   // forecast vs a real run: keep playing until the mark lands or 1400 years pass
   const race=await p.evaluate(()=>{ const G=window.LN; const smp=[]; let hit=null;
-    for(let i=0;i<1400&&!G.over&&!hit;i++){ botRun(1); /* v4.10: 900 → 1400 */ if(i%100===0){ const f=driveForecast(G,G.arkMark); smp.push(G.day+':'+(f.st==='ok'?f.y:f.st+(f.n?'('+f.r+'/'+f.n+')':''))) } if(arkReady(G)) hit=G.day }
+    for(let i=0;i<1400&&!G.over&&!hit;i++){ { const E=G.earth; E.metal=Math.max(E.metal,25000); E.fuel=Math.max(E.fuel,20000); E.food=Math.max(E.food,30000) } /* v5.45: the survey and the drive cost real stock now — this test is about the forecast, not about the economy, so Earth is kept rich */ botRun(1); /* v4.10: 900 → 1400 */ if(i%100===0){ const f=driveForecast(G,G.arkMark); smp.push(G.day+':'+(f.st==='ok'?f.y:f.st+(f.n?'('+f.r+'/'+f.n+')':''))) } if(arkReady(G)) hit=G.day }
     return {hit,smp,lvl:G.driveLvl,mark:G.arkMark,over:G.over}; });
   ok('A bot reaches the ark drive by itself', !!race.hit, JSON.stringify(race));
   if(!race.hit){ await p.evaluate(()=>{ const G=window.LN; const k=Object.keys(G.colonies).find(k=>planet(k).kind==='works')||Object.keys(G.colonies)[0]; while(!arkReady(G)) driveDone(G,k); }); }

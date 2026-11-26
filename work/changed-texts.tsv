@@ -181,3 +181,4 @@ MSG	nohost	Needs a works world with {n} people.	Нужен завод, где {n
 MSG	notworks	Needs a works world.	Нужен завод.
 UI	u_arkNoHost	Gen {g} · needs a works with {n} people	пок. {g} · нужен завод на {n} человек
 UI	arkdHost	no works world with {n} hands	нет завода на {n} человек
+UI	fl_drive	Drive programme	Программа двигателя

@@ -631,7 +631,7 @@ function earthRunout(res){ var t=trend(res); return t!==null&&t<-0.05&&G.earth[r
 function lineThin(pid){ var f=lineFit(G,pid), lr=lineRate(G,pid); if(!f||!lr||f.gap<=0.01) return false;
   if(planet(pid).kind==='works') return f.carries<f.need*FORGE_WARN;   // v4.38: a hull in the yards for the line counts
   return lr.piling&&lr.sitting>FIT_PILE&&(f.carries<f.need*THIN_WARN||earthRunout(lr.dep)) }
-function seamYears(pid){ var c=G.colonies[pid], p=planet(pid); if(!c||p.kind==='works'||G.reserves[pid]===Infinity||G.reserves[pid]<=0) return Infinity; var r=c.pop*p.rich*K.PROD*rateMult(c); return r>0.001?G.reserves[pid]/r:Infinity }
+function seamYears(pid){ var c=G.colonies[pid], p=planet(pid); if(!c||p.kind==='works'||G.reserves[pid]===Infinity||G.reserves[pid]<=0) return Infinity; var r=c.pop*p.rich*prodOf(p)*rateMult(c); return r>0.001?G.reserves[pid]/r:Infinity }
 var BAD_ST={dead:1,cut:1,starve:1};
 
 /* ---------- the map ---------- */
@@ -2093,9 +2093,9 @@ function winWorld(pid){
   var pans=tabs.map(function(t){ return '<div class="wpan" data-wtab="'+t[0]+'" data-pan="wtab:'+t[0]+'"'+(t[0]===U.wtab?'':' hidden')+'>'+t[2]+'</div>' }).join('');
   return '<div class="win wt">'+head(esc(pname(pid)),wsub(p),wmark(p.kind,true,16),null,p.kind==='works'?'works':'world')+'<div class="bd wtb">'+rail+'<div class="wbody">'+pans+'</div></div>'+nav+'</div>' }
 /* v4.10 (Nikita, 27.09: 'слишком много непонятных цифр'): the seam is told in years at the current pace */
-function seamShort(pid){ var res=G.reserves[pid], c=G.colonies[pid], p=planet(pid), rate=c?c.pop*p.rich*K.PROD*rateMult(c):0; return rate<=0.001?num(res):fill(T('u_yShort'),{n:num(res/rate)}) }
+function seamShort(pid){ var res=G.reserves[pid], c=G.colonies[pid], p=planet(pid), rate=c?c.pop*p.rich*prodOf(p)*rateMult(c):0; return rate<=0.001?num(res):fill(T('u_yShort'),{n:num(res/rate)}) }
 function seamLeft(pid){ var res=G.reserves[pid], c=G.colonies[pid], p=planet(pid);
-  var rate=c?c.pop*p.rich*K.PROD*rateMult(c):0; if(rate<=0.001) return num(res);
+  var rate=c?c.pop*p.rich*prodOf(p)*rateMult(c):0; if(rate<=0.001) return num(res);
   return fill(T('u_yearsN'),{n:num(res/rate)}) }
 /* the hull picker: send a free hull, or move one off its line; closed by «keep it where it is» or a press beside it */
 function picker(){ var a=U.pop.split(':'), kind=a[1], s=shipById(G,+a[2]); if(!s) return '';
@@ -2180,6 +2180,7 @@ function startDriveWhy(){ if(G.drive) return 'running';
   if((G.driveLvl||0)>=K.GEN_LAST) return 'genlast';   // v5.41
   if(settledCount(G)<driveReachFor(G)) return ['needsettled',{n:driveReachFor(G),r:settledCount(G)}];
   if(!driveHost()) return ['nohost',{n:K.DRIVE_POP}];
+  var sw=shortWhy(drivePrice(G),G.earth); if(sw[0]!=='ok') return sw;   // v5.45: metal and fuel of the launch — the same words as every other price
   return 'ok' }
 /* Nikita, 26.10: «непонятно что за программа двигателя» — a note that opens and closes any time; the choice stays between runs */
 function driveHelpOn(){ if(U.driveHelp===undefined){ U.driveHelp=false; try{ U.driveHelp=localStorage.getItem('lb.driveHelp')==='1' }catch(e){} } return U.driveHelp }
@@ -2212,7 +2213,7 @@ function sideTech(){ var g=G.gen||0, lvl=G.driveLvl||0, s=settledCount(G), need=
   if(!ws.length) o+=hint(esc(T('u_noWorks')));
   var dA=G.drive?0:driveAhead(G); if(dA) o+=alertBox('ring',esc(fill(T('u_driveAhead'),{s:secName(dA-1)})),true);   // v5.34 (p.12): a warning, nothing refused
   if(!G.drive){ var w=startDriveWhy(), lbl=(typeof w!=='string'&&w[0]==='needsettled')?fill(T('u_startMore'),{n:need-s}):T('u_start');
-    o+=btn(esc(lbl),'drive',null,'pri full','tTech',offW(w)) }
+    o+='<div class="prow">'+price(drivePrice(G),G.earth)+'</div>'+btn(esc(lbl),'drive',null,'pri full','tTech',offW(w)) }
   o+=techGains(g,lvl);
   o+=sec(esc(T('u_ringNextH')),esc(fill(T('u_charted'),{n:SECTORS.length})).toUpperCase())+ringRow();
   var lim=sectorLimit(g), beyond=freeWorlds().filter(function(p){ return p.sec>lim }).length;

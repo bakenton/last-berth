@@ -78,7 +78,8 @@ const out=[]; const ok=(n,c,x)=>out.push((c?'PASS ':'FAIL ')+n+(x!==undefined?' 
   await show(farm); await U.tap('#ovl [data-act="send"][data-p="'+farm+'"]'); await run(45);
   await p.evaluate(()=>{ LN.gen=1; ensureGen(1); buildShip(LN,hullAt('courier',1)) }); await run(14);
   await p.evaluate(id=>{ LN.colonies[id].pop=80; LNdraw() },farm); await show(farm);
-  ok('with a Courier II (hold 105, v4.46) free: "everyone fits"', /everyone fits/.test(await win())||/105/.test(await win()), (await win()).match(/[^.]*fits[^.]*/)?.[0]);
+  const c2=await p.evaluate(()=>HULLS[hullAt('courier',1)].cap);   // v5.45: the hold follows K.GEN_CAP (was 105 at ×1.5, 140 at ×2.0)
+  ok('with a Courier II (hold '+c2+') free: "everyone fits"', /everyone fits/.test(await win())||new RegExp(String(c2)).test(await win()), (await win()).replace(/\s+/g,' ').slice(120,520));
   await p.evaluate(()=>{ document.getElementById('toasts').innerHTML=''; });   // старые тосты не должны попасть в проверку
   await U.tap('#ovl [data-act="evac"]');
   ok('…and the plain message: "on its way"', /on its way to lift/.test(await toast())&&!/stay behind/.test(await toast()), await toast());
