@@ -43,7 +43,7 @@ const out=[]; const ok=(n,c,x)=>out.push((c?'PASS ':'FAIL ')+n+(x!==undefined?' 
   // v4.30: the journal is gone (Nikita, 11.10); the chronicle entry is checked in LN.log, its wording is not on the page any more
   ok('log kit_ordered (LN.log)', await p.evaluate(()=>LN.log.some(l=>l.code==='kit_ordered')));
   await showWorld(mine);
-  ok('panel: kit will never fit a courier', /kit weighs 190; the biggest hold on this line is 70/.test(await win()), (await win()).slice(0,300));   // v4.35: текст «never fit» сменился на «kit weighs 190; the biggest hold … is 70» (та же причина)
+  ok('panel: package will never fit a courier', /package weighs 190; the biggest hold on this line is 70/.test(await win()), (await win()).slice(0,300));   // v4.35: текст «never fit» сменился на «kit weighs 190; the biggest hold … is 70» (та же причина); TEXTS-PLAIN (22.11): kit → package
   await run(60);
   ok('advisor a_kithold: the advisor names this world', await p.evaluate(id=>LNI.adv().some(r=>r[3]===id),mine), JSON.stringify(await p.evaluate(()=>LNI.adv().map(r=>r[1]))));
   ok('kit still on the pier after 60 years (courier too small)', await p.evaluate(id=>!!LN.colonies[id].kit,mine));

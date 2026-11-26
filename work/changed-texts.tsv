@@ -1,6 +1,6 @@
 UI	reach	Live worlds	Живых миров
 UI	hSectors	Rings	Колец
-UI	a_survey	You can chart ring {n}.	Можно нанести на карту кольцо {n}.
+UI	a_survey	You can survey ring {n}.	Можно разведать кольцо {n}.
 UI	surveyTitle	Chart the next ring	Нанести следующее кольцо
 UI	surveyNeed	needs {n} worlds settled	нужно заселить миров: {n}
 UI	sectorsOpen	Rings charted	Колец на карте
@@ -11,8 +11,8 @@ UI	nightB	The outer survey brought back the readings. Past the last charted ring
 UI	genReach	freighters reach ring {n}	грузовозы долетают до кольца {n}
 UI	driveUnlocks	When it completes: Generation {g} hulls, rings up to {s}, every crossing ×{x}.	По завершении: корпуса поколения {g}, кольца до {s}, все перелёты ×{x}.
 UI	outOfRange	cannot reach — rated to ring {n}	не долетит — рассчитан до кольца {n}
-UI	giveOrders	Pick a world below to send this hull there, or scrap it.	Выбери мир ниже — корпус пойдёт туда. Или спиши.
-UI	statSec	Rings charted	Колец нанесено
+UI	giveOrders	Pick a world below to send this hull there, or scrap it.	Выбери мир ниже — судно пойдёт туда. Или спиши.
+UI	statSec	Rings surveyed	Колец разведано
 UI	needR	needs {n} live worlds	нужно живых миров: {n}
 UI	awaiting	Free hulls — send them out	Свободные суда — отправь их
 UI	driveNeed	An industrial world with population {p}, and {r} worlds settled	Промышленный мир с населением {p} и заселённых миров: {r}
@@ -20,27 +20,27 @@ UI	unsurveyed	Beyond signal range. Chart this ring (Survey, Earth tab) to open i
 UI	sector	Ring	Кольцо
 LOG	drive_mark	GENERATION {n} DRIVE COMMISSIONED AT {p}. New hulls in the yards; rings up to {s} within reach.	ДВИГАТЕЛЬ ПОКОЛЕНИЯ {n} ВВЕДЁН НА {p}. Новые корпуса на верфях; кольца до {s} в досягаемости.
 LOG	old_night	The charts call the new ring OLD NIGHT. Nobody at the desk remembers who named it.	На картах новое кольцо зовётся OLD NIGHT. На пульте никто не помнит, кто его так назвал.
-MSG	sector	That ring is beyond your hulls' range.	Это кольцо вне досягаемости твоих корпусов.
+MSG	sector	That ring is beyond your hulls' range.	Это кольцо вне досягаемости твоих судов.
 MSG	reach	Not enough live worlds.	Живых миров слишком мало.
-MSG	range	That hull is short-legged for a ring that far out. A bigger class, or a newer generation, can make it.	Этому корпусу не хватает дальности до этого кольца. Нужен класс побольше или новое поколение.
+MSG	range	That hull cannot reach a ring that far out. A bigger class, or a newer generation, can make it.	Этому судну не хватает дальности до этого кольца. Нужен класс побольше или новое поколение.
 GUIDE	p4.b2	Range is <b>class plus generation</b>. At generation 0 a courier reaches ring 2, a hauler ring 3, a freighter ring 4. Every drive mark pushes all three out by one ring.	Дальность = <b>класс плюс поколение</b>. На поколении 0 курьер достаёт до кольца 2, тягач до 3, грузовоз до 4. Каждая отметка двигателя двигает все три на одно кольцо дальше.
 GUIDE	p4.b4	A hull rated too short simply refuses the order. The chart marks every ring with the class it needs.	Корпус, которому не хватает дальности, просто не примет приказ. На карте у каждого кольца написано, какой класс нужен.
 GUIDE	p5.kicker	Further out means richer, more dangerous and dearer. There is no last ring.	Дальше — значит богаче, опаснее и дороже. Последнего кольца не существует.
 GUIDE	p5.b2	<b>Survey</b> (Earth tab) charts the next ring. It costs rations, fuel, metal and parts, and needs enough <b>settled worlds</b> — every world you have ever settled counts, even a spent one.	<b>Разведка</b> (вкладка Земля) наносит следующее кольцо. Стоит провизии, топлива, металла и деталей, и требует достаточно <b>заселённых миров</b> — считаются все, что ты когда-либо заселял, даже выработанные.
 GUIDE	p5.b3	You may chart a ring no hull of yours can reach yet. You will see it and not be able to touch it.	Нанести на карту кольцо, куда твои корпуса ещё не долетают, теперь можно. Ты будешь его видеть и не сможешь тронуть.
 GUIDE	p5.b4	The <b>drive programme</b>, hosted by an industrial world, is what closes that gap: it opens the next generation of hulls, pushes every range out by one ring and makes every crossing faster. With Generation III yards it also opens the <b>engineering programme</b>: kits of machines for your worlds.	<b>Программа двигателя</b> на промышленном мире — то, что закрывает этот разрыв: открывает следующее поколение корпусов, двигает все дальности на кольцо дальше и ускоряет все перелёты. С верфями поколения III она открывает и <b>инженерную программу</b>: комплекты техники для твоих миров.
-UI	cSurvey	Charting the next ring needs enough settled worlds — every world you have ever settled counts, even a spent one. Settle more, then survey.	Нанести следующее кольцо можно, когда заселено достаточно миров — считаются все, что ты когда-либо заселял, даже выработанные. Засели больше, потом разведывай.
+UI	cSurvey	Surveying the next ring needs enough settled worlds — every world you have ever settled counts, even a worked-out one. Settle more, then survey.	Разведать следующее кольцо можно, когда заселено достаточно миров — считаются все, что ты когда-либо заселял, даже выработанные. Засели больше, потом разведывай.
 VOICE	night_dated.1	The outer survey came back with the readings, and I have checked them until there was nothing left to check. Past the last charted ring, space is falling in on itself. It reaches the sun in year {y}. Everything you have charted goes with it. No drive we own can outrun it; a Generation {g} drive can. {fy} I am told to say nothing else.	Дальняя разведка вернулась с показаниями, и я проверял их, пока проверять стало нечего. За последним нанесённым кольцом пространство падает само в себя. Солнца оно достигает в год {y}. Всё, что вы нанесли на карту, уйдёт вместе с ним. Ни один наш двигатель от этого не уйдёт; двигатель поколения {g} уйдёт. {fy} Больше мне говорить не велено.
 UI	arkdReach	needs {n} worlds settled, you have {r}	нужно заселить миров: {n}, заселено: {r}
 UI	a_arkd_reach	The ark drive (Generation {g}) needs the next drive mark, and that needs {n} worlds settled. You have settled {r}.	Двигателю ковчега (поколение {g}) нужна следующая отметка, а ей — {n} заселённых миров. Заселено: {r}.
 UI	arkdReachLater	{n} worlds settled on the way	по пути нужно заселить миров: {n}
 UI	shSectorsN	{n} new ring(s)	новых колец: {n}
 UI	bigSurvey	Open the {s} ring	Открыть кольцо {s}
-UI	alertFoodBody	Earth has {n} years of rations and no farm on a line. Chart a ring and settle a farm.	У Земли провизии на {n} лет и ни одной фермы на линии. Нанеси новое кольцо и засели ферму.
+UI	alertFoodBody	Earth has {n} years of rations and no farm on a line. Survey a ring and settle a farm.	У Земли провизии на {n} лет и ни одной фермы на линии. Разведай новое кольцо и засели ферму.
 UI	pileAll	On the surface {s} · one hold {c}: a single trip takes it all. Grey — the pile; white frame — one hull's hold.	На поверхности {s} · трюм одного корпуса {c}: одна ходка заберёт всё. Серое — куча, белая рамка — трюм одного корпуса.
 UI	pileShare	On the surface {s} · one hold {c} takes {n} per trip — {p}% of the pile. Grey — the pile; white frame — one hull's hold.	На поверхности {s} · трюм одного корпуса {c} увозит за ходку {n} — {p}% кучи. Серое — куча, белая рамка — трюм одного корпуса.
 MSG	needreach	Needs {n} live worlds — you have {r}. A world is live while a colony still stands on it.	Нужно живых миров: {n} — у тебя {r}. Мир живой, пока на нём стоит колония.
-MSG	ok_survey	Ring {s} charted. New worlds are on the map.	Кольцо {s} нанесено. На карте новые миры.
+MSG	ok_survey	Ring {s} surveyed. New worlds are on the map.	Кольцо {s} разведано. На карте новые миры.
 UI	surveyWhat	Worlds sit on rings around Earth. Charting opens ring {s}: new worlds appear on the map, farther out. It costs the resources below and needs the number of settled worlds shown — every world you have ever settled counts.	Миры стоят на кольцах вокруг Земли. Разведка открывает кольцо {s}: на карте появляются новые миры дальше от Земли. Стоит ресурсов ниже и требует показанного числа заселённых миров — считаются все миры, которые ты когда-либо заселял.
 UI	surveyReachRow	Worlds settled · needed	Заселено миров · нужно
 UI	travel	Courier, one way	Курьер, в один конец
@@ -72,9 +72,9 @@ UI	t2	Earth eats rations too. Settle {p} — a farm — with hull {n}, then send
 GUIDE	p2.b2	Once it is settled, put a hull on its line: <b>Send here</b> under a free hull at Earth, or <b>+</b> next to a hull class to order a new one for this line. It runs world &#8596; Earth by itself, forever.	Когда мир заселён, поставь корпус на его линию: <b>Отправить сюда</b> у свободного корпуса у Земли или <b>+</b> у класса — заказать новый под эту линию. Он ходит мир &#8596; Земля сам, вечно.
 GUIDE	p2.b4	You never load a ship by hand. If a line cannot keep up, put another hull on it. Nobody replaces a hull that is lost or refuses — that is your call.	Ты никогда не грузишь корабль руками. Если линия не справляется — поставь на неё ещё корпус. Потерянный или отказавшийся корпус никто не заменит — это решаешь ты.
 UI	noFreeAny	No free hull at Earth. Order one in the dock, or with + on a world’s line.	У Земли нет свободных корпусов. Закажи корпус в доке или кнопкой + на линии мира.
-UI	evacW_orderC	Build a courier in the dock, or take one off a line.	Заложи курьер в доке или сними один с линии.
+UI	evacW_orderC	Build a courier in the Yard, or take one off a line.	Закажи курьера на верфи или сними одного с линии.
 UI	shIdle	(idle at the pier: {n})	(корпусов без дела: {n})
-UI	u_aForge	{w}: the line brings {c} a year, the works burn {n}	{w}: линия везёт {c} в год, завод жжёт {n}
+UI	u_aForge	{w}: the line brings {c} a year, the works use {n}	{w}: линия везёт {c} в год, завод тратит {n}
 UI	u_levels	Capsule rings	Кольца капсул
 UI	u_buyLv	Fill ring {l}	Заполнить кольцо {l}
 UI	u_convoy	Convoy · {a} of {b} hulls	Конвой · {a} из {b} судов
@@ -108,7 +108,7 @@ LOG	doomsday	{n} YEARS TO THE NIGHT. Earth has learned to live by the date: cong
 UI	nar_N12b	One hundred years. Earth queues for the ark — there are more in the line than pods.	Сто лет. На Земле очередь на ковчег — в ней больше людей, чем капсул.
 UI	nar_rsLevel	not one ring of pods was filled	ни одно кольцо капсул не заполнено
 UI	u_feedRow	{n}/yr · line {b}	{n}/год · линия {b}
-UI	u_worksLow	Metal or rations are running out — then the works stop.	Металл или рационы кончаются — потом завод встанет.
+UI	u_worksLow	Metal or rations are running out — then the works stop.	Металл или провизия кончаются — потом завод встанет.
 UI	u_evacWho	{h} · all {k}	{h} · все {k}
 UI	kitStarved	Earth has no fuel to spare. The machines stand; the world digs by hand.	У Земли нет лишнего топлива. Техника стоит, мир копает руками.
 UI	a_kitfuel	{p}: the machines stand — Earth has no fuel to spare for them.	{p}: техника стоит — у Земли нет для неё лишнего топлива.
@@ -126,20 +126,20 @@ VOICE	doomsday.1	{n} years to the Night and the square in front of the Helm is f
 LOG	doomsday	{n} YEARS TO THE NIGHT. Earth has learned to live by the date: congregations on the pier, the Helm guarded, children taught the year before they are taught to read. Pods for {b}; {h} standing at home.	{n} ЛЕТ ДО НОЧИ. Земля научилась жить по дате: общины на пирсе, Пульт под охраной, детей учат году раньше, чем читать. Капсул на {b}; дома стоят {h}.
 LOG	shift_long2	SHIFT {n} TAKES THE DESK. {n2} years to the Night. The Helm has stopped taking students for anything but the drive. {c} worlds answering. The handover note is a drawing of the ark; the yards have not started it.	СМЕНА {n} ПРИНИМАЕТ ПУЛЬТ. До Ночи {n2}. Пульт больше не берёт учеников ни на что, кроме двигателя. Отвечают миров: {c}. В записке — рисунок ковчега; верфи его ещё не начали.
 LOG	earth_dead	EARTH IS IN FAMINE. {n} years of it and the Helm goes unattended for good.	НА ЗЕМЛЕ ГОЛОД. Ещё {n} лет такого — и у пульта больше никого.
-LOG	shift_calm	SHIFT {n} TAKES THE HELM. {c} worlds answering, {h} hands at home. The previous shift left the lines running and nothing else.	СМЕНА {n} ПРИНИМАЕТ ПУЛЬТ. Отвечают миров: {c}, дома {h} рук. Прошлая смена оставила линии и больше ничего.
+LOG	shift_calm	SHIFT {n} TAKES THE HELM. {c} worlds answering, {h} people at home. The previous shift left the lines running and nothing else.	СМЕНА {n} ПРИНИМАЕТ ПУЛЬТ. Отвечают миров: {c}, дома {h} человек. Прошлая смена оставила линии и больше ничего.
 LOG	shift_grow	SHIFT {n} TAKES THE HELM. {c} worlds answering — more than the last shift inherited. Their note says: keep going out.	СМЕНА {n} ПРИНИМАЕТ ПУЛЬТ. Отвечают миров: {c} — больше, чем досталось прошлой. В записке: идти дальше.
-LOG	shift_shrink	SHIFT {n} TAKES THE HELM. {c} worlds answering, fewer than before. The chart has more grave markers than it had.	СМЕНА {n} ПРИНИМАЕТ ПУЛЬТ. Отвечают миров: {c}, меньше, чем было. На карте прибавилось могильных отметок.
-LOG	shift_hungry	SHIFT {n} TAKES THE HELM with the larders empty. The last operator's note is one line: rations first.	СМЕНА {n} ПРИНИМАЕТ ПУЛЬТ при пустых складах. Записка прошлого оператора в одну строку: сначала провизия.
-LOG	shift_idle	SHIFT {n} TAKES THE HELM. {i} hulls sitting at Earth with nothing to do. Somebody built them; nobody gave them orders.	СМЕНА {n} ПРИНИМАЕТ ПУЛЬТ. {i} корпусов стоят у Земли без дела. Кто-то их построил, никто не дал приказа.
-LOG	shift_empty	SHIFT {n} TAKES THE HELM. Nothing answers. The chart is a list of names.	СМЕНА {n} ПРИНИМАЕТ ПУЛЬТ. Никто не отвечает. Карта — список имён.
+LOG	shift_shrink	SHIFT {n} TAKES THE HELM. {c} worlds answering, fewer than before. The map has more grave markers than it had.	СМЕНА {n} ПРИНИМАЕТ ПУЛЬТ. Отвечают миров: {c}, меньше, чем было. На карте прибавилось могильных отметок.
+LOG	shift_hungry	SHIFT {n} TAKES THE HELM with no rations in store. The last operator's note is one line: rations first.	СМЕНА {n} ПРИНИМАЕТ ПУЛЬТ без провизии. Записка прошлого оператора в одну строку: сначала провизия.
+LOG	shift_idle	SHIFT {n} TAKES THE HELM. {i} hulls sitting at Earth with nothing to do. Somebody built them; nobody gave them orders.	СМЕНА {n} ПРИНИМАЕТ ПУЛЬТ. {i} судов стоят у Земли без дела. Кто-то их построил, никто не дал приказа.
+LOG	shift_empty	SHIFT {n} TAKES THE HELM. Nothing answers. The map is a list of names.	СМЕНА {n} ПРИНИМАЕТ ПУЛЬТ. Никто не отвечает. Карта — список имён.
 LOG	shift_night	SHIFT {n} TAKES THE HELM. {n2} years to the Night. Berths for {b}; {h} standing at home. The note says: stop building. Start bringing them in.	СМЕНА {n} ПРИНИМАЕТ ПУЛЬТ. {n2} лет до Ночи. Мест {b}, дома {h}. В записке: хватит строить. Возвращай их.
 LOG	shift_grow2	SHIFT {n} TAKES THE HELM. {c} worlds answering. The handover note is a list of names nobody here has seen.	СМЕНА {n} ПРИНИМАЕТ ПУЛЬТ. Отвечают миров: {c}. В записке список имён, которых здесь никто не видел.
-LOG	shift_grow3	SHIFT {n} TAKES THE HELM. {c} worlds answering, {h} hands at home. The chart has grown past the edge of the old screens.	СМЕНА {n} ПРИНИМАЕТ ПУЛЬТ. Отвечают миров: {c}, дома {h} рук. Карта переросла края старых экранов.
+LOG	shift_grow3	SHIFT {n} TAKES THE HELM. {c} worlds answering, {h} people at home. The map has grown past the edge of the old screens.	СМЕНА {n} ПРИНИМАЕТ ПУЛЬТ. Отвечают миров: {c}, дома {h} человек. Карта переросла края старых экранов.
 LOG	shift_calm2	SHIFT {n} TAKES THE HELM. {c} worlds answering. Nothing changed since the last handover; the note says so in one word.	СМЕНА {n} ПРИНИМАЕТ ПУЛЬТ. Отвечают миров: {c}. С прошлой передачи ничего не изменилось; в записке одно слово.
 LOG	shift_calm3	SHIFT {n} TAKES THE HELM. {c} worlds answering. The previous shift asked to be remembered for keeping it that way.	СМЕНА {n} ПРИНИМАЕТ ПУЛЬТ. Отвечают миров: {c}. Прошлая смена просила запомнить, что всё так и держалось.
-LOG	shift_idle2	SHIFT {n} TAKES THE HELM. {i} hulls idle at the yards. The previous shift meant to find them work.	СМЕНА {n} ПРИНИМАЕТ ПУЛЬТ. {i} корпусов стоят у верфей. Прошлая смена собиралась найти им работу.
-LOG	shift_idle3	SHIFT {n} TAKES THE HELM. {i} hulls at Earth without orders, crews still aboard, waiting.	СМЕНА {n} ПРИНИМАЕТ ПУЛЬТ. {i} корпусов у Земли без приказа, экипажи на борту, ждут.
-LOG	shift_shrink2	SHIFT {n} TAKES THE HELM. {c} worlds answering. The previous shift spent its years lifting settlements.	СМЕНА {n} ПРИНИМАЕТ ПУЛЬТ. Отвечают миров: {c}. Прошлая смена провела свои годы, снимая поселения.
+LOG	shift_idle2	SHIFT {n} TAKES THE HELM. {i} hulls idle at the yards. The previous shift meant to find them work.	СМЕНА {n} ПРИНИМАЕТ ПУЛЬТ. {i} судов стоят у верфей. Прошлая смена собиралась найти им работу.
+LOG	shift_idle3	SHIFT {n} TAKES THE HELM. {i} hulls at Earth without orders, crews still aboard, waiting.	СМЕНА {n} ПРИНИМАЕТ ПУЛЬТ. {i} судов у Земли без приказа, экипажи на борту, ждут.
+LOG	shift_shrink2	SHIFT {n} TAKES THE HELM. {c} worlds answering. The previous shift spent its years evacuating colonies.	СМЕНА {n} ПРИНИМАЕТ ПУЛЬТ. Отвечают миров: {c}. Прошлая смена провела свои годы, эвакуируя колонии.
 LOG	shift_shrink3	SHIFT {n} TAKES THE HELM. {c} worlds answering. The handover note lists the ones that stopped.	СМЕНА {n} ПРИНИМАЕТ ПУЛЬТ. Отвечают миров: {c}. В записке — список тех, кто замолчал.
 LOG	first_landfall	{p}: the first landing the Helm has ever confirmed. The operator wrote the time down twice.	{p}: первая посадка, которую подтвердил этот пульт. Оператор записал время дважды.
 LOG	old_night	The charts call the new ring OLD NIGHT. Nobody at the Helm remembers who named it.	На картах новое кольцо зовётся OLD NIGHT. На пульте никто не помнит, кто его так назвал.
@@ -149,8 +149,8 @@ VOICE	night_dated.2	Year {y}. The number is not mine; the machine gave it, and t
 VOICE	date_shift.1	First shift to take the Helm with the year already on the wall. Nobody here will see it. We are asked to work as if we will.	Первая смена, принявшая пульт, когда год уже написан на стене. Никто из нас его не увидит. Нас просят работать так, будто увидим.
 VOICE	date_shift.2	Year {y} is on the wall above the Helm in the previous shift's hand. I have not painted over it. I have added the number of worlds.	Год {y} написан на стене над пультом рукой прошлой смены. Я не закрасил. Я дописал число миров.
 VOICE	doomsday.1	{n} years to the Night, and the hall of the Helm is full every morning: people stand under the name plates and wait. Some of them say the date is a lie the Helm tells to keep them digging. Some say the ark is for us and not for them, and they are not wrong about the arithmetic: pods for {b}, {h} standing at home. I have stopped reading what they paint on the bulkheads. The lines still run.	До Ночи {n} лет, и зал Пульта полон каждое утро: стоят под табличками с именами и ждут. Одни говорят, что дата — ложь, которую Пульт рассказывает, чтобы они копали. Другие — что ковчег для нас, а не для них, и в арифметике они не ошибаются: капсул на {b}, дома стоят {h}. Я перестал читать, что они пишут на переборках. Линии ходят.
-VOICE	written_off.2	Closing the channel for hull {hull} after three hundred years of silence. {crew} people. I kept it open longer than the rules allow. The rules do not stand at the Helm.	Закрываю канал корпуса {hull} после трёхсот лет тишины. {crew} человек. Держал дольше, чем позволено. Правила за этим пультом не сидят.
-VOICE	seam_less.2	We opened the lower gallery on {p} and found rock. {q} {dep} that the chart promised are not there and never were. Tell the Helm to plan the lift early. We would rather leave than starve here.	Открыли нижний штрек на {p} и нашли породу. {q} ({dep}), обещанных картой, там нет и не было. Передайте пульту: планируйте снятие заранее. Лучше уйти, чем голодать здесь.
+VOICE	written_off.2	Closing the channel for hull {hull} after three hundred years of silence. {crew} people. I kept it open longer than the rules allow. The rules do not stand at the Helm.	Закрываю канал судна {hull} после трёхсот лет тишины. {crew} человек. Держал дольше, чем позволено. Правила за этим Пультом не сидят.
+VOICE	seam_less.2	We opened the lower gallery on {p} and found rock. {q} {dep} that the map promised are not there and never were. Tell the HELM to plan the evacuation early. We would rather leave than starve here.	Открыли нижний штрек на {p} и нашли породу. {q} ({dep}), обещанных картой, там нет и не было. Передайте Пульту: планируйте эвакуацию заранее. Лучше уйти, чем голодать здесь.
 LOG	shift_dated	SHIFT {n} TAKES THE HELM. The first to inherit a year instead of a chart: {n2} to the Night. {c} worlds answering. The note says: they will not be here for it; work anyway.	СМЕНА {n} ПРИНИМАЕТ ПУЛЬТ. Первая, кому досталась не карта, а год: до Ночи {n2}. Отвечают миров: {c}. В записке: нас тогда уже не будет; работайте всё равно.
 LOG	shift_long	SHIFT {n} TAKES THE HELM. {n2} years to the Night. Nobody at the Helm was born before the date. {c} worlds answering; the drive programme is the only line on the board anyone asks about.	СМЕНА {n} ПРИНИМАЕТ ПУЛЬТ. До Ночи {n2}. За этим пультом нет никого, кто родился до даты. Отвечают миров: {c}; программа двигателя — единственная строка на доске, о которой спрашивают.
 LOG	shift_long2	SHIFT {n} TAKES THE HELM. {n2} years to the Night. The shift raises its children for one trade now: the drive. {c} worlds answering. The handover note is a drawing of the ark; the yards have not started it.	СМЕНА {n} ПРИНИМАЕТ ПУЛЬТ. До Ночи {n2}. Смена растит детей под одно ремесло — двигатель. Отвечают миров: {c}. В записке — рисунок ковчега; верфи его ещё не начали.
@@ -173,7 +173,7 @@ UI	u_onSurface	Awaiting pickup	Ждёт вывоза
 UI	h_world_1	Produces — what it digs or grows in a year.	Добывает — сколько мир копает или растит за год.
 UI	h_world_3	Seam lasts — how many years the seam holds at this rate. Then the world is worked out.	Залежи хватит — на сколько лет при нынешней добыче. Потом мир выработан.
 LOG	drive_started	DRIVE PROGRAMME OPENED. Every works world now builds toward it.	ПРОГРАММА ДВИГАТЕЛЯ ОТКРЫТА. Теперь на неё работает каждый завод.
-LOG	drive_mark	GENERATION {n} DRIVE COMMISSIONED. New hulls in the yards; rings up to {s} within reach.	ДВИГАТЕЛЬ ПОКОЛЕНИЯ {n} ВВЕДЁН. Новые корпуса на верфях; кольца до {s} в досягаемости.
+LOG	drive_mark	GENERATION {n} DRIVE READY. New hulls in the yards; rings up to {s} within reach.	ДВИГАТЕЛЬ ПОКОЛЕНИЯ {n} ГОТОВ. Новые суда на верфях; кольца до {s} в досягаемости.
 MSG	ok_drive	Drive programme started.	Программа двигателя запущена.
 UI	u_driveAt	programme running	программа идёт
 UI	a_drive	Drive mark {n} can start.	Можно запускать двигатель {n}.
@@ -182,3 +182,215 @@ MSG	notworks	Needs a works world.	Нужен завод.
 UI	u_arkNoHost	Gen {g} · needs a works with {n} people	пок. {g} · нужен завод на {n} человек
 UI	arkdHost	no works world with {n} hands	нет завода на {n} человек
 UI	fl_drive	Drive programme	Программа двигателя
+UI	a_nolineShort	{p} has no line — nothing leaves and no people arrive.	У {p} нет линии — ничего не уходит и люди не приходят.
+UI	a_chartfull	Every surveyed world is settled. Survey further out.	Все разведанные миры заселены. Разведай дальше.
+UI	crossings	Flights	Рейсы
+UI	chronTag	HELM	Пульт
+UI	a_idlehands	{n} people sitting at Earth with nothing to do. Build hulls or survey further out — both spend them.	{n} человек сидят на Земле без дела. Строй суда или разведывай дальше — и то и другое их тратит.
+UI	gDone	Open HELM	Открыть Пульт
+UI	ghostWorld	Worked out and evacuated in year {d}. A grave marker on the map. Nothing here answers.	Выработан и эвакуирован в год {d}. Могильная отметка на карте. Здесь никто не отвечает.
+UI	a_feedslow	{p} has been idle {n} years — the line feeds it slower than it uses. Add a hull.	{p} простаивает {n} лет — линия кормит медленнее, чем он тратит. Добавь судно.
+UI	a_feed	{p} is a works with nothing to process. Run a line from Earth.	{p} — завод, а перерабатывать нечего. Протяни линию от Земли.
+UI	crewTitle	People at home	Люди дома
+UI	kWorks	Works	Завод
+UI	burnTitle	Earth uses every year	Земля тратит каждый год
+UI	capacity	hold {n}	трюм {n}
+UI	evac	Evacuate colony	Эвакуировать колонию
+UI	statCol	Colonies founded	Основано колоний
+LOG	surveyed	{s} SURVEYED. New worlds on the board.	{s} РАЗВЕДАН. На доске новые миры.
+LOG	scrapped	Hull {n} broken up: +{m} metal, +{t} parts, {c} people home.	Судно {n} разобрано: +{m} металла, +{t} деталей, {c} человек вернулись.
+LOG	ship_ordered	Hull {n} ordered.	Судно {n} заказано.
+LOG	ship_ready	Hull {n} is built and waiting.	Судно {n} построено и ждёт.
+LOG	ship_missing	HULL {n} OVERDUE ON THE {p} LINE. No signal.	СУДНО {n} НЕ ВЫШЛО НА СВЯЗЬ НА ЛИНИИ {p}. Сигнала нет.
+LOG	ship_returns	HULL {n} IS IN CONTACT AGAIN after {d} years.	СУДНО {n} СНОВА НА СВЯЗИ спустя {d} лет.
+LOG	ship_written_off	Hull {n} lost. {c} people went with her.	Судно {n} потеряно. Вместе с ним {c} человек.
+LOG	launch_evac	Hull {n} left to evacuate {p}.	Судно {n} ушло эвакуировать {p}.
+LOG	evacuated	{p} evacuated. {pop} taken off. The site is abandoned.	{p} эвакуирован. Вывезено {pop}. Площадка брошена.
+LOG	evac_partial	{p}: {pop} taken off. Not everyone fit.	{p}: вывезено {pop}. Влезли не все.
+LOG	epitaph	{p}, settled year {f}, evacuated year {y}. {q} {dep} shipped in {n} {yr}. {pop} came home. Removed from the map.	{p}: заселён в {f}, эвакуирован в {y}. За {n} {yr} вывезено {q} ({dep}). Вернулось {pop}. Убран с карты.
+MSG	fuel	Not enough fuel at Earth for the flight.	На Земле не хватает топлива на рейс.
+MSG	taken	There is already a colony there.	Там уже есть колония.
+MSG	nocolony	No colony there.	Колонии там нет.
+MSG	parts	Not enough parts at Earth. Works make them.	На Земле не хватает деталей. Детали делают заводы.
+MSG	crew	Not enough people at Earth to crew her.	На Земле не хватает людей, чтобы укомплектовать судно.
+MSG	evacuating	A hull is already on its way to evacuate that world.	Судно уже идёт эвакуировать этот мир.
+UI	prevLine	Return flight {t} {yrt} · hold {cap} {dep} per flight.	Круг {t} {yrt} · за рейс до {cap} ({dep}).
+UI	cPeople	People. Settlers and crews come from here, and only from here.	Люди. Поселенцы и экипажи берутся отсюда, и только отсюда.
+UI	cMetal	Earth uses metal every year. The arrow says whether the stockpile grows or shrinks.	Земля тратит металл каждый год. Стрелка показывает, растёт склад или тает.
+UI	cFood	Earth uses rations too. Hunger kills faster than anything else.	Провизию Земля тоже тратит. Голод убивает быстрее всего.
+UI	cParts	Parts come from works. Bigger hulls, surveys and the drive cost parts.	Детали делают заводы. Большие суда, разведка и двигатель стоят деталей.
+VOICE	role_head	Colony head	Глава колонии
+VOICE	ship_missing.2	Hull {hull}, {crew} aboard, no signal for six months. Logging it as overdue, not lost. Regulation says lost.	Судно {hull}, {crew} на борту, полгода без связи. Записываю как задержку, не как потерю. По инструкции — потеря.
+VOICE	crash.1	Hull {hull}, on final to {p}. Lost the port cluster at two thousand metres. We are not going to make the plain. I am sending the log out so someone has it. Cargo was people.	Судно {hull}, заход на {p}. Потеряли левую группу на двух тысячах. До равнины не дотянем. Отправляю журнал в эфир, чтобы он у кого-то остался. Груз — люди.
+VOICE	written_off.1	Hull {hull} lost. {crew} aboard. The regulation gives a form for this; I have filled it in and I do not know where it goes.	Судно {hull} потеряно. {crew} на борту. По инструкции для этого есть форма; я её заполнил и не знаю, куда её отдать.
+VOICE	seam_more.1	The core samples were wrong, in our favour for once. The seam under {p} runs deeper than the map says — {q} more {dep} in the ground. The children here will not have to move.	Керны ошиблись, в кои-то веки в нашу пользу. Залежь под {p} идёт глубже, чем на карте: в земле ещё {q} ({dep}). Здешним детям не придётся переезжать.
+VOICE	seam_less.1	{p}: the seam pinched out {q} short of the survey. The prospector who signed the map has been dead for a century. We are digging the walls now and counting the years, not the tonnes.	{p}: залежь сошла на нет, недодав {q} против разведки. Тот, кто подписал карту, умер сто лет назад. Копаем стенки и считаем годы, не тонны.
+VOICE	disaster.2	{p}: seismic. {q} dead under the gallery. We will dig again when the ground stops. Please do not send condolences on the signal; send people.	{p}: сейсмика. {q} погибших под штреком. Начнём копать, когда земля успокоится. Не шлите соболезнования по связи; шлите людей.
+UI	open.c2	Earth uses a little more every year than the year before. Nobody argues about the number any more. They argue about the hulls.	Каждый год Земля тратит немного больше, чем в прошлом. О цифре давно не спорят. Спорят о судах.
+UI	open.c3	A hundred nations would race each other to the same rocks. So there is one HELM. It answers to no government, and it never sleeps.	Сто стран гонялись бы за одними и теми же камнями. Поэтому Пульт один. Он не подчиняется ни одному правительству и никогда не спит.
+UI	open.c4	The HELM orders hulls built. It names the worlds and sends people out to settle them. It opens the lines that carry back whatever those worlds dig, grow and pump. Nothing else on Earth does any of this.	Пульт заказывает суда. Он даёт имена мирам и отправляет туда людей. Он открывает линии, которые везут назад всё, что эти миры добывают, растят и качают. Больше на Земле этого не делает никто.
+UI	open.c5	A shift at the HELM is eighty years. The first shift sits down today. It is you. You will not see the end of anything you begin.	Смена за Пультом — восемьдесят лет. Первая смена садится сегодня. Это ты. Ты не увидишь конца ничего из того, что начнёшь.
+LOG	yard_line	The yards build hull {n}, Generation {g}, for the {p} line.	Верфи строят судно {n} поколения {g} для линии {p}.
+LOG	yard_renew	The yards build hull {n}, Generation {g}, to replace hull {o} on the {p} line.	Верфи строят судно {n} поколения {g} на смену судну {o} на линии {p}.
+UI	a_crew	{n} hull(s) wait at the pier with no people to join the crew. The flights take crews; Earth is not replacing them.	Судов ждёт на причале без экипажа: {n}. Рейсы забирают людей, Земля их не восполняет.
+LOG	crew_lost	Hull {n} comes home {c} short. The flight keeps its share.	Судно {n} вернулось без {c} человек. Рейс берёт своё.
+LOG	crew_wait	Hull {n} waits at the pier: crew short by {c}, no one to join. Earth has no people to spare.	Судно {n} ждёт на причале: в экипаже не хватает {c}, набрать некого. У Земли нет лишних людей.
+UI	alertDepleted	Seam worked out	Залежь выработана
+UI	alertWorks	First works	Первый завод
+UI	a_bigger	{p}: {n} couriers run this line. One hauler carries as much for less metal and fewer people.	{p}: на линии {n} курьеров. Один тягач увезёт столько же за меньше металла и людей.
+MSG	short_parts	Not enough parts at Earth — {n} short. Works make them.	На Земле не хватает деталей — недостаёт {n}. Детали делают заводы.
+MSG	short_people	Not enough free people at Earth — {n} short. Earth keeps {k} for itself.	На Земле не хватает свободных людей — недостаёт {n}. {k} Земля оставляет себе.
+MSG	fewhands	{n} more people are needed for a founding party.	Для партии основания не хватает {n} человек.
+MSG	ok_build	Hull no. {n} ordered — {h}, ready in {y} years.	Судно № {n} заказано — {h}, готово через {y} лет.
+MSG	ok_evac	A hull is on its way to evacuate {p}.	Судно пошло эвакуировать {p}.
+MSG	evacNoHull	No free hull at Earth can evacuate {p}. {w}	У Земли нет свободного судна, которое долетит до {p}. {w}
+UI	evacShort	{h} holds {c} of {k} people — {l} will stay behind. A bigger courier (newer generation) evacuates everyone.	{h} берёт {c} из {k} человек — {l} останутся. Курьер побольше (нового поколения) вывезет всех.
+UI	evacNoCourierHint	Only a courier evacuates a colony, and none is free at Earth. {w}	Эвакуировать колонию может только курьер, а свободных у Земли нет. {w}
+MSG	evacCourier	Only a courier can evacuate a colony.	Эвакуировать колонию может только курьер.
+MSG	ok_evac_short	{n} is on its way to evacuate {p} — it holds {c}; {l} people will stay behind.	{n} пошёл эвакуировать {p} — трюм {c}; {l} человек останутся.
+LOG	spoil_warn	Earth warns of spoilage: in {l} years the rations begin to rot — demand doubles for {n} years. Stock up.	Земля предупреждает о порче припасов: через {l} лет провизия начнёт гнить — потребление вдвое выше на {n} лет. Подготовь запас.
+LOG	spoil_start	Earth’s rations are spoiling: ration use is doubled for {n} years.	Провизия на Земле гниёт: потребление провизии вдвое выше ещё {n} лет.
+LOG	spoil_end	The losses are made good: Earth’s ration use is back to normal.	Потери восполнены: потребление провизии вернулось к норме.
+LOG	food_horizon	THE RATIONS HAVE A DATE. On today's lines Earth's rations run out around year {y}, {n} years from now; {h} in store, {k} farms feeding home. Earth eats more every century and farm seams end. A new farm takes a survey, a landing and a line — start it now, not when this turns red.	У ПРОВИЗИИ ПОЯВИЛАСЬ ДАТА. При нынешних линиях провизия Земли кончится около {y} года, через {n} лет; в запасе {h}, ферм кормят дом {k}. Земля ест всё больше, а залежи ферм конечны. Новая ферма — это разведка, посадка и линия: начинай сейчас, а не когда это станет красным.
+MSG	ok_order	{p}: the yards build a {c} for this line, ready in about {y} years.	{p}: верфи строят {c} для этой линии, готово примерно через {y} лет.
+UI	u_flSurvey	Ring {n} can be surveyed	Можно разведать кольцо {n}
+UI	u_crossings	Flights	Рейсы
+UI	u_alCrisis	Crisis: Earth uses twice its {r} — {n} years left.	Кризис: Земля тратит вдвое больше ({r}) — ещё {n} лет.
+UI	u_burns	Earth uses each year	Земля тратит за год
+UI	u_noFreeBody	Every world on the surveyed rings is settled or worked out. Survey the next ring in the Tech tab — without new worlds the colonies run dry and Earth starves.	Все миры разведанных колец заселены или выработаны. Разведайте следующее кольцо во вкладке «Техника» — без новых миров колонии иссякнут, а Земля оголодает.
+UI	u_ringBody	The next ring can be surveyed: Earth has the worlds and the stores for it. The order is in the Tech tab.	Следующее кольцо можно разведать: у Земли хватает миров и запасов. Приказ — во вкладке «Техника».
+UI	u_lastLift	Last evacuation	Последняя эвакуация
+UI	u_kitWaiting	Tier {t} package ({w}) waits on the pier for the next hull of this line.	Пакет яруса {t} ({w}) ждёт на причале следующее судно этой линии.
+UI	u_kitTooBig	Tier {t} package weighs {w}; the biggest hold on this line is {h}. Put a bigger hull on the line.	Пакет яруса {t} весит {w}; самый большой трюм на линии — {h}. Поставьте на линию судно крупнее.
+UI	u_seamDead	The seam is worked out	Залежь выработана
+UI	u_dryLead	The seam is worked out: {n} {r} still on the surface. Haul it home, then evacuate.	Залежь выработана: на поверхности ещё {n} ({r}). Вывезите, потом эвакуируйте.
+UI	u_ws_dry	worked out	выработан
+UI	u_charted	{n} surveyed	разведано {n}
+UI	u_aDead	{w}: the seam is worked out	{w}: залежь выработана
+UI	u_aLift	{w}: last evacuation in {n} years ({y})	{w}: последняя эвакуация через {n} лет ({y})
+UI	u_aDry	{w}: seam worked out, {n} {r} on the surface	{w}: залежь выработана, на поверхности {n} ({r})
+UI	tut_m1	Settle a world that grows rations — {p}.	Заселите мир, где растёт провизия, — {p}.
+UI	tut_m16	Ring 2 is surveyed. Generation I couriers reach it; each generation flies one ring farther.	Кольцо 2 разведано. Курьеры I поколения туда долетают; каждое поколение летит на кольцо дальше.
+UI	u_dh4	When it is done, the yards offer the new hulls listed below, and flights and signals get faster.	Когда она закончится, верфи предложат новые суда из списка ниже, а рейсы и сигнал станут быстрее.
+UI	u_birthsHint	{lo} with no rations, {hi} with {n} years of rations in store · now {y} years	{lo} без провизии, {hi} при запасе провизии на {n} лет · сейчас {y} лет
+UI	u_kitIdle	The seam is worked out: the machines stand and burn no fuel.	Залежь выработана: машины стоят и топлива не жгут.
+UI	o_survey	Survey ring {n}	Разведайте кольцо {n}
+UI	od_surveyed	Ring surveyed: {s}	Разведано кольцо: {s}
+UI	u_feedQ	What it uses a year	Что он расходует за год
+UI	h_earth_1	People — you can send them out as settlers and crews. Full rations make them grow faster.	Люди — их можно отправить поселенцами и экипажами. При полной провизии их прибывает быстрее.
+UI	h_earth_2	Rations last until — the year they run out at today's use.	Провизии хватит до — год, когда она кончится при нынешнем расходе.
+UI	h_earth_4	Earth uses — what home needs every year, whatever you do.	Земля тратит — что дом расходует каждый год, что бы вы ни делали.
+UI	h_yard_f	Build a courier. Then open a world on the map and put her on its line.	Постройте курьер. Потом откройте мир на карте и поставьте судно на его линию.
+UI	h_yard_1	Hold — what she carries in one flight.	Трюм — сколько судно везёт за рейс.
+UI	h_worlds_w	Every world on the map — yours and free.	Все миры на карте — ваши и свободные.
+UI	h_world_4	People — they work here: more people, more output. The line brings them.	Люди — они здесь работают: больше людей, больше выработка. Их привозит линия.
+UI	h_world_5	Last evacuation — the year a courier must leave to bring everyone home before the Night.	Последняя эвакуация — год, когда курьер должен вылететь, чтобы вывезти всех до Ночи.
+UI	h_works_3	Line brings — how much of what it uses the line delivers.	Линия везёт — какую долю его расхода линия покрывает.
+UI	h_works_4	People — a drive programme needs a works with enough people.	Люди — программе двигателя нужен завод, где хватает людей.
+UI	h_free_2	Settlers — people leaving Earth to found the colony.	Поселенцы — люди, которые уходят с Земли основать колонию.
+UI	h_free_3	Who goes — the hull that takes them: her hold and the years of the flight.	Кто летит — судно, которое их повезёт: трюм и годы пути.
+UI	h_free_4	Price — fuel for the flight and the people who go.	Цена — топливо на рейс и люди, которые уходят.
+UI	u_evacQSeam	In the queue: the courier sails when the seam is worked out and the surface hauled.	В очереди: курьер вылетит, когда залежь будет выработана и склад вывезут.
+UI	u_evacQWait	The world is empty. Waiting for a free courier at Earth.	Мир пуст. Ждёт свободного курьера у Земли.
+LOG	evac_auto	{p} is empty: courier {n} sails to evacuate it.	{p} опустел: курьер {n} вылетел за людьми.
+LOG	evac_wait	{p} is empty: {k} people wait for a free courier.	{p} опустел: {k} человек ждут свободного курьера.
+UI	u_evacQFuel	The world is empty. Not enough fuel at Earth for the courier.	Мир пуст. На Земле не хватает топлива для курьера.
+UI	u_evacQLate	The world is empty. No courier would be home before the Night.	Мир пуст. Ни один курьер не вернётся до Ночи.
+UI	ord_survey	Survey ring {s}	Разведать кольцо {s}
+UI	fl_kit	Packages	Пакеты
+UI	a_lastload	{p} is worked out but {n} still sits on the surface. Send a hull for it.	{p} выработана, но на поверхности ещё {n}. Пошли за этим судно.
+UI	crewFleet	On hulls	На судах
+UI	crewLost	Lost with hulls	Погибло с судами
+UI	lbHulls	on hulls away	на судах вдали
+UI	a_scrap	{n} idle hulls of an older generation. Scrap them for metal, or put them on short lines.	{n} свободных судов старого поколения. Спиши их на металл или поставь на короткие линии.
+UI	a_genwall	Every world your hulls can reach is taken. Generation {n} is the way out — run the drive programme.	Все миры, куда долетают твои суда, заняты. Выход — поколение {n}: запусти программу двигателя.
+UI	a_fuel	Fuel at Earth is down to {n}. Hulls cannot leave without it.	Топлива на Земле осталось {n}. Без него суда не уйдут.
+UI	a_dry	{p} is worked out. {n} hull(s) still fly there for nothing.	{p} выработана. Впустую туда летят суда: {n}.
+UI	a_pile	{p} is piling up {n} — the hulls on that line cannot carry it all.	На {p} копится {n} — суда на линии столько не увозят.
+UI	a_idle	{n} hull(s) idle at Earth.	Без дела у Земли: {n} судов.
+UI	a_settle	{p} is open and you have a hull and people for it.	{p} свободна, а у тебя есть судно и люди.
+UI	a_build	You can afford a new hull right now.	Хватает на новое судно прямо сейчас.
+UI	lost	That hull is missing.	Это судно пропало.
+UI	halted	Clock held — a hull is waiting or something changed.	Время остановлено — судно ждёт или что-то изменилось.
+UI	statLost	Hulls lost	Потеряно судов
+LOG	awaiting	Hull {n} is home at Earth and awaiting orders.	Судно {n} дома у Земли и ждёт приказа.
+LOG	scrapped_many	{n} Generation {g} hulls broken up: +{m} metal, +{t} parts.	Разобрано судов поколения {g}: {n}. +{m} металла, +{t} деталей.
+LOG	reassigned	Hull {n} takes up its new line.	Судно {n} встало на новую линию.
+LOG	dropped	Hull {n} dropped {m} metal and {f} rations at {p}.	Судно {n} сгрузило {m} металла и {f} провизии на {p}.
+LOG	ev_rich	{p}: a rich seam opens — {q} extra {dep}.	{p}: вскрыта богатая залежь — {q} {dep} сверху.
+LOG	launch_colony	Hull {n} away to {p} with {people} settlers.	Судно {n} ушло к {p}, на борту {people} поселенцев.
+LOG	colony_failed	Hull {n} broke up on approach to {p}. No landing.	Судно {n} развалилось на подходе к {p}. Посадки нет.
+LOG	pickup	Hull {n} loaded {q} {dep} at {p}.	Судно {n} взяло {q} ({dep}) на {p}.
+LOG	delivered	Hull {n} home. {m} metal, {f} rations, {u} fuel, {t} parts, {p} people.	Судно {n} дома. {m} металла, {f} провизии, {u} топлива, {t} деталей, {p} людей.
+LOG	fragment	Signal fragment, hull {n}. Bearing {b}. Nothing more.	Обрывок сигнала, судно {n}. Пеленг {b}. Больше ничего.
+LOG	search_found	Search made contact. Hull {n} under way home.	Поиск вышел на связь. Судно {n} идёт домой.
+LOG	launch_search	Hull {n} away to search for hull {m}.	Судно {n} ушло искать судно {m}.
+LOG	launch_punitive	Hull {n} away to {p} with an enforcement party.	Судно {n} ушло к {p} с карательной партией.
+MSG	halted	Clock held — a hull is waiting, or something changed.	Время остановлено — судно ждёт или что-то изменилось.
+MSG	locked	That hull is not unlocked yet.	Это судно ещё не открыто.
+MSG	noship	No hull selected.	Судно не выбрано.
+MSG	busy	That hull is not at Earth.	Это судно не у Земли.
+MSG	nomissing	That hull is not missing.	Это судно не числится пропавшим.
+MSG	lost	That hull is missing.	Это судно пропало.
+UI	cDock	The yards. New hulls come from here; each takes its crew off Earth.	Верфи. Новые суда заказывают здесь; каждое забирает экипаж с Земли.
+VOICE	role_captain	Hull captain	Капитан судна
+VOICE	captain_new.1	Hull {hull}. Captain no. {k} on this hull. Never met the ones before.	Судно {hull}. Капитан №{k} на этом судне. Предыдущих не застал.
+VOICE	ship_missing.1	Hull {hull} missed its call. Crew of {crew}. Holding the channel open, per regulation.	Судно {hull} не вышло на связь. Экипаж {crew}. Держу канал открытым, по инструкции.
+VOICE	captain_new.2	Hull {hull}. I took the bridge in the dark between stars; the last captain is in the aft locker. Cargo intact.	Судно {hull}. Принял мостик между звёзд; прежний капитан в кормовом отсеке. Груз цел.
+VOICE	crash.2	Hull {hull}. Atmosphere on {p} is thicker than the survey said and the survey is older than I am. Structure is going. Nobody in the hold is awake for this, which is the one mercy. Closing the channel.	Судно {hull}. Атмосфера на {p} плотнее, чем в разведке, а разведка старше меня. Конструкция расходится. В трюме никто не проснулся, и это единственная милость. Закрываю канал.
+VOICE	seam_more.2	{p}: we went past the depth the survey called the floor and there was no floor. {q} more {dep}, by the new bores. Send another hull, not more people.	{p}: прошли глубину, которую разведка называла дном, а дна нет. По новым скважинам ещё {q} ({dep}). Пришлите ещё судно, а не людей.
+VOICE	seam_rich.1	{p}: a pocket opened under the main gallery, {q} {dep} sitting loose. It will not fit on the next hull. It will not fit on the next three.	{p}: под главным штреком открылся карман, {q} ({dep}) лежит россыпью. На следующее судно не влезет. На следующие три тоже.
+LOG	ev_short	{p}: the seam is thinner than the survey said — {q} {dep} that were never there.	{p}: залежь тоньше, чем в разведке — {q} {dep}, которых там никогда не было.
+UI	a_lastbuild	A hull built now will not sail: the shortest line open is {n} years round and {l} years are left. Crews refuse. Spend the metal on the ark.	Судно, построенное сейчас, не выйдет: самая короткая линия — {n} лет круг, а осталось {l}. Экипажи откажутся. Трать металл на ковчег.
+LOG	yard_take	Hull {n} was idle on the pier; it takes the {p} line.	Судно {n} стояло без дела; оно берёт линию {p}.
+LOG	line_retired	Hull {n} comes off its line and goes to scrap — {m} metal back.	Судно {n} снято с линии и разобрано — {m} металла назад.
+LOG	crew_signed	Hull {n} has its crew again and sails.	Судно {n} снова укомплектовано и уходит.
+LOG	yard_scrap	Hull {n}, Generation {g}, sat idle on the pier for a decade. The yards broke it up — {m} metal back.	Судно {n} поколения {g} десять лет простояло на причале. Верфи разобрали его — {m} металла назад.
+LOG	nothing_left	Hull {n} is back from {p} with nothing left to carry. It stands down on the pier.	Судно {n} вернулось с {p}: возить оттуда больше нечего. Стоит на причале.
+UI	alertWorksBody	{p} makes parts. Open its card and host the drive programme there — {n} parts buys the next generation of hulls.	{p} делает детали. Открой его карточку и запусти там программу двигателя — {n} деталей дают следующее поколение судов.
+MSG	nofree	No free hull at Earth.	У Земли нет свободного судна.
+MSG	why_max	Twelve hulls is the most one line takes.	Больше двенадцати судов линия не берёт.
+MSG	ok_release	Hull released from the line.	Судно снято с линии.
+UI	wStockSeam	Stockyard · seam	Склад · залежь
+UI	evacW_wait	Hull {n} is home in {l} {yrl}; or order one in the Yard.	Судно {n} будет дома через {l} {yrl}; или закажи новое на верфи.
+UI	evacW_order	Order one in the Yard, or lower a standing order to free a hull.	Закажи судно на верфи или убавь постоянный приказ, чтобы освободить одно.
+UI	newGenTitle	GENERATION {g} HULLS ARE READY	СУДА ПОКОЛЕНИЯ {g} ГОТОВЫ
+MSG	want_wait	{p}: {n} × {c} wanted. No free hull at Earth, and the yards cannot start a new one: {w}.	{p}: нужно {n} × {c}. Свободных судов у Земли нет, и верфи не могут начать новое: {w}.
+MSG	ok_assign	Hull {n} sent to {p}.	Судно {n} отправлено на {p}.
+UI	u_flFood	Rations end ≈ {y}	Провизия кончится ≈ {y}
+UI	u_foodUntil	Rations last until	Провизии хватит до
+UI	u_alHungry	Earth is out of rations — people are dying.	У Земли кончилась провизия — люди умирают.
+UI	u_alFoodNight	Rations end {n} years before the Night.	Провизия кончится за {n} лет до Ночи.
+UI	u_alFood	Rations end ≈ {y}.	Провизия кончится ≈ {y}.
+UI	u_alertFoodBody	Earth has {n} years of rations and no farm on a line. Settle a farm and put a hull on its line.	У Земли провизии на {n} лет и ни одной фермы на линии. Заселите ферму и поставьте судно на её линию.
+UI	u_worksIdle	The works stand — no metal or rations on site.	Завод стоит — на месте нет металла или провизии.
+UI	tut_m0	Earth eats more every year. Rations run out in {y}.	Земля ест больше с каждым годом. Провизия кончится в {y}-м.
+UI	tut_m4	They've landed. Put a hull on the line — it brings {p}'s rations home.	Сели. Поставьте судно на линию — оно повезёт провизию {p} домой.
+UI	tut_m12	Parts are home. Works make them from metal and rations — without rations they stop.	Детали дома. Заводы делают их из металла и провизии — без провизии встают.
+UI	nar_N03	The first cargo is home — rations now last until {year}. Earth breathes a little easier.	Первый груз дома — провизии теперь хватит до {year}. Земле стало чуть легче дышать.
+UI	u_dh2	It needs worlds ever settled and parts. Parts are made only at works worlds, from the metal and rations your lines bring them.	Для неё нужны заселённые миры и детали. Детали делают только заводы, из металла и провизии, которые привозят линии.
+UI	u_aSeam	{w}: the seam runs out in about {n} years	{w}: залежь кончится, осталось лет: около {n}
+UI	u_atSeam	Seam running out	Залежь кончается
+UI	o_food	Find rations	Найдите провизию
+UI	h_earth_f	Watch the rations. Settle a farm before they run out.	Следите за провизией. Заселите ферму раньше, чем она кончится.
+UI	h_yard_w	The Yard builds hulls. A hull with no line waits here, at the pier.	Верфь строит суда. Судно без линии ждёт здесь, у причала.
+UI	h_yard_7	At the pier — hulls with nothing to do. Give them a line or scrap them.	У причала — суда без дела. Дайте им линию или разберите.
+UI	h_worlds_2	Farm — gives rations.	Ферма — даёт провизию.
+UI	h_worlds_4	Works — makes parts from metal and rations.	Завод — делает детали из металла и провизии.
+UI	h_worlds_6	Left — how much of the seam is still in the ground.	Осталось — сколько залежи ещё в земле.
+UI	h_fleet_f	A hull free at the pier does nothing. Send her to a world.	Судно у причала ничего не делает. Отправьте его к миру.
+UI	h_fleet_3	Free at the pier — at Earth with no line. Press SEND.	Свободно у причала — стоит у Земли без линии. Нажмите SEND.
+UI	h_works_w	A works. It turns metal and rations into parts — for hulls, drives and the ark.	Завод. Превращает металл и провизию в детали — для судов, двигателей и ковчега.
+UI	h_works_f	Give it a line: the hull brings metal and rations out and takes parts home.	Дайте ему линию: судно привозит металл и провизию и увозит детали домой.
+UI	u_evacQHint	The courier sails on her own once the seam and the surface are empty.	Курьер вылетит сам, когда залежь и склад опустеют.
+UI	ord_hulls	Put {n} new {c} hulls on lines	Поставить на линии новые суда «{c}»: {n}
+UI	ord_pure	Run one more line on {c} hulls only	Ещё одна линия только на судах «{c}»
+LOG	order_done_hull	The order of the shift is done: a {c} stands at the pier.	Приказ смены выполнен: у причала стоит судно «{c}».
+UI	ord_rwHull	a {c} hull, Generation {g}	судно «{c}», поколение {g}
+UI	ord_rwYard	The yards finish every hull on the slips next year (none there — a {c} hull instead)	Верфь заканчивает всё на стапелях в следующем году (пусто — судно «{c}»)
+UI	fl_eat	Eaten	Съедено
+LOG	depleted	{p}: the seam is worked out.	{p}: залежь выработана.
+UI	h_free_1	Seam — how much lies in the ground. It will not last forever.	Залежь — сколько лежит в земле. Навсегда её не хватит.
+MSG	depleted	The seam there is worked out. Nothing to carry.	Залежь там выработана. Возить нечего.
+MSG	needsettled	Needs {n} settled worlds — you have {r}. Every world you have ever settled counts, even a worked-out one.	Нужно заселённых миров: {n} — у тебя {r}. Считаются все миры, которые ты когда-либо заселял, даже выработанные.
+UI	u_stEvacOut	to evacuate {p} · {t} {yrt}	за людьми на {p} · {t} {yrt}

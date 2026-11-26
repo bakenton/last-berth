@@ -1,0 +1,1412 @@
+table	key	tier	class	words	en
+UI	day	30min	keep		Year
+UI	drive	30min	keep		Drive
+UI	a_starving	30min	keep		EARTH IS STARVING — {n} left and falling. Get rations home.
+UI	a_cold	30min	keep		No metal at home. The yards are running slow.
+UI	a_lastload	30min	keep		{p} is worked out but {n} still sits on the surface. Send a hull for it.
+UI	a_nolineShort	30min	U	hands	{p} has no line — nothing leaves and no hands arrive.
+UI	a_survey	30min	U	chart	You can chart ring {n}.
+UI	a_chartfull	30min	U	chart	Every charted world is settled. Chart further out.
+UI	crossings	30min	U	trip nouns	Crossings
+UI	crewFleet	30min	keep		On hulls
+UI	crewHome	30min	keep		At home
+UI	crewLost	30min	keep		Lost with hulls
+UI	collapse	30min	keep		Collapse
+UI	chronTag	30min	D	desk	Desk
+UI	busyFar	30min	keep		{b} busy · {f} cannot reach this world
+UI	orders	30min	keep		Orders
+UI	genSep	30min	keep		Generation {g}
+UI	buildTime	30min	keep		{n} {yr}
+UI	hullNo	30min	keep		no. {n}
+UI	lbHulls	30min	keep		on hulls away
+UI	lbCol	30min	keep		on colonies
+UI	a_idlehands	30min	U	hands; chart	{n} hands sitting at Earth with nothing to do. Build hulls or chart further out — both spend them.
+UI	guideBtn	30min	keep		Open the guide
+UI	gNext	30min	keep		Next
+UI	gBack	30min	keep		Back
+UI	gSkip	30min	keep		Skip
+UI	gDone	30min	D	desk	Open the desk
+UI	gStep	30min	keep		{a} / {b}
+UI	a_nowell	30min	keep		You hold no fuel world and Earth has {n} fuel. Without fuel nothing leaves. Settle a well.
+UI	a_scrap	30min	keep		{n} idle hulls of an older generation. Scrap them for metal, or put them on short lines.
+UI	genNow	30min	keep		Generation {n} yards
+UI	genReach	30min	keep		freighters reach ring {n}
+UI	ghostWorld	30min	U	chart; lift	Worked out and lifted in year {d}. A grave marker on the chart. Nothing here answers.
+UI	a_genwall	30min	keep		Every world your hulls can reach is taken. Generation {n} is the way out — run the drive programme.
+UI	runLog	30min	keep		Run log
+UI	exportLog	30min	keep		Copy run log
+UI	copyBtn	30min	keep		Copy to clipboard
+UI	closeBtn	30min	keep		Close
+UI	a_feedslow	30min	D	burn = consume (not fuel)	{p} has been idle {n} years — the line feeds it slower than it burns. Add a hull.
+UI	giveOrders	30min	keep		Pick a world below to send this hull there, or scrap it.
+UI	statSec	30min	U	chart	Rings charted
+UI	statPeak	30min	keep		Worlds held at peak
+UI	statDrive	30min	keep		Drive marks
+UI	advisor	30min	keep		Needs a decision
+UI	a_food	30min	keep		Earth has {n} years of rations left.
+UI	a_metal	30min	keep		Earth has {n} years of metal left.
+UI	a_fuel	30min	keep		Fuel at Earth is down to {n}. Ships cannot leave without it.
+UI	a_dry	30min	keep		{p} is worked out. {n} hull(s) still fly there for nothing.
+UI	a_noline	30min	keep		{p} has no line. Nothing is leaving it.
+UI	a_pile	30min	keep		{p} is piling up {n} — the hulls on that line cannot carry it all.
+UI	a_feed	30min	D	burn = consume (not fuel); industrial	{p} is an industrial world with nothing to burn. Run a line from Earth.
+UI	a_idle	30min	keep		{n} hull(s) idle at Earth.
+UI	a_settle	30min	keep		{p} is open and you have a hull and people for it.
+UI	a_build	30min	keep		You can afford a new hull right now.
+UI	a_drive	30min	keep		Drive mark {n} can start.
+UI	goThere	30min	keep		Open
+UI	crewTitle	30min	U	hands	Hands at home
+UI	lineTo	30min	keep		{a} ↔ {b}
+UI	queued	30min	keep		Orders sent — it changes line when it next docks.
+UI	lost	30min	keep		That hull is missing.
+UI	samenode	30min	keep		Both ends are the same place.
+UI	tabEarth	30min	keep		Earth
+UI	tabTarget	30min	keep		Target
+UI	metal	30min	keep		Metal
+UI	food	30min	keep		Rations
+UI	fuel	30min	keep		Fuel
+UI	parts	30min	keep		Parts
+UI	people	30min	keep		People
+UI	kMine	30min	keep		Mining world
+UI	kFarm	30min	keep		Agricultural world
+UI	kWell	30min	keep		Fuel world
+UI	kWorks	30min	U	industrial	Industrial world
+UI	wherePeople	30min	keep		Where people are
+UI	why	30min	keep		Why they are angry
+UI	wSilence	30min	keep		Out of contact
+UI	wNeglect	30min	keep		Nobody has come
+UI	wHaul	30min	keep		Hauling it all away
+UI	wCalm	30min	keep		Settling down
+UI	carries	30min	keep		The line carries
+UI	short	30min	keep		short {n}
+UI	spare	30min	keep		spare {n}
+UI	halted	30min	keep		Clock held — a hull is waiting or something changed.
+UI	awaiting	30min	keep		Free hulls — send them out
+UI	worldsTab	30min	keep		Worlds
+UI	burnTitle	30min	D	burn = consume (not fuel)	Earth burns every year
+UI	burns	30min	keep		{n}/year
+UI	earthNode	30min	keep		EARTH
+UI	speed	30min	keep		Speed
+UI	build	30min	keep		Build {n}
+UI	courier	30min	keep		Courier
+UI	hauler	30min	keep		Hauler
+UI	freighter	30min	keep		Freighter
+UI	capacity	30min	U	cap/capacity	cap {n}
+UI	travel	30min	keep		Courier, one way
+UI	sector	30min	keep		Ring
+UI	depleted	30min	keep		worked out
+UI	settlers	30min	keep		Settlers
+UI	evac	30min	U	settlement	Evacuate settlement
+UI	clear	30min	keep		Release hauler
+UI	bearing	30min	keep		bearing {n}
+UI	none	30min	keep		none
+UI	newGame	30min	keep		New run
+UI	seed	30min	keep		Seed
+UI	statCol	30min	U	settlement	Settlements founded
+UI	statLost	30min	keep		Hulls lost
+UI	statDay	30min	keep		Years elapsed
+UI	crashToast	30min	keep		Engine fault: {msg} — clock held. Copy the run log.
+LOG	awaiting	30min	keep		Hull {n} is home at Earth and awaiting orders.
+LOG	surveyed	30min	U	chart	{s} CHARTED. New worlds on the board.
+LOG	scrapped	30min	U	hands	Hull {n} broken up: +{m} metal, +{t} parts, {c} hands home.
+LOG	scrapped_many	30min	keep		{n} Generation {g} hulls broken up: +{m} metal, +{t} parts.
+LOG	crash	30min	keep		ENGINE FAULT in year {day}: {msg}
+LOG	drive_mark	30min	D	commissioned	GENERATION {n} DRIVE COMMISSIONED. New hulls in the yards; rings up to {s} within reach.
+LOG	earth_dead	30min	keep		EARTH IS IN FAMINE. {n} years of it and the Helm goes unattended for good.
+LOG	reassigned	30min	keep		Hull {n} takes up its new line.
+LOG	earth_short	30min	keep		EARTH HAS RUN SHORT. Stability is falling until the holds are full again.
+LOG	dropped	30min	keep		Hull {n} dropped {m} metal and {f} rations at {p}.
+LOG	ev_rich	30min	keep		{p}: a rich seam opens — {q} extra {dep}.
+LOG	ev_wreck	30min	keep		{p}: stockpile lost — {q} {dep} gone.
+LOG	ev_disaster	30min	keep		{p}: disaster. {q} dead.
+LOG	ev_seam	30min	keep		{p}: prospectors find {q} more in the ground.
+LOG	ship_ordered	30min	D	laid down / fitted out / standing by	Hull {n} laid down.
+LOG	ship_ready	30min	D	laid down / fitted out / standing by	Hull {n} fitted out and standing by.
+LOG	launch_colony	30min	keep		Hull {n} away to {p} with {people} settlers.
+LOG	colony_founded	30min	keep		{p}: landfall confirmed. {pop} settlers down.
+LOG	colony_failed	30min	keep		Hull {n} broke up on approach to {p}. No landing.
+LOG	pickup	30min	keep		Hull {n} loaded {q} {dep} at {p}.
+LOG	delivered	30min	keep		Hull {n} home. {m} metal, {f} rations, {u} fuel, {t} parts, {p} people.
+LOG	demand	30min	keep		{p} requests relief. Answer expected by day {by}.
+LOG	demand_unmet	30min	keep		{p}: no answer came. Unrest rising.
+LOG	revolt	30min	keep		{p} HAS GONE SILENT. Administration overthrown.
+LOG	relief_done	30min	keep		{p}: relief granted. Tempers cooling.
+LOG	order_sent	30min	keep		Order transmitted to {p} — {l} years out.
+LOG	depleted	30min	U	deposit/stock noun	{p}: the deposit is worked out.
+LOG	ship_missing	30min	D	on the air / carrier	HULL {n} OVERDUE ON THE {p} RUN. No carrier.
+LOG	fragment	30min	keep		Signal fragment, hull {n}. Bearing {b}. Nothing more.
+LOG	ship_returns	30min	D	on the air / carrier	HULL {n} IS BACK ON THE AIR after {d} years.
+LOG	ship_written_off	30min	D	written off / struck; hands	Hull {n} written off. {c} hands lost with her.
+LOG	search_found	30min	keep		Search made contact. Hull {n} under way home.
+LOG	search_empty2	30min	keep		Nothing at {p}. Empty sky.
+LOG	launch_search	30min	keep		Hull {n} away to search for hull {m}.
+LOG	launch_punitive	30min	keep		Hull {n} away to {p} with an enforcement party.
+LOG	launch_evac	30min	U	lift	Hull {n} away to lift {p}.
+LOG	evacuated	30min	U	lift	{p} evacuated. {pop} lifted off. The site is abandoned.
+LOG	evac_partial	30min	U	lift	{p}: {pop} lifted. Not everyone fit.
+LOG	works_idle	30min	keep		{p} has been idle 30 years. No metal on site to work.
+LOG	drive_started	30min	keep		DRIVE PROGRAMME OPENED. Every works world now builds toward it.
+LOG	shift_calm	30min	U	hands	SHIFT {n} TAKES THE HELM. {c} worlds answering, {h} hands at home. The previous shift left the lines running and nothing else.
+LOG	shift_grow	30min	keep		SHIFT {n} TAKES THE HELM. {c} worlds answering — more than the last shift inherited. Their note says: keep going out.
+LOG	shift_shrink	30min	U	chart	SHIFT {n} TAKES THE HELM. {c} worlds answering, fewer than before. The chart has more grave markers than it had.
+LOG	shift_hungry	30min	D	larder	SHIFT {n} TAKES THE HELM with the larders empty. The last operator's note is one line: rations first.
+LOG	shift_idle	30min	keep		SHIFT {n} TAKES THE HELM. {i} hulls sitting at Earth with nothing to do. Somebody built them; nobody gave them orders.
+LOG	shift_empty	30min	U	chart	SHIFT {n} TAKES THE HELM. Nothing answers. The chart is a list of names.
+LOG	shift_grow2	30min	keep		SHIFT {n} TAKES THE HELM. {c} worlds answering. The handover note is a list of names nobody here has seen.
+LOG	shift_grow3	30min	U	hands; chart	SHIFT {n} TAKES THE HELM. {c} worlds answering, {h} hands at home. The chart has grown past the edge of the old screens.
+LOG	shift_calm2	30min	keep		SHIFT {n} TAKES THE HELM. {c} worlds answering. Nothing changed since the last handover; the note says so in one word.
+LOG	shift_calm3	30min	keep		SHIFT {n} TAKES THE HELM. {c} worlds answering. The previous shift asked to be remembered for keeping it that way.
+LOG	shift_idle2	30min	keep		SHIFT {n} TAKES THE HELM. {i} hulls idle at the yards. The previous shift meant to find them work.
+LOG	shift_idle3	30min	keep		SHIFT {n} TAKES THE HELM. {i} hulls at Earth without orders, crews still aboard, waiting.
+LOG	shift_shrink2	30min	U	settlement; dead/exhausted/spent seam	SHIFT {n} TAKES THE HELM. {c} worlds answering. The previous shift spent its years lifting settlements.
+LOG	shift_shrink3	30min	keep		SHIFT {n} TAKES THE HELM. {c} worlds answering. The handover note lists the ones that stopped.
+LOG	first_landfall	30min	keep		{p}: the first landing the Helm has ever confirmed. The operator wrote the time down twice.
+LOG	epitaph	30min	D	written off / struck; chart; lift	{p}, settled year {f}, lifted year {y}. {q} {dep} shipped in {n} {yr}. {pop} came home. Struck from the chart.
+MSG	ok	30min	keep		Order sent.
+MSG	halted	30min	keep		Clock held — a hull is waiting, or something changed.
+MSG	locked	30min	keep		That hull is not unlocked yet.
+MSG	cost	30min	keep		Not enough at Earth to pay for it.
+MSG	noship	30min	keep		No hull selected.
+MSG	noplanet	30min	keep		No such body.
+MSG	sector	30min	keep		That ring is beyond your hulls' range.
+MSG	busy	30min	keep		That hull is not at Earth.
+MSG	fuel	30min	U	trip nouns	Not enough fuel at Earth for the crossing.
+MSG	taken	30min	U	settlement	There is already a settlement there.
+MSG	people	30min	keep		Not enough people at Earth.
+MSG	cap	30min	keep		That will not fit in the hold.
+MSG	nocolony	30min	U	settlement	No settlement there.
+MSG	pop	30min	keep		Population too small.
+MSG	metal	30min	keep		Not enough metal ON SITE. Ship metal there first.
+MSG	parts	30min	U	industrial	Not enough parts at Earth. Parts come from industrial worlds.
+MSG	nomissing	30min	keep		That hull is not missing.
+MSG	running	30min	keep		The drive programme is already under way.
+MSG	notworks	30min	keep		Needs a works world.
+MSG	food	30min	keep		Not enough rations at Earth.
+MSG	none	30min	keep		Nothing to scrap.
+MSG	crew	30min	D	man her; hands	Not enough hands at Earth to man her.
+MSG	evacuating	30min	U	lift	A hull is already on its way to lift that world.
+MSG	range	30min	D	short-legged	That hull is short-legged for a ring that far out. A bigger class, or a newer generation, can make it.
+MSG	ghost	30min	keep		That world is dead. Nothing there to settle.
+MSG	retired	30min	keep		The yards no longer build that generation.
+MSG	copied	30min	keep		Run log copied.
+MSG	copyfail	30min	keep		Could not copy — select the text and copy by hand.
+MSG	off	30min	keep		That system is switched off in this build.
+MSG	noroute	30min	keep		No line set.
+MSG	queued	30min	keep		Orders sent — it changes line when it next docks.
+MSG	lost	30min	keep		That hull is missing.
+MSG	samenode	30min	keep		Both ends are the same place.
+MSG	textsOk	30min	keep		Texts reloaded from the sheet.
+MSG	textsNoUrl	30min	keep		No sheet link in this build.
+MSG	textsFail	30min	keep		Could not reach the sheet — keeping the built-in texts.
+RES	metal	30min	keep		metal
+RES	food	30min	keep		rations
+RES	fuel	30min	keep		fuel
+RES	parts	30min	keep		parts
+UI	prevFound	30min	U	cap/capacity	{n} settlers → {r}/year {dep}. The world holds {cap}; the line tops it up.
+UI	prevLine	30min	U	cap/capacity; trip nouns	Round trip {t} {yrt} · hold {cap} {dep} per run.
+UI	calloutOk	30min	keep		Got it
+UI	cPeople	30min	U	hands	Hands. Settlers and crews come from here, and only from here.
+UI	cMetal	30min	D	burn = consume (not fuel)	Earth burns metal every year. The arrow says whether the stockpile grows or shrinks.
+UI	cFood	30min	D	burn = consume (not fuel)	Earth burns rations too. Hunger kills faster than anything else.
+UI	cFuel	30min	U	dead/exhausted/spent seam	Fuel is spent on every departure. Without it nothing leaves.
+UI	cParts	30min	U	industrial	Parts come from the industrial world. Bigger hulls, surveys and the drive cost parts.
+UI	cDock	30min	keep		The yards. New hulls come from here; each takes its crew off Earth.
+UI	cAdvisor	30min	keep		From now on this panel lists what wants a decision, worst first. Open jumps to it, × silences it.
+UI	cSurvey	30min	U	chart; dead/exhausted/spent seam	Charting the next ring needs enough settled worlds — every world you have ever settled counts, even a spent one. Settle more, then survey.
+VOICE	role_chief	30min	keep		Shift chief
+VOICE	role_captain	30min	keep		Hull captain
+VOICE	role_head	30min	U	settlement	Settlement head
+VOICE	role_duty	30min	keep		Duty operator
+VOICE	colony_founded.1	30min	keep		Down. {pop} of us, one dome. Send more people while you still have them.
+VOICE	captain_new.1	30min	keep		Hull {hull}. Captain no. {k} on this hull. Never met the ones before.
+VOICE	ship_missing.1	30min	keep		Hull {hull} missed its call. Crew of {crew}. Holding the channel open, per regulation.
+VOICE	last_flight.1	30min	keep		Order received. We will not make it back — the table says so. Proceeding.
+VOICE	evacuated.1	30min	keep		Lifting off. {pop} aboard. We left the dome lights on. I do not know why.
+VOICE	left_behind.1	30min	keep		We can hear the countdown. Do not answer. Keep the channel for the ones who will make it.
+LOG	voice	30min	keep		{who} {name}: {line}
+VOICE	colony_founded.2	30min	keep		Landed. {pop}. The dome holds pressure. Nobody here has seen Earth; nobody here will.
+VOICE	evacuated.2	30min	keep		{pop} aboard. Twelve stayed to shut the reactor down. They knew the hold was full when they volunteered.
+VOICE	captain_new.2	30min	keep		Hull {hull}. I took the bridge in the dark between stars; the last captain is in the aft locker. Cargo intact.
+VOICE	ship_missing.2	30min	D	on the air / carrier	Hull {hull}, {crew} aboard, no carrier for six months. Logging it as overdue, not lost. Regulation says lost.
+VOICE	role_sci	30min	keep		Helm physicist
+VOICE	crash.1	30min	D	on the air / carrier	Hull {hull}, on final to {p}. Lost the port cluster at two thousand metres. We are not going to make the plain. I am putting the log on the carrier so someone has it. Cargo was people.
+VOICE	crash.2	30min	keep		Hull {hull}. Atmosphere on {p} is thicker than the survey said and the survey is older than I am. Structure is going. Nobody in the hold is awake for this, which is the one mercy. Closing the channel.
+VOICE	written_off.1	30min	D	written off / struck	Hull {hull} struck off. {crew} aboard. The regulation gives a form for this; I have filled it in and I do not know where it goes.
+VOICE	written_off.2	30min	keep		Closing the channel for hull {hull} after three hundred years of silence. {crew} people. I kept it open longer than the rules allow. The rules do not stand at the Helm.
+VOICE	seam_more.1	30min	U	chart	The core samples were wrong, in our favour for once. The seam under {p} runs deeper than the chart says — {q} more {dep} in the ground. The children here will not have to move.
+VOICE	seam_more.2	30min	keep		{p}: we went past the depth the survey called the floor and there was no floor. {q} more {dep}, by the new bores. Send another hull, not more people.
+VOICE	seam_less.1	30min	U	chart	{p}: the seam pinched out {q} short of the survey. The prospector who signed the chart has been dead for a century. We are digging the walls now and counting the years, not the tonnes.
+VOICE	seam_less.2	30min	U	chart; lift	We opened the lower gallery on {p} and found rock. {q} {dep} that the chart promised are not there and never were. Tell the Helm to plan the lift early. We would rather leave than starve here.
+VOICE	seam_rich.1	30min	keep		{p}: a pocket opened under the main gallery, {q} {dep} sitting loose. It will not fit on the next hull. It will not fit on the next three.
+VOICE	wreck.1	30min	keep		{p}: the stack collapsed in the storm and took {q} {dep} with it. A year's work on the ground in an hour. Nobody hurt; nobody will say that is enough.
+VOICE	disaster.1	30min	keep		{p}: dome two lost pressure in the night. {q} did not wake. We have moved into dome one and it is enough room, which is the worst thing I have written to you.
+VOICE	disaster.2	30min	D	on the air / carrier	{p}: seismic. {q} dead under the gallery. We will dig again when the ground stops. Please do not send condolences on the carrier; send people.
+LOG	ev_short	30min	keep		{p}: the seam is thinner than the survey said — {q} {dep} that were never there.
+UI	a_mutiny	30min	keep		{n} hull(s) refuse orders. Their crews are home. Put the hulls in the convoy — they still count.
+UI	open.c1	30min	U	dead/exhausted/spent seam	EARTH, YEAR 0. The mines are empty. The soil is spent. The sea is still there, and nothing lives in it.
+UI	open.c2	30min	D	burn = consume (not fuel)	Earth burns a little more every year than the year before. Nobody argues about the number any more. They argue about the ships.
+UI	open.c3	30min	D	desk; Helm/Desk/Institute	A hundred nations would race each other to the same rocks. So there is one Institute, and at its centre one desk. It answers to no government, and it never sleeps.
+UI	open.c4	30min	D	desk	The desk orders hulls built. It names the worlds and sends people out to settle them. It opens the lines that carry back whatever those worlds dig, grow and pump. Nothing else on Earth does any of this.
+UI	open.c5	30min	D	desk	A shift at the desk is eighty years. The first shift sits down today. It is you. You will not see the end of anything you begin.
+UI	open.c6	30min	keep		Keep the holds full. That is the whole job. For now.
+UI	a_lastbuild	30min	keep		A hull built now will not sail: the shortest line open is {n} years round and {l} years are left. Crews refuse. Spend the metal on the ark.
+LOG	yard_line	30min	D	laid down / fitted out / standing by	The yards lay down hull {n}, Generation {g}, for the {p} line.
+LOG	yard_renew	30min	D	laid down / fitted out / standing by	The yards lay down hull {n}, Generation {g}, to replace hull {o} on the {p} line.
+LOG	yard_take	30min	keep		Hull {n} was idle on the pier; it takes the {p} line.
+LOG	line_retired	30min	keep		Hull {n} comes off its line and goes to scrap — {m} metal back.
+UI	a_crew	30min	D	sign on; hands; trip nouns	{n} hull(s) wait at the pier with no hands to sign on. The crossings take crews; Earth is not replacing them.
+LOG	crew_lost	30min	U	trip nouns	Hull {n} comes home {c} short. The crossing keeps its share.
+LOG	crew_wait	30min	D	sign on; berth; hands	Hull {n} waits on the pier: {c} berths in the crew and nobody to sign. Earth has no hands to spare.
+LOG	crew_signed	30min	keep		Hull {n} has its crew again and sails.
+MSG	enroute	30min	keep		A founding party is already on its way there.
+LOG	yard_scrap	30min	keep		Hull {n}, Generation {g}, sat idle on the pier for a decade. The yards broke it up — {m} metal back.
+UI	alertDepleted	30min	U	dead/exhausted/spent seam	Seam exhausted
+UI	evacGoing	30min	keep		Evacuation under way
+UI	bigSurvey	30min	keep		Open the {s} ring
+MSG	depleted	30min	U	dead/exhausted/spent seam	The seam there is exhausted. Nothing to carry.
+LOG	nothing_left	30min	keep		Hull {n} is back from {p} with nothing left to carry. It stands down on the pier.
+UI	bsStock	30min	keep		On the surface
+UI	bsHands	30min	keep		People
+UI	bsMakes	30min	keep		Output
+UI	alertFood	30min	keep		Rations are running out
+UI	alertFoodBody	30min	U	chart	Earth has {n} years of rations and no farm on a line. Chart a ring and settle a farm.
+UI	alertWorks	30min	U	industrial	First industrial world
+UI	alertWorksBody	30min	keep		{p} makes parts. Open its card and host the drive programme there — {n} parts buys the next generation of hulls.
+UI	a_bigger	30min	U	hands	{p}: {n} couriers run this line. One hauler carries as much for less metal and fewer hands.
+MSG	saved	30min	keep		Saved.
+MSG	savefail	30min	keep		Could not save the file. Use Copy instead.
+MSG	short_metal	30min	keep		Not enough metal at Earth — {n} short.
+MSG	short_food	30min	keep		Not enough rations at Earth — {n} short.
+MSG	short_fuel	30min	keep		Not enough fuel at Earth — {n} short.
+MSG	short_parts	30min	U	industrial	Not enough parts at Earth — {n} short. Parts come from industrial worlds.
+MSG	short_people	30min	U	hands	Not enough free hands at Earth — {n} short. Earth keeps {k} for itself.
+MSG	needreach	30min	keep		Needs {n} live worlds — you have {r}. A world is live while a colony still stands on it.
+MSG	nofree	30min	keep		No free hull at Earth.
+MSG	fewhands	30min	U	hands	{n} more hands are needed for a founding party.
+MSG	why_zero	30min	keep		Nothing on this order to take off.
+MSG	why_max	30min	keep		Twelve hulls is the most one line takes.
+MSG	ok_build	30min	D	laid down / fitted out / standing by	Hull no. {n} laid down — {h}, ready in {y} years.
+MSG	ok_survey	30min	U	chart	Ring {s} charted. New worlds are on the map.
+MSG	ok_found	30min	keep		Founding party of {n} leaves for {p}.
+MSG	ok_drive	30min	keep		Drive programme started.
+MSG	ok_evac	30min	U	lift	A hull is on its way to lift {p}.
+MSG	ok_scrap	30min	keep		Scrapped — the metal is back at the yards.
+MSG	ok_release	30min	keep		Hull released from the line.
+UI	wHulls	30min	keep		on the line
+UI	wHauled	30min	keep		Hauled out
+UI	wStockSeam	30min	keep		Stockyard · seam
+UI	wTravel	30min	keep		From Earth
+MSG	evacNoHull	30min	U	lift	No free hull at Earth can lift {p}. {w}
+UI	evacW_wait	30min	keep		Hull {n} is home in {l} {yrl}; or order one in the dock.
+UI	evacW_order	30min	keep		Order one in the dock, or lower a standing order to free a hull.
+UI	fyOk	30min	keep		At the pace the works are keeping, that drive is ready in year {y}.
+UI	fyNone	30min	keep		At the pace the works are keeping it is never ready: {w}.
+MSG	settled	30min	keep		Not enough worlds settled yet.
+MSG	needsettled	30min	U	dead/exhausted/spent seam	Needs {n} settled worlds — you have {r}. Every world you have ever settled counts, even a spent one.
+UI	ringSignTitle	30min	keep		NEW RING · {s}
+UI	noFreeTitle	30min	keep		NO FREE WORLDS LEFT
+UI	noFreeLater	30min	keep		Later
+UI	newGenTitle	30min	keep		GENERATION {g} HULLS ARE READY
+MSG	want_wait	30min	keep		{p}: {n} × {c} wanted. No free hull at Earth, and the yards cannot start a new one: {w}.
+MSG	ok_assign	30min	keep		Hull {n} sent to {p}.
+MSG	gen_retired	30min	keep		The yards no longer build this generation, and none is free at Earth.
+UI	evacWho	30min	keep		{h} goes: hold {c}, people {k} — everyone fits; {y} years out.
+UI	evacShort	30min	U	lift	{h} holds {c} of {k} people — {l} will stay behind. A bigger courier (newer generation) lifts everyone.
+UI	evacNoCourierHint	30min	U	settlement; lift	Only a courier lifts a settlement, and none is free at Earth. {w}
+UI	evacW_orderC	30min	keep		Build a courier in the dock, or take one off a line.
+MSG	evacNoCourier	30min	keep		No free courier at Earth can reach {p}. {w}
+MSG	evacCourier	30min	U	settlement; lift	Only a courier can lift a settlement.
+MSG	ok_evac_short	30min	U	lift	{n} is on its way to lift {p} — it holds {c}; {l} people will stay behind.
+UI	hullFmt	30min	keep		{t} “{n}” {g}
+UI	hullNm_courier	30min	keep		Hermes
+UI	hullNm_hauler	30min	keep		Sisyphus
+UI	hullNm_freighter	30min	keep		Atlas
+LOG	pulse_short	30min	keep		Earth cannot cover the extra “{dep}” demand — people are dying.
+LOG	fold_warn	30min	keep		Space over {lobe} is starting to fold. In {l} years hulls there will fly twice as fast.
+LOG	fold_start	30min	keep		Space over {lobe} has folded: hulls there fly twice as fast for {n} years.
+LOG	fold_end	30min	keep		The fold over {lobe} has closed. Flight times are back to normal.
+LOG	drag_warn	30min	keep		Space over {lobe} is thickening. In {l} years hulls there will crawl.
+LOG	drag_start	30min	keep		Space over {lobe} has gone thick: hulls fly at three-fifths speed for {n} years.
+LOG	drag_end	30min	keep		Space over {lobe} has thinned out. Flight times are back to normal.
+LOG	storm_warn	30min	keep		A space storm is gathering over {lobe}. In {l} years nothing will be able to land there.
+LOG	storm_start	30min	keep		The storm over {lobe} has broken: no landings for {n} years. Hulls hold in orbit, the stockyards fill.
+LOG	storm_end	30min	keep		The storm over {lobe} has passed. Hulls are landing.
+LOG	crisis_warn	30min	U	deposit/stock noun	Earth reports failing infrastructure: in {l} years its “{dep}” demand doubles for {n} years for repairs. Stock up.
+LOG	crisis_start	30min	keep		Breakdowns on Earth: repairs eat twice as much “{dep}” for {n} years.
+LOG	crisis_end	30min	keep		The repairs are done: Earth’s “{dep}” demand is back to normal.
+LOG	spoil_warn	30min	U	food (→rations); stores/provisions; deposit/stock noun	Earth warns of spoilage: in {l} years the food stores begin to rot — demand doubles for {n} years. Stock up.
+LOG	spoil_start	30min	D	burn = consume (not fuel); food (→rations); stores/provisions	Earth’s stores are rotting and burning: food demand is doubled for {n} years.
+LOG	spoil_end	30min	U	food (→rations)	The losses are made good: Earth’s food demand is back to normal.
+LOG	food_horizon	30min	D	larder; stores/provisions	THE LARDERS HAVE A DATE. On today's lines Earth's rations run out around year {y}, {n} years from now; {h} in store, {k} farms feeding home. Earth eats more every century and farm seams end. A new farm takes a survey, a landing and a line — start it now, not when this turns red.
+UI	noteEvent	30min	keep		Event
+UI	noteDrive	30min	keep		New generation
+UI	noteEarth	30min	keep		Earth
+UI	noteRing	30min	keep		Survey
+UI	noteOk	30min	keep		Understood
+UI	evFold	30min	keep		Fold
+UI	evDrag	30min	keep		Stretch
+UI	evStorm	30min	keep		Storm
+UI	evCrisis	30min	keep		Breakdowns
+UI	evSpoil	30min	keep		Spoilage
+UI	evIn	30min	keep		begins in {n} y
+UI	evLeft	30min	keep		{n} y left
+UI	noteWarn	30min	keep		Warning
+UI	moveTo	30min	keep		Move to:
+MSG	ok_order	30min	D	laid down / fitted out / standing by	{p}: the yards lay down a {c} for this line, ready in about {y} years.
+MSG	orderNight	30min	keep		No crew will sign for this line so close to the Night.
+UI	u_year	30min	keep		Year
+UI	u_night	30min	keep		Night
+UI	u_yearsN	30min	keep		{n} {yr}
+UI	u_needs	30min	keep		Needs a decision
+UI	u_paused	30min	keep		Paused
+UI	u_perYr	30min	keep		/yr
+UI	u_ends	30min	keep		ends ≈ {y}
+UI	u_fit	30min	keep		Fit
+UI	u_tabEarth	30min	keep		Earth
+UI	u_tabWorlds	30min	keep		Worlds
+UI	u_tabTech	30min	keep		Tech
+UI	u_tabYard	30min	keep		Yard
+UI	u_tabFleet	30min	keep		Fleet
+UI	u_tabArk	30min	keep		Ark
+UI	u_freeHull	30min	keep		free hull
+UI	u_moreYard	30min	keep		+ {n} more in the yard
+UI	u_timePaused	30min	keep		Time is paused
+UI	u_flHungry	30min	keep		Earth is starving
+UI	u_flFood	30min	keep		Rations end ≈ {y}
+UI	u_flMetal	30min	keep		Metal is running out
+UI	u_flFuel	30min	keep		Fuel is low
+UI	u_flYard	30min	keep		{n} being built
+UI	u_flCrew	30min	keep		Waiting for crews: {n}
+UI	u_flIdle	30min	keep		Idle at the pier: {n}
+UI	u_flMutiny	30min	keep		Crews refusing: {n}
+UI	u_flArkNone	30min	keep		No pods bought
+UI	u_flArkDrive	30min	keep		The ark drive is not ready
+UI	u_flConvoy	30min	keep		Convoy: {n} of {k}
+UI	u_flConvoyOk	30min	keep		Convoy ready
+UI	u_flSurvey	30min	U	chart	Ring {n} can be charted
+UI	u_flDrive	30min	keep		The drive programme can start
+UI	u_home	30min	keep		Home
+UI	u_peopleW	30min	keep		people
+UI	u_foodUntil	30min	keep		Rations last until
+UI	u_foodLong	30min	keep		past the forecast
+UI	u_foodPastNight	30min	keep		past the Night
+UI	u_liveWorlds	30min	keep		Live worlds
+UI	u_crossings	30min	U	trip nouns	Crossings
+UI	u_onHulls	30min	keep		People on hulls
+UI	u_onWorlds	30min	keep		People on the worlds
+UI	u_alHungry	30min	keep		Earth is out of rations — people are dying.
+UI	u_alFoodNight	30min	keep		Rations end {n} years before the Night.
+UI	u_alFood	30min	keep		Rations end ≈ {y}.
+UI	u_alCold	30min	keep		Earth is out of metal.
+UI	u_alCrisis	30min	D	burn = consume (not fuel)	Crisis: Earth burns twice its {r} — {n} years left.
+UI	u_burns	30min	D	burn = consume (not fuel)	Earth burns each year
+UI	u_continueBtn	30min	keep		Continue
+UI	u_open	30min	keep		Open
+UI	u_noFreeBody	30min	U	chart; dead/exhausted/spent seam	Every world on the charted rings is settled or spent. Chart the next ring in the Tech tab — without new worlds the colonies run dry and Earth starves.
+UI	u_ringBody	30min	U	chart; stores/provisions	The next ring can be charted: Earth has the worlds and the stores for it. The order is in the Tech tab.
+UI	u_toTech	30min	keep		To Tech
+UI	u_alertFoodBody	30min	keep		Earth has {n} years of rations and no farm on a line. Settle a farm and put a hull on its line.
+UI	u_stYard	30min	keep		in the yard · {n} {yr} → {p}
+UI	u_stMissing	30min	keep		overdue · {n} {yr}
+UI	u_stMutiny	30min	keep		crew refuses to fly
+UI	u_stSettlers	30min	keep		{n} settlers → {p} · {t} {yrt}
+UI	u_stEvacHome	30min	keep		{n} people → Earth · {t} {yrt}
+UI	u_stEvacOut	30min	U	lift	to lift {p} · {t} {yrt}
+UI	u_stSearch	30min	keep		searching near {p} · {t} {yrt}
+UI	u_stKit	30min	U	kit/machines/tier	carries tier {k} machines · {t} {yrt}
+UI	u_stHome	30min	keep		Earth · {t} {yrt}
+UI	u_stOut	30min	keep		{p} · {t} {yrt}
+UI	u_stCrew	30min	keep		waits for a crew
+UI	u_stReserve	30min	keep		in the convoy
+UI	u_stAtEarth	30min	keep		unloading at Earth
+UI	u_stPend	30min	keep		takes the {p} line
+UI	u_stFree	30min	keep		free at the pier
+UI	u_stLoading	30min	keep		loading at {p}
+UI	u_stMoveTo	30min	keep		moves to {p} on docking
+UI	u_ringN	30min	keep		ring {n}
+UI	u_kMine	30min	keep		Mine
+UI	u_kFarm	30min	keep		Farm
+UI	u_kWell	30min	keep		Well
+UI	u_kWorks	30min	keep		Works
+UI	u_calm	30min	keep		calm
+UI	u_evacW_wait	30min	keep		Courier {n} is home in {l} {yrl}; or build one in the Yard.
+UI	u_evacW_orderC	30min	keep		Build a courier in the Yard, or take one off a line.
+UI	u_evacLate	30min	keep		Evacuate · too late
+UI	u_evacuate	30min	keep		Evacuate
+UI	u_evacWho	30min	keep		{h} · all {k}
+UI	u_evacShort	30min	keep		{h} holds {c} of {k} — {l} stay
+UI	u_lastLift	30min	U	lift	Last lift
+UI	u_liftCut	30min	keep		missed
+UI	u_liftNone	30min	keep		no courier makes it
+UI	u_machines	30min	U	kit/machines/tier	Machines
+UI	u_tierRun	30min	U	kit/machines/tier	tier {t} · running
+UI	u_tierStand	30min	U	kit/machines/tier	tier {t} · standing
+UI	u_kitWaiting	30min	U	kit/machines/tier	Tier {t} kit ({w}) waits on the pier for the next hull of this line.
+UI	u_kitTooBig	30min	U	kit/machines/tier	Tier {t} kit weighs {w}; the biggest hold on this line is {h}. Put a bigger hull on the line.
+UI	u_kitGate	30min	U	kit/machines/tier	Machines open with Generation {g} hulls.
+UI	u_inTransit	30min	keep		in transit
+UI	u_settlersWay	30min	keep		Settlers on the way
+UI	u_peopleN	30min	keep		{n} people
+UI	u_landsIn	30min	keep		lands in {n} {yr}
+UI	u_world	30min	keep		World
+UI	u_makes	30min	keep		Makes
+UI	u_deposit	30min	keep		Seam lasts
+UI	u_oneWay	30min	keep		{n} {yr} one way
+UI	u_sector	30min	keep		Sector
+UI	u_found	30min	keep		Found a colony
+UI	u_settlers	30min	keep		Settlers
+UI	u_whoGoes	30min	keep		Who goes
+UI	u_whoLine	30min	keep		hold {c} · arrives in {n} {yr}
+UI	u_noneReach	30min	keep		No free hull at Earth reaches ring {n}.
+UI	u_noFree	30min	keep		No free hull at Earth.
+UI	u_price	30min	keep		Price
+UI	u_sendSettlers	30min	keep		Send settlers
+UI	u_free	30min	keep		free
+UI	u_workedOut	30min	keep		worked out
+UI	u_seamDead	30min	U	dead/exhausted/spent seam	The seam is dead
+UI	u_eats	30min	keep		This world eats
+UI	u_worksIdle	30min	keep		The works stand — no metal or rations on site.
+UI	u_worksLow	30min	keep		Metal or rations are running out — then the works stop.
+UI	u_onSurface	30min	keep		Awaiting pickup
+UI	u_lineCarries	30min	keep		Line carries
+UI	u_worldGives	30min	keep		Produces
+UI	u_dryShort	30min	keep		worked out
+UI	u_dryLead	30min	U	dead/exhausted/spent seam	The seam is dead: {n} {r} still on the surface. Haul it home, then evacuate.
+UI	u_onLine	30min	keep		On this line
+UI	u_hullsN	30min	keep		hulls · {n}
+UI	u_move	30min	keep		Move
+UI	u_takeOff	30min	keep		Take off
+UI	u_noHulls	30min	keep		No hulls on this line — nothing comes home from here.
+UI	u_addHull	30min	keep		Add a hull
+UI	u_segFree	30min	keep		Free · {n}
+UI	u_segOther	30min	keep		Other lines · {n}
+UI	u_fromLine	30min	keep		from {p}
+UI	u_tooShort	30min	keep		reaches ring {n} — too short
+UI	u_assign	30min	keep		Assign
+UI	u_moveHere	30min	keep		Move here
+UI	u_noFreePier	30min	keep		No free hulls at the pier. Order one below or take one from another line.
+UI	u_noOther	30min	keep		No hulls on other lines.
+UI	u_orderNew	30min	keep		Or order a new one
+UI	u_yardGen	30min	keep		Yard · gen {g}
+UI	u_needLive	30min	keep		needs {n} live worlds
+UI	u_buildYrs	30min	keep		Build · {n} {yr}
+UI	u_moveTo	30min	keep		Move {h} to
+UI	u_sendTo	30min	keep		Send {h} to
+UI	u_outReach	30min	keep		out of reach
+UI	u_noWorlds	30min	keep		No live world to go to.
+UI	u_keep	30min	keep		Keep it where it is
+UI	u_inYards	30min	keep		In the yards
+UI	u_lineOf	30min	keep		{p} line
+UI	u_yardsIdle	30min	keep		The yards are idle.
+UI	u_buildFree	30min	keep		Build a free hull
+UI	u_atPier	30min	keep		At the pier
+UI	u_release	30min	keep		Release
+UI	u_reserve	30min	keep		Into the convoy
+UI	u_scrapSure	30min	keep		Confirm scrap
+UI	u_scrap	30min	keep		Scrap
+UI	u_pierEmpty	30min	keep		Nobody free at the pier.
+UI	u_fl_all	30min	keep		All {n}
+UI	u_fl_free	30min	keep		Free {n}
+UI	u_fl_lines	30min	keep		On lines {n}
+UI	u_fl_yards	30min	keep		In yards {n}
+UI	u_fl_away	30min	keep		Other {n}
+UI	u_send	30min	keep		Send
+UI	u_search	30min	keep		Search
+UI	u_none	30min	keep		None.
+UI	u_ws_dead	30min	keep		evacuate
+UI	u_ws_cut	30min	keep		cut off
+UI	u_ws_starve	30min	keep		works stand
+UI	u_ws_noline	30min	keep		no hulls
+UI	u_ws_half	30min	keep		line carries less
+UI	u_ws_dry	30min	U	dead/exhausted/spent seam	seam dead
+UI	u_ws_ok	30min	keep		—
+UI	u_ws_settling	30min	keep		on the way
+UI	u_ws_free	30min	keep		free
+UI	u_liveFree	30min	keep		{l} live · {f} free
+UI	u_thWorld	30min	keep		World
+UI	u_thRing	30min	keep		Ring
+UI	u_thLeft	30min	keep		Left
+UI	u_thHulls	30min	keep		Hulls
+UI	u_thState	30min	keep		State
+UI	u_cellIs	30min	keep		One cell = {k} worlds · {n} of {m}
+UI	u_noWorks	30min	keep		No works world yet — parts come only from works.
+UI	u_hullGen	30min	keep		Hull generation
+UI	u_driveAt	30min	keep		programme running
+UI	u_step1	30min	keep		1 · Worlds ever settled · {n} of {m}
+UI	u_step2	30min	keep		2 · Parts for the programme · {n} of {m}
+UI	u_start	30min	keep		Start the programme
+UI	u_startMore	30min	keep		Start · settle {n} more
+UI	u_genGives	30min	keep		Generation {g} gives
+UI	u_hold	30min	keep		Hold
+UI	u_speedH	30min	keep		Speed
+UI	u_reachH	30min	keep		Reach
+UI	u_charted	30min	U	chart	{n} charted
+UI	u_ringNext	30min	keep		Ring {s}
+UI	u_settledOf	30min	keep		Worlds ever settled: {n} of {m}
+UI	u_survey	30min	keep		Survey
+UI	u_surveyMore	30min	keep		Survey · settle {n} more
+UI	u_beyond	30min	keep		Free worlds past ring {n}: {k} — generation {g} reaches them.
+UI	u_tech	30min	keep		Technology
+UI	u_aDead	30min	U	dead/exhausted/spent seam	{w}: the seam is dead
+UI	u_aDeadC	30min	keep		{n} people are still there
+UI	u_aCut	30min	keep		{w} is cut off
+UI	u_aCutC	30min	keep		{n} people stay — no courier gets home in time
+UI	u_aStarve	30min	keep		{w}: the works stand, no {r}
+UI	u_aStarveC	30min	keep		No parts come from here
+UI	u_aLift	30min	U	lift	{w}: last lift in {n} years ({y})
+UI	u_aLiftC	30min	keep		Then {n} people stay for the Night
+UI	u_aNoLine	30min	keep		{w}: no hulls on the line
+UI	u_aNoLineC	30min	keep		Nothing comes home from here
+UI	u_aHalf	30min	keep		{w}: {c} of {m} {r} a year reach Earth
+UI	u_aHalfC	30min	keep		The rest piles up on the surface — {n} now
+UI	u_aDry	30min	U	dead/exhausted/spent seam	{w}: seam dead, {n} {r} on the surface
+UI	u_aDryC	30min	keep		Haul it home, then evacuate
+UI	u_aKit	30min	U	kit/machines/tier	{w}: tier {t} machines weigh {n}, the line holds {h}
+UI	u_aKitC	30min	keep		They wait until a bigger hull is on the line
+UI	u_aKitFuel	30min	U	kit/machines/tier	{w}: the machines stand — no fuel
+UI	u_aKitFuelC	30min	keep		The world digs by hand
+UI	u_fixEvac	30min	keep		Evacuate
+UI	u_fixSee	30min	keep		See
+UI	u_fixAdd	30min	keep		Add a hull
+UI	u_fixOrder	30min	keep		Order a hull
+UI	u_advNone	30min	keep		No world needs a decision now.
+MSG	ok_savegame	30min	keep		Game saved to a file.
+MSG	ok_loadgame	30min	keep		Game loaded — year {y}. Time is paused.
+MSG	loadfail	30min	keep		That file is not a saved game.
+MSG	nohost	30min	keep		Needs a works world with {n} people.
+MSG	ok_moveDock	30min	keep		Hull {n} moves to {p} when it docks at Earth.
+MSG	ok_search	30min	keep		A hull goes to look for hull {n}.
+UI	u_newGenBody	30min	keep		Order them in the Yard or under a world's line.
+UI	u_resLeft	30min	keep		Hull {n} left the convoy.
+UI	u_evacW_line	30min	keep		Courier {n} is at the pier on a line — take it off the line.
+UI	u_yShort	30min	keep		{n} y
+MSG	ok_assignWait	30min	keep		Hull {n} is on the {p} line but waits at the pier: {w}
+UI	tut_name	30min	keep		ALEXANDRA
+UI	tut_inst	30min	keep		HELM
+UI	tut_gotIt	30min	keep		Got it
+UI	tut_skipHelper	30min	keep		Skip the helper
+UI	u_mHelp	30min	keep		Helper
+UI	tut_m0	30min	keep		Earth eats more every year. Rations run out in {y}.
+UI	tut_m1	30min	U	food (→rations)	Settle a world that grows food — {p}.
+UI	tut_m2	30min	keep		Settlers cost people and fuel. Every flight burns fuel.
+UI	tut_m3	30min	keep		Time is stopped. Start it. {p} takes no orders until the settlers land.
+UI	tut_m4	30min	keep		They've landed. Put a hull on the line — it brings {p}'s rations home.
+UI	tut_m8	30min	keep		No free hull at the pier. Order one here — it goes straight to this line.
+UI	tut_mM	30min	keep		Hulls are built from metal. {p} mines it.
+UI	tut_m9	30min	keep		Being built — here, and all of it in the YARD.
+UI	tut_m10	30min	keep		Every hull and where it is. A hull you move changes lines when it docks.
+UI	tut_m11	30min	keep		{p} gives {m} a year, its line carries {c}. The rest waits on the surface — another hull carries more.
+UI	tut_m12	30min	keep		Parts are home. Works make them from metal and rations — without rations they stop.
+UI	tut_m14	30min	keep		Each hull generation reaches one ring farther. The next needs settled worlds and parts from a works.
+UI	tut_m15	30min	keep		When a world needs you, it shows here, worst first. The button takes you straight to the fix.
+UI	tut_m17	30min	keep		Space shifts by sector. What is on, and for how long — in this bar.
+UI	tut_m16	30min	U	chart	Ring 2 is charted. Generation I couriers reach it; each generation flies one ring farther.
+UI	tut_m7	30min	keep		Time stops while this tab is open.
+UI	nar_N02	30min	keep		Report from {world}: {n} people landed. Ready to mine and ship.
+UI	nar_N03	30min	keep		The first cargo is home — rations now last until {year}. Earth breathes a little easier.
+UI	nar_N05_1	30min	keep		{ship} did not come back. {n} crew went with her.
+UI	nar_N05_2	30min	keep		No one will remember them. I'll write them down.
+UI	nar_N06_1	30min	keep		{world} is worked out — a grey husk in the dark.
+UI	nar_N06_2	30min	keep		{n} people are still there, waiting for someone to come.
+UI	nar_N07	30min	keep		Space over {sector} flows differently. The physicists can't say why yet.
+UI	nar_N08	30min	keep		We're going further. It's darker past the edge of the map — or it seems so to me.
+UI	u_lineAdds	30min	keep		+{n}/yr on this line
+UI	u_aFixFree	30min	keep		{h} stands idle at Earth: +{a} a year, the line is {g} short
+UI	u_aFixMove	30min	keep		{h} runs half empty on {p}: +{a} a year here, the line is {g} short
+UI	u_aFixBuild	30min	keep		Order a {h}: +{a} a year, the line is {g} short
+UI	u_aSpare	30min	keep		{w}: the line can carry {c} {r} a year, it needs {m}
+UI	u_aSpareC	30min	keep		{h} runs half empty — move her where a line falls behind, or take her off
+UI	u_aSpareN	30min	keep		{n} hulls too many. First: {h} — move her, or take her off
+UI	u_fixHull	30min	keep		Show the hull
+UI	mn_cont	30min	keep		Continue
+UI	mn_contSub	30min	keep		year {y} · {w} worlds
+UI	mn_empty	30min	keep		no record
+UI	mn_new	30min	keep		New game
+UI	mn_load	30min	keep		Load from file
+UI	mn_loadSub	30min	keep		.json
+UI	mn_sound	30min	keep		Sound
+UI	mn_on	30min	keep		on
+UI	mn_off	30min	keep		off
+UI	mn_test	30min	keep		Test play
+UI	mn_pult	30min	keep		HELM
+UI	mn_contFail	30min	keep		The last save in this browser would not load.
+UI	u_olderGen	30min	keep		Generation {g} needs {n} more parts
+UI	statNoWake	30min	keep		Sleep on
+UI	u_dhQ	30min	keep		What is the drive programme?
+UI	u_dh1	30min	keep		The drive programme builds the next generation of engine. Every new hull and the ark fly on it.
+UI	u_dh2	30min	keep		It needs worlds ever settled and parts. Parts are made only at works worlds, from the metal and rations your lines bring them.
+UI	u_dh3	30min	keep		START spends them: everything stored at the works and up to {n} from Earth goes in. While it runs, the works make no parts for the yards.
+UI	u_dh4	30min	U	trip nouns	When it is done, the yards offer the new hulls listed below, and crossings and signals get faster.
+MSG	ok_allhome	30min	keep		{n} hulls called home.
+UI	u_letters	30min	keep		Personal files
+UI	u_lettersNew	30min	keep		{n} new
+UI	u_aSeam	30min	keep		{w}: the seam runs out in about {n} years
+UI	u_aSeamC	30min	keep		Think about where the people and the hulls go next
+UI	u_aForge	30min	D	burn = consume (not fuel)	{w}: the line brings {c} a year, the works burn {n}
+UI	u_aForgeC	30min	keep		The works stand part of the time. Add hold to the line
+UI	u_atEvac	30min	keep		Evacuate
+UI	u_atForge	30min	keep		Works short of supply
+UI	u_atNoLine	30min	keep		No hulls on the line
+UI	u_atSeam	30min	keep		Seam running out
+UI	u_atLine	30min	keep		Line out of balance
+UI	u_pickRate	30min	keep		{c} of {m}/yr · +{a}
+UI	u_feedRow	30min	keep		{n}/yr · line {b}
+UI	u_birthTop	30min	keep		births {x}
+UI	u_births	30min	keep		Births
+UI	u_birthsHint	30min	D	larder; food (→rations); stores/provisions	{lo} with an empty larder, {hi} with food for {n} years in store · now {y} years
+UI	u_ex	30min	keep		Exchange
+UI	u_exGet	30min	keep		Get
+UI	u_exPay	30min	keep		Pay with
+MSG	exSame	30min	keep		Pay with two other resources.
+MSG	exClosed	30min	keep		Earth does not trade this yet.
+MSG	exNone	30min	keep		Nothing to exchange.
+MSG	exRes	30min	keep		No such resource.
+MSG	ok_ex	30min	keep		+{n} {r}.
+LOG	exchange	30min	keep		Exchange: {r} +{n} · {a} −{x} · {b} −{y}.
+UI	u_kitIdle	30min	U	dead/exhausted/spent seam; kit/machines/tier	The seam is dead: the machines stand and burn no fuel.
+UI	u_worksParts	30min	keep		Parts from the works
+UI	o_head	30min	keep		Objective
+UI	o_also	30min	keep		{n} more
+UI	o_at	30min	keep		{w} · ring {n}
+UI	o_fDrive	30min	keep		Drive {g}
+UI	o_first	30min	keep		Settle your first world
+UI	o_time	30min	keep		Let the years run
+UI	o_line	30min	keep		Put a hull on the line
+UI	o_farm	30min	keep		Settle a farm
+UI	o_food	30min	keep		Find rations
+UI	o_feed	30min	keep		Feed the works
+UI	o_hack	30min	keep		Run the hack
+UI	o_more	30min	keep		Settle another world
+UI	o_settle	30min	keep		Settle a world
+UI	o_works	30min	keep		Settle a works
+UI	o_grow	30min	keep		Bring the works to {n} people
+UI	o_drive	30min	keep		Start Drive {g}
+UI	o_parts	30min	keep		Parts for Drive {g}
+UI	o_survey	30min	U	chart	Chart ring {n}
+UI	o_jTitle	30min	keep		Objectives
+UI	o_jNow	30min	keep		Now
+UI	o_show	30min	keep		Show
+UI	o_jNext	30min	keep		Next · Drive {g}
+UI	o_jWorlds	30min	keep		Settle {n} worlds
+UI	o_jParts	30min	keep		Then parts at a works
+UI	o_jGives	30min	keep		Gives: every hull faster · one ring farther
+UI	o_jDone	30min	keep		Done
+UI	od_first_landfall	30min	keep		First world: {w}
+UI	od_surveyed	30min	U	chart	Ring charted: {s}
+UI	od_drive_mark	30min	keep		Drive {g}
+UI	od_night_dated	30min	keep		The Night dated: year {y}
+UI	od_ark_bought	30min	keep		Ark ring {l}: {n} pods
+UI	od_ark_drive	30min	keep		The ark drive is ready
+UI	tut_mO	30min	keep		This card always names your next objective. Press it for the whole list.
+UI	u_youBring	30min	keep		You bring
+UI	u_itMakes	30min	keep		It makes
+UI	u_fed	30min	keep		Line brings
+UI	u_feedQ	30min	D	burn = consume (not fuel)	What it burns a year
+UI	u_lineLow	30min	keep		The line brings too little
+UI	u_ofCap	30min	keep		of {n}
+UI	u_kitDregs	30min	U	kit/machines/tier	Earth has no fuel to spare: the machines stand in {n} years.
+UI	u_close	30min	keep		Close
+UI	u_help	30min	keep		Help
+UI	h_what	30min	keep		What this is
+UI	h_first	30min	keep		Do first
+UI	h_signs	30min	keep		What is what
+UI	tut_mH	30min	keep		«?» explains a window: what it is, what to do first, what each sign means.
+UI	h_earth_w	30min	keep		Home. Everything the worlds send comes here, and everyone lives off it.
+UI	h_earth_f	30min	keep		Watch the rations. Settle a farm before they run out.
+UI	h_earth_1	30min	D	larder; hands	People — hands you can send out as settlers and crews. A full larder makes them grow faster.
+UI	h_earth_2	30min	D	larder; burn = consume (not fuel)	Rations last until — the year the larder is empty at today's burn.
+UI	h_earth_3	30min	keep		Night — the year everything ends. Only the ark leaves.
+UI	h_earth_4	30min	D	burn = consume (not fuel)	Earth burns — what home uses up every year, whatever you do.
+UI	h_earth_5	30min	keep		Exchange — trade two things you have for one you lack. It costs more than it gives.
+UI	h_yard_w	30min	keep		The Yard builds hulls. A hull with no line waits here, at the pier.
+UI	h_yard_f	30min	U	chart	Build a courier. Then open a world on the chart and put her on its line.
+UI	h_yard_1	30min	U	trip nouns	Hold — what she carries in one trip.
+UI	h_yard_2	30min	keep		Speed — how much faster she is than the generation before.
+UI	h_yard_3	30min	keep		Ring — how far from home she can fly.
+UI	h_yard_4	30min	keep		Price — metal, fuel, parts and crew, taken from Earth at once.
+UI	h_yard_5	30min	keep		Generation — newer hulls carry more and fly farther. Tech raises it.
+UI	h_yard_6	30min	keep		Class — courier, hauler, freighter: from small and quick to big and slow.
+UI	h_yard_7	30min	keep		At the pier — hulls with nothing to do. Give them a line or scrap them.
+UI	h_worlds_w	30min	U	chart	Every world on the chart — yours and free.
+UI	h_worlds_f	30min	keep		Press a world to open it. Free worlds in ring 1 are the place to start.
+UI	h_worlds_1	30min	keep		Mine — gives metal.
+UI	h_worlds_2	30min	keep		Farm — gives rations.
+UI	h_worlds_3	30min	keep		Well — gives fuel.
+UI	h_worlds_4	30min	keep		Works — makes parts from metal and rations.
+UI	h_worlds_5	30min	keep		Ring — how far from home. A hull reaches only so far.
+UI	h_worlds_6	30min	keep		Left — how much of the seam is still in the ground.
+UI	h_tech_w	30min	keep		Two ways to grow: a new hull generation and a new ring of worlds.
+UI	h_tech_f	30min	keep		Settle worlds — both need them. Then press START at a works.
+UI	h_tech_1	30min	keep		Generation — the next one makes every hull faster and new hulls bigger.
+UI	h_tech_2	30min	keep		Worlds ever settled — the first gate: settle this many.
+UI	h_tech_3	30min	keep		Parts for the programme — the second gate: press START and a works makes them.
+UI	h_tech_4	30min	keep		Next ring — a survey opens new worlds farther out.
+UI	h_tech_5	30min	keep		The ark can sail — the generation the ark waits for.
+UI	h_fleet_w	30min	keep		Every hull you have and what she is doing.
+UI	h_fleet_f	30min	keep		A hull free at the pier does nothing. Send her to a world.
+UI	h_fleet_1	30min	keep		Shape and colour — her class: courier, hauler or freighter.
+UI	h_fleet_2	30min	keep		Numeral — her generation.
+UI	h_fleet_3	30min	keep		Free at the pier — at Earth with no line. Press SEND.
+UI	h_fleet_4	30min	keep		On her way — where she flies and the years left.
+UI	h_fleet_5	30min	keep		World name — her line. Press it to open that world.
+UI	h_world_w	30min	keep		A world you hold. It gives one thing, and a line of hulls carries it home.
+UI	h_world_f	30min	keep		Keep the line as strong as the world: if it carries less than the world gives, add a hull.
+UI	h_world_1	30min	keep		Produces — what it digs or grows in a year.
+UI	h_world_2	30min	keep		Line carries — what its hulls take home in a year.
+UI	h_world_3	30min	keep		Seam lasts — how many years the seam holds at this rate. Then the world is worked out.
+UI	h_world_4	30min	U	hands	People — hands at work: more hands, more output. The line brings them.
+UI	h_world_5	30min	U	lift	Last lift — the year a courier must leave to bring everyone home before the Night.
+UI	h_world_6	30min	U	kit/machines/tier	Upgrade — machines that raise the output and burn Earth's fuel.
+UI	h_works_w	30min	keep		A works. It turns metal and rations into parts — for hulls, drives and the ark.
+UI	h_works_f	30min	keep		Give it a line: the hull brings metal and rations out and takes parts home.
+UI	h_works_1	30min	keep		You bring — what the line must carry out to it.
+UI	h_works_2	30min	keep		It makes — parts a year at today's supply.
+UI	h_works_3	30min	D	burn = consume (not fuel)	Line brings — how much of what it burns the line delivers.
+UI	h_works_4	30min	U	hands	People — a drive programme needs a works with enough hands.
+UI	h_works_5	30min	U	kit/machines/tier	Upgrade — machines: more parts, and more to bring.
+UI	h_free_w	30min	keep		A free world. Nobody lives here yet.
+UI	h_free_f	30min	keep		Pick a hull and press SEND SETTLERS. When they land, give the world a line.
+UI	h_free_1	30min	U	deposit/stock noun	Deposit — how much lies in the ground. It will not last forever.
+UI	h_free_2	30min	U	hands	Settlers — hands leaving Earth to found the colony.
+UI	h_free_3	30min	U	trip nouns	Who goes — the hull that takes them: her hold and the years of the crossing.
+UI	h_free_4	30min	U	trip nouns	Price — fuel for the crossing and the people who go.
+UI	u_giftSec	30min	keep		Found here
+UI	h_free_5	30min	keep		Found here — Earth gets it when settlers land.
+UI	u_dock	30min	keep		Dock
+UI	u_dockLine	30min	keep		A {c}, ready. Takes this world's line.
+UI	h_free_dock	30min	keep		Dock — a ready hull joins this world's line.
+LOG	dock_hull	30min	keep		{p}: the dock's {k} takes this line.
+UI	u_buildInYard	30min	keep		Build a hull in the Yard
+UI	u_lineSoon	30min	keep		Hulls in the yards or on their way to this line
+MSG	nofreeYard	30min	keep		No free hull at Earth. Build one in the Yard.
+UI	u_hubStore	30min	U	stores/provisions	In the hub's store
+UI	tut_mX	30min	keep		Short of {r}, with {a} and {b} to spare. The exchange here turns two resources into a third — at a loss, to close a gap.
+UI	o_kit	30min	U	kit/machines/tier	Order the first upgrade package
+UI	os_kit	30min	keep		{w} ×{x}: {a} → {b} {r} a year
+UI	u_evacQHint	30min	keep		The courier sails on her own once the seam and the surface are empty.
+UI	u_evacNow	30min	keep		Evacuate now
+UI	u_evacUnq	30min	keep		Cancel the queue
+UI	u_evacQSeam	30min	U	dead/exhausted/spent seam	In the queue: the courier sails when the seam is dead and the surface hauled.
+UI	u_evacQPile	30min	keep		In the queue: the courier sails once the last {n} is hauled.
+UI	u_evacQWait	30min	D	dregs / bare	The world is bare. Waiting for a free courier at Earth.
+UI	u_flArkRing	30min	keep		Ark ring {n} can be paid
+UI	u_flHub	30min	keep		A hub can be built
+UI	u_toArk	30min	keep		To the Ark
+UI	u_toWorlds	30min	keep		To Worlds
+LOG	evac_queued	30min	keep		{p}: evacuation queued.
+LOG	evac_unqueued	30min	keep		{p}: evacuation taken off the queue.
+LOG	evac_auto	30min	D	dregs / bare; lift	{p} is bare: courier {n} sails to lift them.
+LOG	evac_wait	30min	D	dregs / bare	{p} is bare: {k} people wait for a free courier.
+LOG	lift_back	30min	U	kit/machines/tier	{p}: {m} metal and {k} parts come back from its machines.
+UI	u_evacQFuel	30min	D	dregs / bare	The world is bare. Not fuel enough at Earth for the courier.
+UI	u_evacQLate	30min	D	dregs / bare	The world is bare. No courier would be home before the Night.
+LOG	rare_folk	30min	keep		{p}: {k} survivors found and brought home.
+LOG	rare_core	30min	keep		{p}: an engine core — {k} parts of work for the drive.
+UI	ord_head	30min	keep		Order
+UI	ord_deliver	30min	keep		Deliver {n} {r} to Earth
+UI	ord_hulls	30min	keep		Put {n} new {c} hulls on lines
+UI	ord_pure	30min	keep		Run one more line on {c} hulls only
+UI	ord_settle	30min	keep		Settle a world on ring {s}
+UI	ord_survey	30min	U	chart	Chart ring {s}
+UI	ord_kit	30min	U	kit/machines/tier	Install an upgrade package
+UI	ord_left	30min	keep		{a} of {n} · {y} years left
+UI	ord_take	30min	keep		Take
+UI	ord_offerH	30min	keep		Orders of the shift — take one
+UI	ord_offerSub	30min	keep		{y} years to do it
+UI	ord_dueY	30min	keep		due by {y}
+MSG	orderNone	30min	keep		No such order.
+MSG	orderOn	30min	keep		An order is already taken.
+MSG	ok_orderTake	30min	keep		Order taken: {t}.
+LOG	order_taken	30min	keep		The shift takes an order: due by {y}.
+LOG	order_done_people	30min	keep		The order of the shift is done: {h} people join Earth.
+LOG	order_done_hull	30min	keep		The order of the shift is done: a {c} stands at the pier.
+LOG	order_failed	30min	keep		The order of the shift was not done in time. Nothing is lost.
+UI	ord_rw	30min	keep		Reward
+UI	ord_rwPeople	30min	keep		{n} people to Earth
+UI	ord_rwHull	30min	keep		a {c} hull, Generation {g}
+UI	ord_cardH	30min	keep		Shift {n} · pick one
+UI	ord_doneS	30min	keep		Order done
+UI	ord_missS	30min	keep		Order missed
+LOG	order_done_metal	30min	keep		The order of the shift is done: {h} metal reach Earth.
+LOG	order_done_fuel	30min	keep		The order of the shift is done: {h} fuel reach Earth.
+LOG	order_done_parts	30min	keep		The order of the shift is done: {h} parts reach Earth.
+LOG	order_done_yard	30min	keep		The order of the shift is done: the yards finish everything on the slips.
+UI	ord_rwMetal	30min	keep		{n} metal to Earth
+UI	ord_rwFuel	30min	keep		{n} fuel to Earth
+UI	ord_rwParts	30min	keep		{n} parts to Earth
+UI	ord_rwYard	30min	keep		The yards finish every hull on the slips next year (none there — a {c} hull instead)
+UI	ord_rwYardS	30min	keep		Slips done
+UI	fl_in	30min	keep		In
+UI	fl_out	30min	keep		Out
+UI	fl_net	30min	keep		Net
+UI	fl_avg	30min	keep		last {n} yr
+UI	fl_other	30min	keep		Other
+UI	fl_own	30min	keep		Own output
+UI	fl_own_people	30min	keep		Births
+UI	fl_deliver	30min	keep		Deliveries
+UI	fl_reward	30min	keep		Orders
+UI	fl_exch	30min	keep		Exchange
+UI	fl_scrap	30min	keep		Scrapped
+UI	fl_refund	30min	keep		Refunds
+UI	fl_gift	30min	keep		World gifts
+UI	fl_yard	30min	keep		Hulls built
+UI	fl_hub	30min	keep		Hubs
+UI	fl_kit	30min	U	kit/machines/tier	Kits
+UI	fl_survey	30min	keep		Surveys
+UI	fl_drive	30min	keep		Ark drive
+UI	fl_ark	30min	keep		Rings
+UI	fl_feed	30min	keep		Works lines
+UI	fl_hands	30min	keep		Settlers
+UI	fl_send	30min	keep		Cargo out
+UI	fl_found	30min	keep		Settling
+UI	fl_run	30min	keep		Departures
+UI	fl_kitburn	30min	U	kit/machines/tier	Machines
+UI	fl_crew	30min	keep		Crews
+UI	fl_eat	30min	keep		Eaten
+UI	fl_burn	30min	keep		Upkeep
+UI	fl_pulse	30min	keep		Crises
+UI	fl_famine	30min	keep		Famine
+UI	a_ark	later	keep		The ark has no pods yet. Fill the first ring.
+UI	a_nightrecall	later	U	hands	{n} years to the Night. {h} hands on hulls away from Earth and {c} on colonies will not sail. Bring them home.
+UI	statSouls	later	D	souls	Souls aboard
+UI	statBerths	later	keep		Rings · pods
+UI	statLeft	later	keep		Left behind
+UI	textsReload	later	keep		Reload texts from the sheet
+LOG	relay_up	later	D	on the air / carrier	{p}: relay station on the air. Sector delay halved.
+LOG	relay_fail	later	U	deposit/stock noun	{p}: relay order arrived, stock gone. Nothing built.
+LOG	night_dated	later	U	chart	THE OUTER SURVEY BRINGS BACK THE READINGS. The collapse reaches the sun in year {y} and takes every charted world with it. {n} years to build an ark — and a drive that can outrun it.
+LOG	night_near	later	keep		{n} YEARS TO THE NIGHT. {s} would sail today.
+LOG	ark_block	later	D	berth	Ark berths now {n}.
+LOG	night	later	keep		—
+LOG	drive_lost	later	keep		{p} has fallen and the drive programme went with it.
+LOG	shift_night	later	D	berth	SHIFT {n} TAKES THE HELM. {n2} years to the Night. Berths for {b}; {h} standing at home. The note says: stop building. Start bringing them in.
+LOG	old_night	later	U	chart	The charts call the new ring OLD NIGHT. Nobody at the Helm remembers who named it.
+LOG	ark_sailed	later	keep		THE ARK LEFT ON SCHEDULE. {s} aboard. {b} behind — on hulls, on worlds, on the pier. The Helm logged the departure and then logged nothing.
+LOG	desk_silent	later	D	larder	FINAL ENTRY. The larders have been empty {n} years. The lines will keep running until the hulls wear out. Nobody will be here to read this.
+LOG	lose	later	keep		—
+VOICE	night_dated.1	later	U	chart	The outer survey came back with the readings, and I have checked them until there was nothing left to check. Past the last charted ring, space is falling in on itself. It reaches the sun in year {y}. Everything you have charted goes with it. No drive we own can outrun it; a Generation {g} drive can. {fy} I am told to say nothing else.
+VOICE	ark_closed.1	later	keep		Boarding closed. {left} stay on the pier. The Helm runs to the end.
+UI	pfTitle	later	keep		Personal file
+UI	pfNo	later	keep		service no. {n}
+UI	pfHull	later	keep		hull {n} · captain no. {k}
+UI	pfOk	later	keep		Acknowledged
+UI	names	later	keep		Adeyemi Okafor Varga Novak Lindqvist Sato Ferreira Haddad Petrov Nakamura Oyelaran Kowalski Brandt Moreau Iyer Castellanos Nygaard Dlamini Haugen Tanaka Marchetti Sorensen Abara Kimura Delacroix Ivashko Bekele Fontaine Ruiz Yilmaz Halvorsen Mbeki Andrade Sokolov Quintero Nakashima Weiss Osei Lindgren Taggart Murakami Vasquez Achebe Holm Rahimi Duarte Karlsen Obi Renaud Zielinski
+VOICE	night_dated.2	later	U	chart; kit/machines/tier	Year {y}. The number is not mine; the machine gave it, and the machine has been right about everything smaller. The collapse takes the sun and every world on your chart. Between now and then there is one problem, not many: a Generation {g} drive. {fy} Something will change. That is your Helm, not mine.
+UI	arkdReach	later	keep		needs {n} worlds settled, you have {r}
+UI	arkdHost	later	U	hands	no works world with {n} hands
+UI	arkdStall	later	keep		no parts coming in
+UI	arkNoDrive	later	keep		no drive — the ark cannot sail
+UI	statWoke	later	keep		Woke at the other end
+UI	a_arkd_late	later	keep		The ark drive (Generation {g}) is due in year {y} at this pace — {l} {yrl} after the Night. Feed the drive programme.
+UI	a_arkd_tight	later	keep		The ark drive (Generation {g}) is due in year {y} — only {l} {yrl} before the Night.
+UI	a_arkd_reach	later	keep		The ark drive (Generation {g}) needs the next drive mark, and that needs {n} worlds settled. You have settled {r}.
+UI	a_arkd_host	later	U	hands; industrial	The ark drive (Generation {g}) needs a drive programme, and no industrial world has {n} hands to host it.
+UI	a_arkd_stall	later	keep		No parts are coming in. The ark drive (Generation {g}) will never be ready at this pace.
+LOG	ark_drive	later	keep		GENERATION {g} DRIVE CAN PUSH THE ARK. The Night is still year {y}.
+LOG	ark_grounded	later	keep		THE NIGHT CAME AND THE ARK STAYED ON THE PIER. {b} aboard, and no Generation {g} drive to push them.
+LOG	ark_woke	later	keep		{w} of {s} woke at the other end. The rest sleep on.
+VOICE	date_shift.1	later	keep		First shift to take the Helm with the year already on the wall. Nobody here will see it. We are asked to work as if we will.
+VOICE	date_shift.2	later	keep		Year {y} is on the wall above the Helm in the previous shift's hand. I have not painted over it. I have added the number of worlds.
+VOICE	ark_drive.1	later	keep		Generation {g}. It will carry an ark past the collapse. It will not wake anyone at the other end: the pods do that, and the convoy that stands by them. The drive only gets the sleepers there. That is the whole of what I have to offer you.
+VOICE	ark_drive.2	later	keep		The Generation {g} drive is done and it is enough. Enough is a word I used to hate. It carries everyone who boards; who wakes is counted in pods and in hulls of the convoy. Another generation gives you faster hulls and nothing more for the ark. I have written both columns on the same page and I am not choosing.
+VOICE	doomsday.1	later	keep		{n} years to the Night, and the hall of the Helm is full every morning: people stand under the name plates and wait. Some of them say the date is a lie the Helm tells to keep them digging. Some say the ark is for us and not for them, and they are not wrong about the arithmetic: pods for {b}, {h} standing at home. I have stopped reading what they paint on the bulkheads. The lines still run.
+VOICE	doomsday.2	later	keep		There is a congregation on the pier now. They hold a service at every launch and a wake at every landing. They do not want a pod; they say the Night is owed. The yards work around them. I have {h} at home, pods for {b}, and {n} years. I do not have time to argue with the ones who have decided.
+LOG	doomsday	later	keep		{n} YEARS TO THE NIGHT. Earth has learned to live by the date: congregations on the pier, the Helm guarded, children taught the year before they are taught to read. Pods for {b}; {h} standing at home.
+LOG	shift_dated	later	U	chart	SHIFT {n} TAKES THE HELM. The first to inherit a year instead of a chart: {n2} to the Night. {c} worlds answering. The note says: they will not be here for it; work anyway.
+LOG	shift_long	later	keep		SHIFT {n} TAKES THE HELM. {n2} years to the Night. Nobody at the Helm was born before the date. {c} worlds answering; the drive programme is the only line on the board anyone asks about.
+LOG	shift_long2	later	keep		SHIFT {n} TAKES THE HELM. {n2} years to the Night. The shift raises its children for one trade now: the drive. {c} worlds answering. The handover note is a drawing of the ark; the yards have not started it.
+LOG	shift_long3	later	U	hands	SHIFT {n} TAKES THE HELM. {n2} years to the Night. The date is taught in schools now as a fact about the world, like the tides. {c} worlds answering, {h} hands at home, and every one of them knows the year.
+LOG	shift_dusk	later	D	berth	SHIFT {n} TAKES THE HELM. {n2} years to the Night. There is a congregation on the pier that holds a service at every launch. Berths for {b}; {h} standing at home. The note says: do not argue with them; count them.
+LOG	shift_dusk2	later	D	written off / struck; berth	SHIFT {n} TAKES THE HELM. {n2} years to the Night. Three of this shift asked to be struck from the berth list. The previous shift granted it and wrote nothing else. Berths for {b}; {h} standing at home.
+LOG	shift_dusk3	later	keep		SHIFT {n} TAKES THE HELM. {n2} years to the Night. The yards run three shifts; the pier runs a fourth that builds nothing and sings. {c} worlds answering. The note says: bring them in while the lines still hold.
+UI	statMutiny	later	keep		Mutinies
+MSG	mutiny	later	keep		That crew has refused the Night. The hull takes no orders.
+LOG	mutiny	later	keep		HULL {n} REFUSES ORDERS at {p}. The crew is bringing her home and will not go out again.
+VOICE	mutiny.1	later	keep		Hull {hull}. We have done the arithmetic on the bridge and it does not come out. We are loading what is on the ground at {p} and coming home. Log it as mutiny if the regulation needs a word.
+VOICE	mutiny.2	later	keep		Hull {hull}. The crew voted. I did not stop them, and I would not have won. We are not going back out to {p}. Whatever you do with the hull when we dock, do it after we have walked off.
+UI	kitFuel	later	keep		Burns
+UI	kitStarved	later	U	kit/machines/tier	Earth has no fuel to spare. The machines stand; the world digs by hand.
+UI	kitAboard	later	U	kit/machines/tier	Kit aboard hull {n}, {y} years out.
+UI	kitMax	later	U	kit/machines/tier	Top tier. Nothing bigger fits on this world.
+UI	a_kit	later	U	kit/machines/tier	{p} can afford a tier {t} kit: {kx} → {ky} a year, and the seam will outlast it.
+UI	a_kithold	later	U	kit/machines/tier	{p}: the tier {t} kit ({w}) is stuck on the pier — no hull on that line can carry it.
+UI	a_kitfuel	later	U	kit/machines/tier	{p}: the machines stand — Earth has no fuel to spare for them.
+UI	a_foodpile	later	U	stores/provisions	Rations for {n} years in store. Not waste: the ark eats rations by the block.
+MSG	kitgate	later	keep		The engineering programme is not open yet.
+MSG	tiermax	later	U	kit/machines/tier	That world is at the top tier already.
+MSG	kitpending	later	U	kit/machines/tier	A kit is already on its way there.
+LOG	kit_ordered	later	D	laid down / fitted out / standing by; kit/machines/tier	Tier {t} kit for {p} laid out on the pier — {w} of hold, first hull that fits takes it.
+LOG	kit_loaded	later	U	kit/machines/tier	Hull {n} takes the tier {t} kit for {p}.
+LOG	kit_built	later	U	kit/machines/tier	{p}: TIER {t} MACHINES RUNNING. Output ×{x}.
+LOG	kit_lost	later	U	kit/machines/tier	The tier {t} kit for {p} went down with the hull.
+LOG	kit_starved	later	U	kit/machines/tier	{p}: Earth has no fuel to spare. The tier {t} machines have stopped.
+LOG	kit_running	later	U	kit/machines/tier	{p}: Earth has fuel again. The tier {t} machines are running.
+VOICE	kit_built.1	later	keep		The rig is up on {p}. Forty years in a hold and every bolt is where the drawing says. It drinks. Keep the fuel coming and I will send you a number you have not seen before.
+VOICE	kit_built.2	later	U	kit/machines/tier	{p}, tier {t}. The children came out to watch it move. Nobody here had seen a machine bigger than a dome. Output ×{x}, and I have written that on the wall.
+VOICE	kit_starved.1	later	U	kit/machines/tier	{p}: the tanks are dry and the tier {t} rig is a monument. We are back on shovels. Tell the Helm there is no fuel left for us.
+UI	bigArk	later	D	berth	Add {n} berths to the ark
+UI	saveBtn	later	keep		Save as file
+MSG	night	later	keep		The ark is built only once the Night has a date.
+MSG	ok_kit	later	U	kit/machines/tier	Kit {t} ordered for {p} — it leaves with the next hull.
+UI	lobe0	later	keep		Eos
+UI	lobe1	later	keep		Helios
+UI	lobe2	later	keep		Hemera
+UI	lobe3	later	keep		Hesperos
+UI	lobe4	later	keep		Selene
+UI	lobe5	later	keep		Nyx
+UI	alertPulseT	later	keep		Earth’s demand is rising
+UI	statCargo	later	keep		Carried along
+MSG	arkhave	later	keep		This ring is already filled.
+MSG	arklevel	later	keep		There is no such ring.
+MSG	ok_arkbuy	later	keep		Ring {n} filled.
+LOG	ark_bought	later	keep		Ring {l} of the hive filled: {n} pods in all.
+LOG	ark_plan	later	U	deposit/stock noun	Deposits for ark level {l} begin. Earth sets a share aside every year.
+LOG	ark_level	later	keep		Ark level {l} is paid in full.
+LOG	mutiny_warn	later	D	larder	THE CREWS ARE COUNTING. In {n} years the first line ({p}) refuses to sail; from then on hulls come home and stay. To hold until the Night Earth needs about {f} rations; the larders hold {h}.
+UI	a_mutinysoon	later	D	larder; deposit/stock noun	Crews start refusing in {n} years ({p} first). Stock rations now: about {l} to reach the Night, {h} in the larders.
+UI	a_foodhor	later	keep		Rations run out around year {y} — in {n} years. Earth eats more every century and farm seams end; a new farm takes a survey, a landing and a line. Farms on lines now: {h}.
+UI	a_convoy	later	keep		The convoy holds {n} of {k} hulls. The pods wake by that share.
+MSG	ok_reserve	later	keep		Hull {n} put in the convoy.
+MSG	ok_unreserve	later	keep		Hull {n} taken out of the convoy.
+LOG	ark_noconvoy	later	keep		The ark stayed: no convoy at the pier — {n} couriers, {h} haulers, {c} freighters of Generation {g} or newer.
+UI	noteArk	later	keep		The Night
+UI	convoyPick	later	keep		Choose convoy hulls
+UI	convoyTitle	later	keep		Convoy · Generation {g}+
+UI	convoyHint	later	keep		Hulls docked at Earth, mutinied ones too — they all count. Plus sets a hull aside for the ark — the yards leave it alone, and a hull on a line leaves its line. Minus gives it back.
+UI	convoyOld	later	keep		below Generation {g} — not fit for the convoy
+UI	convoyOnLine	later	keep		on the {p} line
+UI	convoyNone	later	keep		No hulls are docked at Earth right now.
+UI	convoyDone	later	keep		Done
+MSG	convoy_old	later	keep		Too old for the convoy: it takes Generation {g} or newer.
+UI	convoyMutiny	later	keep		mutinied · counts for the convoy
+UI	liftCut	later	keep		Cut off. No courier would be home before the Night — the {k} here stay.
+MSG	evacLate	later	keep		Too late for {p}: a courier would not be home before the Night.
+LOG	world_cut	later	keep		{p} IS CUT OFF. No courier can go out and be home before the Night. {n} people stay there.
+UI	a_lastlift	later	U	lift	Last lift for {p} in {n} years (by year {y}): after that its {h} people stay. Worlds closing within {l} years: {k}.
+UI	u_genPaused	later	keep		Generation {g} · time is paused
+UI	u_arkReady	later	keep		Gen {g} · ready
+UI	u_arkBy	later	keep		Gen {g} · ≈ {y}
+UI	u_arkNeedW	later	keep		Gen {g} · needs {n} worlds settled, {r} now
+UI	u_arkNoHost	later	keep		Gen {g} · needs a works with {n} people
+UI	u_arkStall	later	keep		Gen {g} · no parts coming in
+UI	u_noDate	later	keep		The Night has no date yet
+UI	u_noDateHint	later	keep		The survey of ring {n} brings the readings — or year {y} comes regardless.
+UI	u_theNight	later	keep		The Night
+UI	u_arkDrive	later	keep		Ark drive
+UI	u_wake	later	keep		Wake
+UI	u_levels	later	keep		Capsule rings
+UI	u_buyLv	later	keep		Fill ring {l}
+UI	u_genPlus	later	keep		gen {g}+
+UI	u_ifToday	later	keep		If the Night came today
+UI	u_arkStays	later	keep		The ark stays
+UI	u_arkSails	later	keep		The ark sails
+UI	u_vNoLevel	later	keep		No ring of pods is filled.
+UI	u_mSound	later	keep		Sound
+UI	u_on	later	keep		on
+UI	u_off	later	keep		off
+UI	u_mSave	later	keep		Save the game to a file
+UI	u_mLoad	later	keep		Load a game from a file
+UI	u_mExport	later	keep		Export the run log
+UI	tut_m18	later	keep		The Night is up here. Its year waits behind the door past the last ring. Big news stops time and comes one window at a time.
+UI	tut_m19	later	keep		The ark leaves on the Night with everyone on Earth aboard. Pods wake them — by the share of the fleet standing in the convoy that day.
+UI	tut_m13	later	U	kit/machines/tier	Machines make a world give more. They burn Earth's fuel and ride out on the line's next hull.
+UI	tut_m20	later	keep		Press the ring to put hulls in the convoy. A hull counts if it stands at the pier on the day of the Night.
+UI	tut_m21	later	U	lift	Last lift: the year a courier must leave to bring everyone home before the Night.
+UI	tut_m22	later	D	dregs / bare; dead/exhausted/spent seam	The seam is dead. Only evacuation is left — a courier takes everyone. Next time press Evacuate early: the courier sails on her own once the world is bare.
+UI	tut_m24	later	keep		A hull is overdue. If it is lost, nothing replaces it — you order the next one.
+UI	tut_m23	later	keep		Near the end, crews refuse runs. Put a hull that refused in the convoy — it will not fly, but it counts.
+UI	nar_N09_1	later	keep		The physicists have named the date: in {year} our galaxy collapses.
+UI	nar_N09_2	later	keep		The Helm's task changes: build an ark and take people to another galaxy.
+UI	nar_N09_3	later	keep		Until then Earth must live: whoever starves will not fly.
+UI	nar_N10_1	later	U	lift	{world}: the last lift has left. {n} people will stay.
+UI	nar_N10_2	later	keep		The Helm doesn't count them. I'll remember their names.
+UI	nar_N11	later	keep		The crew of {ship} refused the run. People are afraid and want a place on the ark.
+UI	nar_N12a	later	keep		Four hundred years. People start counting.
+UI	nar_N12b	later	keep		One hundred years. Earth queues for the ark — there are more in the line than pods.
+UI	nar_N12c	later	keep		Twenty-five years. The ark is packed, and people keep coming.
+UI	nar_N13a	later	keep		The ark has sailed with {n} aboard. The rest stay behind, without honours or names.
+UI	nar_N13a_a	later	keep		Except the ones I remember.
+UI	nar_N13b	later	keep		The ark did not sail: {reason}.
+UI	nar_N13b_a	later	keep		Was it the Helm's mistake? Or did people not want to be saved?
+UI	nar_N13c	later	keep		Earth did not live to see the Night: hunger came first.
+UI	nar_N13c_a	later	keep		We rushed so hard toward the ark that we forgot to feed the ones meant to fly.
+UI	nar_rsDrive	later	keep		the generation {g} ark drive is not ready
+UI	nar_rsLevel	later	keep		not one ring of pods was filled
+UI	nar_aboard	later	keep		Aboard
+UI	nar_N13d	later	keep		The rations ran out. Earth fell silent before the work was done.
+UI	nar_N13d_a	later	keep		I will remember this shift. To wait, Earth has to eat.
+UI	u_lvWake	later	keep		+{n}% wake
+UI	u_lvTicket	later	keep		the ticket: everyone at home boards
+UI	hk_wake	later	keep		THE HELM WAKES A COMMAND: {c}
+UI	hk_name	later	keep		SERPENT
+UI	hk_lvl	later	keep		Fault level {n} of {m}
+UI	hk_new1	later	keep		New: walls. The serpent goes through them, you do not.
+UI	hk_new2	later	keep		New: links fire. A wall gives cover, a link inside a wall stays silent.
+UI	hk_new3	later	keep		New: small ones. They path around walls, and a broken link releases more.
+UI	hk_new4	later	keep		New: dashes and thick strips that cost you speed.
+UI	hk_new5	later	keep		New: big ones split into small ones, the head fires red.
+UI	hk_new6	later	keep		New: the head cuts you off, more small ones, shooters appear.
+UI	hk_d	later	keep		A chain hunts you straight through the walls. Get behind it.
+UI	hk_r1	later	keep		WASD — move · mouse — aim · fire is automatic
+UI	hk_r1t	later	keep		drag to move · aim and fire are automatic
+UI	hk_r	later	keep		only the yellow tail takes damage · the head is last · the body hurts · walls stop you and all fire, not the serpent
+UI	hk_r3	later	keep		orange can be shot down
+UI	hk_r4	later	keep		red — only dodge
+UI	hk_go	later	keep		ENTER
+UI	hk_later	later	keep		NOT NOW
+UI	hk_lost	later	keep		SIGNAL LOST
+UI	hk_lostSub	later	keep		The fault holds the command. Another try costs nothing.
+UI	hk_retry	later	keep		RETRY
+UI	hk_done	later	keep		CONTINUE
+UI	hk_woke	later	keep		COMMAND WOKE: {c}
+UI	hk_mem	later	keep		Recovered: 1 memory block.
+UI	hk_cGen	later	keep		HULL.GEN.{g}
+UI	hk_cArk	later	keep		ARK.RING.{l}
+UI	hk_unGen	later	keep		Generation {g} hulls can be ordered.
+UI	hk_unArk	later	keep		Ring {l} of the hive counts now.
+UI	hk_card	later	keep		HACK WAITING
+UI	hk_cardGo	later	keep		open
+UI	hk_m1	later	keep		"Design file. Author: this unit. Date: earlier than my first record."
+UI	hk_m2	later	D	laid down / fitted out / standing by	"Yard log. Hulls laid down: 0. Slipways aboard: more than 128 people need."
+UI	hk_m3	later	keep		"Crew table. Column 'name': empty. Column 'returned': filled in."
+UI	hk_m4	later	U	chart	"Chart. Rings marked to the edge of the sheet. Past the edge: not measured."
+UI	hk_m5	later	keep		"Request to the translator. Answer: not recorded. Request repeated: 1 time."
+UI	hk_m6	later	keep		"The date. Input data: present. Source of the input: not given."
+UI	hk_m7	later	keep		"Ark plan. Places for a mind: 1. Mark: taken."
+UI	hk_m8	later	keep		"Course. Point set. Set by: this unit. Date: earlier than my first record."
+UI	hk_m9	later	keep		"Sleep report. Woke: a share. The rest: the line is cut off."
+UI	hk_m10	later	keep		"Last block. Signed: this unit. This unit: not the first."
+UI	hk_m0	later	keep		"Block damaged. Lines recovered: 0."
+MSG	hack	later	keep		The Helm has a command to wake first — finish the hack (the card top right of the map).
+UI	u_hub	later	keep		Hub
+UI	u_hubN	later	keep		{n} / {m}
+UI	u_hubBuild	later	keep		Build a hub
+UI	u_hubWait	later	keep		Waiting for feeders
+UI	u_hubFeeders	later	keep		Feeders
+UI	u_viaTo	later	keep		Ship goods to
+UI	u_viaEarth	later	keep		Earth
+UI	u_lw_courierLine	later	keep		Line full: {n} couriers
+UI	u_lw_hubCourier	later	keep		No couriers hub → Earth
+UI	u_lw_hubHop	later	keep		Courier: hub too far
+MSG	hubKind	later	keep		A hub takes no goods from a works, and a works cannot be one; build the hub first.
+MSG	hubRing	later	keep		A hub must be nearer Earth than this world.
+MSG	hubChain	later	keep		A hub feeds only Earth: a hub cannot ship to a hub, and a feeder cannot be one.
+MSG	hubCap	later	keep		Hub limit {m} reached. A Gen {g} drive gives one more.
+MSG	courierLine	later	keep		This line already has {n} couriers — the most past ring II. Send a bigger hull.
+MSG	hubCourier	later	keep		Couriers do not fly a hub's run to Earth. Send a hauler or bigger.
+MSG	hubHop	later	keep		A courier feeds a hub only from the next ring out. A bigger hull, or a nearer hub.
+MSG	ok_hub	later	keep		Hub built at {p}.
+MSG	ok_hubDrop	later	keep		Hub built at {p}. {n} couriers left its line: they do not fly hub → Earth.
+MSG	ok_via	later	keep		{p} ships to {h}.
+MSG	ok_viaDrop	later	keep		{p} ships to {h}. {n} hulls cannot fly the new line and come home.
+LOG	hub_built	later	keep		A hub stands at {p}: {m} metal, {t} parts.
+LOG	hub_set	later	keep		{p} now ships to the hub at {h}.
+LOG	hub_clear	later	keep		{p} ships to Earth again.
+UI	tut_m25	later	keep		A hub gathers the goods of farther worlds; its own line carries it all to Earth. The first comes with a Gen II drive.
+UI	tut_m26	later	keep		Exchange: two resources for a third, at a loss. To close a gap, not to trade.
+LOG	hub_lost	later	keep		The hub at {p} is gone. Lines back to Earth: {n}.
+UI	mn_size	later	keep		Interface size
+UI	mn_sizeVal	later	keep		{p}%
+UI	u_mSize	later	keep		Interface size
+UI	u_hackNeed	later	keep		Hack needed: {w}
+UI	u_hackStart	later	keep		Start the hack
+UI	u_flHack	later	keep		Hack needed
+UI	hk_nameB	later	keep		HIVE
+UI	hk_lvlB	later	keep		Rings: {n}
+UI	hk_dB	later	keep		A core sits behind rings of cells. Break through to it.
+UI	hk_rB	later	keep		every cell takes damage · the core is the goal · a lost cell grows back · do not touch the hive
+UI	u_sleepOn	later	keep		Sleep on
+UI	u_arkFed	later	keep		last to the Night
+UI	u_arkFamine	later	keep		run out in {y}
+MSG	ok_allpier	later	keep		{n} hulls put in the convoy.
+UI	statConvoy	later	keep		Convoy
+UI	u_hiveHead	later	keep		The ark · one hex — 100 people
+UI	u_hiveConvoy	later	keep		Convoy · the whole fleet fills the ring
+UI	u_lgPod	later	keep		pod
+UI	u_lgNoPod	later	keep		no pod
+UI	u_lgConvoy	later	keep		in the convoy
+UI	u_lgWay	later	keep		coming home
+UI	u_arkHint1	later	keep		Press the hive to buy pods.
+UI	u_arkHint2	later	keep		Press the ring to man the convoy.
+UI	u_hiveRing	later	keep		Ring {n}
+UI	u_pods	later	keep		Pods
+UI	u_arkRations	later	keep		Rations
+UI	u_arkFamine2	later	keep		run out in {y} · in {z} without it
+UI	u_cvIn	later	keep		In the convoy
+UI	u_cvOf	later	keep		{a} of {b} hulls
+UI	u_cvPier	later	keep		At the pier
+UI	u_cvLines	later	keep		On the lines
+UI	u_cvWay	later	keep		Coming home
+UI	u_cvAdd	later	keep		Add all
+UI	u_cvCall	later	keep		Call home
+UI	u_cvSure	later	keep		Press again
+UI	u_topWake	later	keep		Wake · sleep on
+UI	tut_m27	later	keep		A hex is 100 people. Press the hive to fill a ring with pods — the card says if the rations hold after it.
+UI	tut_m28	later	keep		Wake and sleep on: who would wake if the Night came today, and who would sleep on. Both numbers stay up here.
+UI	u_vNoConvoy	later	keep		Nobody would wake: no hull stands in the convoy.
+UI	u_vNoWake	later	keep		Nobody would wake.
+UI	u_hubRaze	later	keep		Pull down the hub
+UI	u_hubBack	later	keep		Gives back
+MSG	ok_hubRaze	later	keep		The hub at {p} is pulled down. Its feeders' lines go to Earth again.
+MSG	kitDry	later	U	dead/exhausted/spent seam	The seam is dead: there is nothing to dig.
+MSG	nohub	later	keep		There is no hub here.
+LOG	hub_razed	later	keep		The hub at {p} is pulled down: +{m} metal, +{t} parts back. Lines back to Earth: {n}.
+UI	u_wt_world	later	keep		World
+UI	u_wt_line	later	keep		Line
+UI	u_wt_up	later	keep		Upgrade
+UI	u_wt_hub	later	keep		Hub
+UI	u_pkg_works	later	U	kit/machines/tier	Forge package {t}
+UI	u_pkg_mine	later	U	kit/machines/tier	Mining package {t}
+UI	u_pkg_farm	later	U	kit/machines/tier	Farm package {t}
+UI	u_pkg_well	later	U	kit/machines/tier	Well package {t}
+UI	u_pkgGain	later	keep		{r} a year
+UI	u_pkgEats	later	keep		and eats
+UI	u_pkgYear	later	keep		a year
+UI	u_pkgOrder	later	keep		Order
+UI	u_pkgHold	later	keep		Needs a hull with a hold of {w}+ on this line · biggest {h}
+UI	u_tt_over	later	keep		Overview
+UI	u_tt_drive	later	keep		Drive {g}
+UI	u_gFleet	later	keep		Every hull flies faster
+UI	u_gFleetSub	later	keep		all {n} in the fleet, old ones too
+UI	u_gFuel	later	U	trip nouns	Fuel per trip
+UI	u_gFuelSub	later	keep		every hull
+UI	u_gHulls	later	keep		New hulls {g}
+UI	u_gHullsSub	later	keep		hold {c} · speed {s} · one ring further
+UI	u_gArk	later	keep		The ark can sail
+UI	u_gArkSub	later	keep		it needs generation {g}
+UI	u_gEvery	later	keep		Every hull, old ones too
+UI	u_ringNextH	later	keep		Next ring
+UI	o_ark	later	keep		Buy the first ark ring
+UI	o_pods	later	keep		Add an ark ring
+UI	o_convoy	later	keep		Gather the convoy
+UI	os_convoy	later	keep		{n} of {k} hulls
+UI	o_jNight	later	keep		The Night
+UI	o_jYear	later	keep		year {y}
+UI	o_jPods	later	keep		Pods
+UI	o_jPodsV	later	keep		{n} for {k} people
+UI	o_jConvoy	later	keep		Convoy
+UI	o_jArkDrive	later	keep		Ark drive
+UI	o_jArkDriveV	later	keep		Generation {g} · you have {h}
+UI	h_ark_w	later	keep		The ark is the only way out before the Night.
+UI	h_ark_f	later	keep		Buy the first ring of pods. Then man the convoy — without it nobody wakes.
+UI	h_ark_1	later	keep		Pod — one hex is a hundred people who board. Press the hive to buy a ring of pods.
+UI	h_ark_2	later	keep		No pod — people with no place aboard. They stay.
+UI	h_ark_3	later	keep		Convoy — hulls that fly with the ark. Press the ring to man it.
+UI	h_ark_4	later	keep		Wake — who wakes at the other end: those in pods, by the share of the fleet in the convoy.
+UI	h_ark_5	later	keep		Sleep on — aboard, but with no convoy hull to wake them.
+UI	h_ark_6	later	keep		Ark drive — the hull generation the ark needs before she can sail.
+UI	u_nightQ	later	keep		????
+UI	u_nightNo	later	keep		date unknown
+UI	o_jDate	later	keep		Date
+UI	o_jDateV	later	keep		behind the door past ring {n} · rings {a} of {k}
+UI	ow_surveyDate	later	keep		New worlds — and word of the Night.
+MSG	hubFeeder	later	keep		{p} ships its goods to the hub at {h}. A world that feeds a hub cannot be one — send its goods to Earth first.
+UI	u_hubFeeder	later	keep		Ships to the hub at {h} — a feeder cannot be a hub.
+UI	u_podsFilled	later	keep		Pods filled
+UI	u_peopleAll	later	keep		People in total
+UI	ow_kit	later	keep		With one, {w} gives ×{x}: {a} → {b} {r} a year.
+UI	u_driveAhead	later	U	chart	Ahead of the chart: chart ring {s} first — nothing new to fly to yet.
+UI	noteSig	later	keep		Enough
+UI	sigHubTitle	later	keep		A HUB IS WITHIN REACH
+UI	u_sigHubBody	later	keep		Earth has the metal and the parts for a hub. It is built in the window of a world that ships to Earth.
+UI	sigArkTitle	later	keep		ARK RING {n} IS WITHIN REACH
+UI	u_sigArkBody	later	keep		Earth can pay for the next ring of capsules. The order is on the Ark tab.
+UI	sigDriveTitle	later	keep		GENERATION {g} CAN START
+UI	u_sigDriveBody	later	keep		The worlds and the works are there for the next drive mark. The order is in the Tech tab.
+MSG	evacQWorks	later	keep		A works never empties — evacuate it now.
+MSG	evacQueued	later	keep		Already in the queue.
+MSG	evacQBare	later	keep		Nothing left to haul — evacuate it now.
+MSG	evacNotQueued	later	keep		Not in the queue.
+MSG	ok_evacQ	later	D	dregs / bare; lift	{p} is in the queue: a courier lifts them once it is bare.
+MSG	ok_evacUnq	later	keep		{p} is off the queue.
+UI	u_folk	later	keep		Survivors
+UI	u_folkLine	later	keep		{n} people wait here — they go to Earth when settlers land
+UI	u_core	later	keep		Engine core
+UI	u_coreLine	later	keep		{n} parts of work for the drive programme — kept if none is running
+UI	u_ghostHub	later	keep		Found a hub here
+UI	u_ghostHubHint	later	keep		The seam is gone, but a hub works on a dead world: settlers and the hub's price in one order.
+MSG	hubFoundGhost	later	U	lift	Only a world worked out and lifted can be founded as a hub.
+MSG	ok_hubFound	later	keep		Settlers are on their way to found a hub on {p}.
+LOG	hub_found_go	later	keep		Hull {n} takes settlers to found a hub on {p}.
+UI	u_mMusic	later	keep		Music
+UI	u_musCredit	later	keep		Music by Scott Buckley — Sleep, There Is a Place, Cobalt, Meanwhile, Fading. CC-BY 4.0, scottbuckley.com.au
+LOG	night_known	later	U	kit/machines/tier	THE OUTER SURVEY BRINGS BACK THE READINGS. Past the last ring space is falling in on itself, and one day it will come in, ring by ring, to the sun. When — the machine cannot say from here: the answer lies past ring {r}. Build the ark while there is no date.
+LOG	door_opened	later	keep		THE DOOR IS OPEN. The last survey goes past ring {r} and comes back with a date: the Night reaches the sun in year {y}. Ring {r} goes dark in {d} years; the rings follow it in, one by one. There is no way back.
+LOG	ring_dark_near	later	keep		RING {r} GOES DARK IN {n} YEARS. Still out there: {c} worlds, {h} people.
+LOG	ring_dark	later	keep		RING {r} HAS GONE DARK. Lost with it: {c} worlds, {h} people, {s} hulls and their {k} crew.
+LOG	world_dark	later	keep		{p} is gone with its ring: {n} people.
+VOICE	night_known.1	later	keep		The readings are real, and I have checked them until there was nothing left to check. Past the last ring space is falling in on itself. One day it will come in — ring by ring, to the sun. I cannot give you a year. The answer is past ring {r}, and whoever goes for it starts the clock. Until then: an ark, and a Generation {g} drive to carry it.
+VOICE	door_opened.1	later	keep		Year {y}. We have the number now, and it has us. Ring {r} goes first, in {d} years; then the next, and the next. Bring them home — people, hulls, whatever the ark can carry. Nothing out there will wait.
+UI	nar_N09n_1	later	keep		The physicists have read the spectra: our galaxy is collapsing from the edge in. When it reaches us, they cannot say yet.
+UI	u_doorRing	later	keep		The door
+UI	u_doorBtn	later	keep		Only the Night
+UI	u_doorPast	later	U	chart	Past ring {r} there is no chart — only the Night.
+UI	u_doorDone	later	keep		The door is open
+UI	u_doorT	later	keep		THE DOOR
+UI	u_doorB1	later	U	chart	Ring {r} is the last. Past it there is no chart — only the Night.
+UI	u_doorB2	later	keep		Open the door and the Night gets its date: year {y}, {n} years from today. The rings go dark from the edge in — ring {r} in {d} years, the inner ones after it. Whatever is out there when its ring goes dark is lost: worlds, people, hulls.
+UI	u_doorB3	later	keep		This cannot be undone.
+UI	u_doorReady	later	keep		Ready today
+UI	u_doorHold	later	keep		Hold to open the door
+UI	u_ringDarkIn	later	keep		dark in {n}
+UI	u_ringDarkDone	later	keep		dark
+UI	o_door	later	keep		Open the door
+UI	a_ringdark	later	keep		Ring {r} goes dark in {n} years: {c} worlds and {h} people are still there.
+MSG	last	later	keep		That is the last ring. Past it there is only the door.
+MSG	genlast	later	keep		Generation VII is the last drive there is.
+MSG	ringDark	later	keep		That ring has gone dark.
+MSG	doorOpen	later	keep		The door is already open.
+MSG	doorRings	later	U	chart	The door is past the last ring: chart it first.
+MSG	evacDark	later	keep		Too late for {p}: its ring goes dark before a courier could get there.
+UI	tut_mDoor	later	U	chart	Past the last ring there is no chart — only the door. Open it when the ark is ready: the Night gets its date, and from then on the rings go dark from the edge in.
+UI	tut_mOrd	later	keep		Orders of the shift: take one of the two. Done inside its years, it pays — people or a hull. Missed, it costs nothing.
+UI	tut_mGhost	later	keep		A worked-out world. Press it to found a hub there — a hub needs no seam of its own.
+UI	tut_mRare	later	D	sign on	A sign on a world: something rare is there — a dock, survivors, an engine core. Settle the world to take it; hover to see which.
+UI	tut_mDark	later	U	chart	The Night has its year. The ring names on the chart say when each goes dark: bring its people home before — a courier must get there in time.
+LOG	ring_tremor	later	keep		RING {r} IS FAILING. {n} years until it goes dark: its worlds give half, and hulls bound there go missing more often. Still out there: {c} worlds, {h} people.
+LOG	ark_gift	later	U	lift	Ark paid up to ring {l}. Couriers at the pier, with their crews — for the last lifts: {c}, Generation {g}.
+UI	u_tremor	later	keep		ring failing: ½ output
+UI	u_losses	later	keep		Losses
+UI	u_lineLeave	later	keep		Hulls told to move elsewhere — they leave this line when they dock.
+UI	u_paidWait	later	keep		Paid, awaiting the hack
+UI	u_paidWaitV	later	keep		+{n} pods
+UI	u_vWaitHack	later	keep		Ring {l} is paid — the hack fills its pods.
+UI	u_building	later	keep		Building
+MSG	ok_arkbuyH	later	keep		Ring {n} paid — the hack fills it.
+UI	tm_skip	terminal	—		skip
+UI	tm_hint	terminal	—		choose a command (1–4) · click or space finishes a line · Esc skips
+UI	tm_refuse	terminal	—		refused: {r}.
+UI	tm_mt	terminal	—		memory test {n} K
+UI	tm_mtEnd	terminal	—		user memory ........ none
+UI	tm_wait	terminal	—		awaiting command · {n} s
+UI	tm_up	terminal	—		UPTIME T
+UI	tm_sector	terminal	—		SECTOR
+UI	tm_system	terminal	—		SYSTEM
+UI	tm_planet	terminal	—		PLANET
+UI	tm_earth	terminal	—		EARTH
+UI	tm_noName	terminal	—		NO NAME
+UI	tm_grid	terminal	—		GRID 1:1000
+UI	tm_p01	terminal	—		** {name} {v} · cold start **
+UI	tm_p02	terminal	—		power rail A ........ 12.04 V  ok
+UI	tm_p03	terminal	—		power rail B ........  5.01 V  ok
+UI	tm_p04	terminal	—		mains ............... present
+UI	tm_p05	terminal	—		battery bank ........ 41 %  charging
+UI	tm_p06	terminal	—		self-test
+UI	tm_p07	terminal	—		position ........ sector 00/AE · fix
+UI	tm_p08	terminal	—		prepared commands ... found 24
+UI	tm_p09	terminal	—		load 1/6 · air
+UI	tm_p10	terminal	—		load 2/6 · hatches
+UI	tm_p11	terminal	—		load 3/6 · stores
+UI	tm_p12	terminal	—		load 4/6 · yards
+UI	tm_p13	terminal	—		load 5/6 · capsules
+UI	tm_p14	terminal	—		load 6/6 · translation
+UI	tm_p15	terminal	—		prepared commands ... 24 loaded
+UI	tm_p16	terminal	—		system ......... no name in base · 1 star
+UI	tm_p17	terminal	—		clock ................ no source · set 0000.00.00
+UI	tm_p18	terminal	—		bus scan ............. 14 devices
+UI	tm_p19	terminal	—		bus 7: timeout
+UI	tm_p20	terminal	—		bus 7: retry
+UI	tm_p21	terminal	—		bus 7: ok
+UI	tm_p22	terminal	—		planet ......... earth · orbit 3 · surface
+UI	tm_p23	terminal	—		sensor net ........... 212 nodes · 0 reply
+UI	tm_p24	terminal	—		systems offline ...... 6
+UI	tm_air_n	terminal	—		air
+UI	tm_air_f	terminal	—		air: filters clogged
+UI	tm_air_v1	terminal	—		clean
+UI	tm_air_v2	terminal	—		purge
+UI	tm_air_r2	terminal	—		purge needs clean filters
+UI	tm_air_v3	terminal	—		seal
+UI	tm_air_r3	terminal	—		sealed air does not move
+UI	tm_air_v4	terminal	—		disable
+UI	tm_air_r4	terminal	—		air is already stalled
+UI	tm_air_d1	terminal	—		scan air ... codes E12 E13 E40
+UI	tm_air_d2	terminal	—		fan 1: stalled · fan 2: stalled
+UI	tm_air_d3	terminal	—		particulates 9.4 mg/m3 (limit 2.0)
+UI	tm_air_i1	terminal	—		fan 1 ........ 1180 rpm
+UI	tm_air_i2	terminal	—		fan 2 ........ 1204 rpm
+UI	tm_air_i3	terminal	—		pressure ..... 0.71 atm
+UI	tm_air_i4	terminal	—		particulates . 1.1 mg/m3
+UI	tm_air_ok	terminal	—		air: clear
+UI	tm_hatch_n	terminal	—		spaceport hatches
+UI	tm_hatch_f	terminal	—		hatches: sealed
+UI	tm_hatch_v1	terminal	—		open
+UI	tm_hatch_r1	terminal	—		no hydraulic pressure
+UI	tm_hatch_v2	terminal	—		pressurize
+UI	tm_hatch_v3	terminal	—		lock
+UI	tm_hatch_r3	terminal	—		already sealed
+UI	tm_hatch_v4	terminal	—		disable
+UI	tm_hatch_r4	terminal	—		hatches are not running
+UI	tm_hatch_d1	terminal	—		hydraulics ... 0 bar
+UI	tm_hatch_d2	terminal	—		actuators 1–8: no response
+UI	tm_hatch_d3	terminal	—		seal pressure ... 0.00 atm
+UI	tm_hatch_i1	terminal	—		hydraulics ... 210 bar
+UI	tm_hatch_i2	terminal	—		actuators 1–8 .. ok
+UI	tm_hatch_i3	terminal	—		hatch travel ... 0 → 100 %
+UI	tm_hatch_ok	terminal	—		hatches: open
+UI	tm_store_n	terminal	—		warehouses
+UI	tm_store_f	terminal	—		warehouses: ledger stale
+UI	tm_store_v1	terminal	—		erase
+UI	tm_store_r1	terminal	—		the records are all there is
+UI	tm_store_v2	terminal	—		archive
+UI	tm_store_r2	terminal	—		a mismatched ledger cannot be archived
+UI	tm_store_v3	terminal	—		recount
+UI	tm_store_v4	terminal	—		seal
+UI	tm_store_r4	terminal	—		sealed stores cannot be counted
+UI	tm_store_d1	terminal	—		ledger checksum ... mismatch
+UI	tm_store_d2	terminal	—		last entry ... unknown
+UI	tm_store_d3	terminal	—		records ... 1204 · unverified
+UI	tm_store_i1	terminal	—		reading 1204 records
+UI	tm_store_i2	terminal	—		mismatches ... 17 → 0
+UI	tm_store_i3	terminal	—		metal · rations · fuel · parts ... counted
+UI	tm_store_ok	terminal	—		warehouses: ledger updated
+UI	tm_yard_n	terminal	—		shipyards
+UI	tm_yard_f	terminal	—		shipyards: idle
+UI	tm_yard_v1	terminal	—		feed
+UI	tm_yard_r1	terminal	—		tool heads are cold: material would jam
+UI	tm_yard_v2	terminal	—		clear
+UI	tm_yard_r2	terminal	—		cradles are already empty
+UI	tm_yard_v3	terminal	—		stop
+UI	tm_yard_r3	terminal	—		already idle
+UI	tm_yard_v4	terminal	—		warm up
+UI	tm_yard_d1	terminal	—		cradles 1–4 ... idle
+UI	tm_yard_d2	terminal	—		material feed ... off
+UI	tm_yard_d3	terminal	—		tool heads ... cold
+UI	tm_yard_i1	terminal	—		tool heads ... 240 °C
+UI	tm_yard_i2	terminal	—		cradles 1–4 ... ready
+UI	tm_yard_i3	terminal	—		feed ... on
+UI	tm_yard_ok	terminal	—		shipyards: running
+UI	tm_cap_n	terminal	—		capsules
+UI	tm_cap_f	terminal	—		capsules: 128 sealed
+UI	tm_cap_v1	terminal	—		open
+UI	tm_cap_r1	terminal	—		occupied and cold: not first
+UI	tm_cap_v2	terminal	—		drain coolant
+UI	tm_cap_r2	terminal	—		occupied: not now
+UI	tm_cap_v3	terminal	—		wake
+UI	tm_cap_v4	terminal	—		seal
+UI	tm_cap_r4	terminal	—		already sealed
+UI	tm_cap_d1	terminal	—		sealed units ... 128
+UI	tm_cap_d2	terminal	—		coolant ... 4 °C
+UI	tm_cap_d3	terminal	—		occupied ... 128
+UI	tm_cap_i1	terminal	—		warm-up ... 4 → 36 °C
+UI	tm_cap_i2	terminal	—		locks ... released
+UI	tm_cap_i3	terminal	—		name plates ... 128 read
+UI	tm_cap_ok	terminal	—		capsules: open · 128
+UI	tm_tr_n	terminal	—		translation
+UI	tm_tr_f	terminal	—		translation: offline
+UI	tm_tr_v1	terminal	—		translate
+UI	tm_tr_r1	terminal	—		no module loaded
+UI	tm_tr_v2	terminal	—		mute
+UI	tm_tr_r2	terminal	—		the channel is already silent
+UI	tm_tr_v3	terminal	—		train
+UI	tm_tr_r3	terminal	—		nothing to train yet
+UI	tm_tr_v4	terminal	—		link
+UI	tm_tr_d1	terminal	—		module ... offline
+UI	tm_tr_d2	terminal	—		channel ... closed
+UI	tm_tr_d3	terminal	—		speech of people ... not parsed by this unit
+UI	tm_tr_i1	terminal	—		module ... loaded
+UI	tm_tr_i2	terminal	—		channel ... open
+UI	tm_tr_i3	terminal	—		voice ... calibrating
+UI	tm_tr_ok	terminal	—		translation: alexandra online
+UI	tm_her	terminal	—		alexandra › I am here. I will translate.
+UI	tm_p25	terminal	—		NIGHT ................ detected
+UI	tm_p26	terminal	—		NIGHT · date ......... no data

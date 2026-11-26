@@ -1,6 +1,6 @@
 // v4.33 — the last lift: every settled world shows the year a courier must leave to be home before the Night; after it the
 // world is cut off (button off, a line in the log, the people stay). Real mouse, EN and RU.
-// v4.35: мир — окно мира (#ovl: строка «Last lift», кнопка [data-act="evac"]); советник — LNI.adv() (только миры); тосты — #toasts.
+// v4.35: мир — окно мира (#ovl: строка «Last evacuation», кнопка [data-act="evac"]); советник — LNI.adv() (только миры); тосты — #toasts.
 const {chromium}=require(process.env.LB_PLAYWRIGHT||'playwright');
 const fs=require('fs');
 const UI=require('./pw-ui.js');
@@ -23,22 +23,22 @@ const TMP=require('os').tmpdir();
 
   // === before the Night is dated the window says nothing about a last lift
   await show(mine);
-  ok('no Night — no last-lift line', await p.evaluate(id=>lastLift(LN,id)===null,mine)&&!/Last lift/.test(await win()));
+  ok('no Night — no last-lift line', await p.evaluate(id=>lastLift(LN,id)===null,mine)&&!/Last evacuation/.test(await win()));
 
   // === the Night is dated, far away: a quiet line with the year
   const rt=await p.evaluate(id=>{ if(!LN.night) revealNight(LN); LN.nightSeen=true; return legDays(LN,'earth',id,LN.ships.filter(s=>HULLS[s.hull].key==='courier'&&s.mode!=='dead')[0])*2 },mine);
   await U.clear();
   await p.evaluate(a=>{ LN.night=LN.day+a.rt+200; LNdraw() },{rt}); await show(mine);
   const w1=await win(), l1=await p.evaluate(id=>lastLift(LN,id),mine);
-  ok('far from the deadline: "Last lift Y", no years (v5.14, Nikita 11.11)', l1.st==='open'&&l1.n===200&&new RegExp('Last lift\s*'+l1.y+'(?!\s*·)').test(w1)&&!/Last lift\s*\d+\s*·\s*\d+ years/.test(w1), JSON.stringify(l1)+' '+(w1.match(/Last lift.{0,80}/)||[''])[0]);
-  ok('…and the advisor is silent about it (worlds rows only, no last-lift row by code)', !(await advMine(mine)).match(/[Ll]ast lift/), await advMine(mine));
+  ok('far from the deadline: "Last evacuation Y", no years (v5.14, Nikita 11.11)', l1.st==='open'&&l1.n===200&&new RegExp('Last evacuation\\s*'+l1.y+'(?!\s*·)').test(w1)&&!/Last evacuation\s*\d+\s*·\s*\d+ years/.test(w1), JSON.stringify(l1)+' '+(w1.match(/Last evacuation.{0,80}/)||[''])[0]);
+  ok('…and the advisor is silent about it (worlds rows only, no last-lift row by code)', !(await advMine(mine)).match(/[Ll]ast evacuation/), await advMine(mine));
   ok('evacuation is still on offer', (await evacState())&&(await evacState()).why!=='evacLate', JSON.stringify(await evacState()));
 
   // === inside the warning window: the desk names the world
   await p.evaluate(a=>{ LN.night=LN.day+a.rt+40; LNdraw() },{rt}); await show(mine);
   const a2=await p.evaluate(id=>LNI.adv().filter(r=>r[3]===id)[0]||null,mine);
   const w2=await win();
-  ok('40 years out: the window names the last lift year, no years (v5.14)', /Last lift\s*\d+/.test(w2)&&!/40 years/.test(w2), (w2.match(/Last lift.{0,80}|.{0,40}40 years.{0,20}/)||[''])[0]);
+  ok('40 years out: the window names the last lift year, no years (v5.14)', /Last evacuation\s*\d+/.test(w2)&&!/40 years/.test(w2), (w2.match(/Last evacuation.{0,80}|.{0,40}40 years.{0,20}/)||[''])[0]);
   ok('…and the advisor has one row for the nearest world (last lift, 40 years)', !!a2&&a2[3]===mine, JSON.stringify(a2));
   ok('the advisor row reads in English, no raw placeholders', !!a2&&!/\{[a-z]\}/.test(a2[1]+a2[2])&&/40/.test(a2[1]+a2[2]), JSON.stringify(a2));
   await p.screenshot({path:TMP+'/v433-lift-warn.png'});
@@ -64,7 +64,7 @@ const TMP=require('os').tmpdir();
   // === RU
   await p.evaluate(()=>{ LNU.lang='ru'; LNdraw() }); await show(mine);
   const r4=await win();
-  ok('RU: the window names the cut-off or the last lift in Russian, no raw placeholders', /Отрезан|Последний рейс/.test(r4)&&!/\{[a-z]\}/.test(r4), (r4.match(/Отрезан.{0,60}|Последний рейс.{0,60}/)||[r4.slice(0,160)])[0]);
+  ok('RU: the window names the cut-off or the last lift in Russian, no raw placeholders', /Отрезан|Последняя эвакуация/.test(r4)&&!/\{[a-z]\}/.test(r4), (r4.match(/Отрезан.{0,60}|Последний рейс.{0,60}/)||[r4.slice(0,160)])[0]);
   await p.screenshot({path:TMP+'/v433-lift-ru.png'});
 
   // === reviewer's cases (13.10): the date must be one the button can keep
@@ -72,7 +72,7 @@ const TMP=require('os').tmpdir();
   const none=await p.evaluate(a=>lastLift(LN,a.id),{id:mine});
   await show(mine);
   ok('every courier has mutinied: lastLift says none', none.st==='none', JSON.stringify(none));
-  ok('…and the advisor does not count it as a deadline', !(await advMine(mine)).match(/[Ll]ast lift/), await advMine(mine));
+  ok('…and the advisor does not count it as a deadline', !(await advMine(mine)).match(/[Ll]ast evacuation/), await advMine(mine));
   const re=await p.evaluate(a=>{ LN.ships.forEach(s=>{ s.mutiny=false }); LN.colonies[a.id].cut=true; tick(LN); LN.pauseNow=false; LNdraw(); return {cut:LN.colonies[a.id].cut, st:lastLift(LN,a.id).st} },{id:mine});
   await U.clear();
   ok('a world that is open again loses the cut flag', re.cut===false&&re.st==='open', JSON.stringify(re));

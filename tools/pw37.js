@@ -26,7 +26,7 @@ const out=[]; const ok=(n,c,x)=>out.push((c?'PASS ':'FAIL ')+n+(x!==undefined?' 
   const fc=await p.evaluate(()=>LN.foodFc&&{y:LN.foodFc.y,n:LN.foodFc.n,hungry:!!LN.hungry,day:LN.day,food:Math.round(LN.earth.food)});
   ok('Earth is not hungry yet when the forecast speaks', fc&&!fc.hungry, JSON.stringify(fc));
   const t1=notes.join(' ');
-  ok('EN larder line shown in a notice', /THE LARDERS HAVE A DATE\. On today's lines Earth's rations run out around year \d+, \d+ years from now; \d+ in store, \d+ farms feeding home\./.test(t1), (t1.match(/THE LARDERS[^.]*\.[^.]*\./)||[t1.slice(0,200)])[0]);
+  ok('EN rations line shown in a notice', /THE RATIONS HAVE A DATE\. On today's lines Earth's rations run out around year \d+, \d+ years from now; \d+ in store, \d+ farms feeding home\./.test(t1), (t1.match(/THE RATIONS[^.]*\.[^.]*\./)||[t1.slice(0,200)])[0]);
   ok('no raw placeholders in the notice', !/\{[ynhk]\}/.test(t1));
 
   // === the advisor carries it, no undefined
@@ -46,9 +46,9 @@ const out=[]; const ok=(n,c,x)=>out.push((c?'PASS ':'FAIL ')+n+(x!==undefined?' 
   await V.start('en',11);
   const notesRu=[]; let gotRu=false;
   for(let i=0;i<16&&!gotRu;i++){ await q.evaluate(()=>{ for(let k=0;k<100;k++){ if(LN.over) break; tick(LN); LN.pauseNow=false } LNdraw() });
-    for(let j=0;j<12;j++){ const k=await q.evaluate(()=>LNI.big()); if(k==='note'){ const t=await q.evaluate(()=>document.getElementById('noteL').textContent.replace(/\s+/g,' ')); notesRu.push(t); if(/THE LARDERS HAVE A DATE/.test(t)) gotRu=true; await V.tap('#noteL [data-act="noteok"]') } else if(k==='shift') await V.tap('#noteL [data-act="shiftok"]'); else if(k==='night') await V.tap('#noteL [data-act="nightok"]'); else break } }
+    for(let j=0;j<12;j++){ const k=await q.evaluate(()=>LNI.big()); if(k==='note'){ const t=await q.evaluate(()=>document.getElementById('noteL').textContent.replace(/\s+/g,' ')); notesRu.push(t); if(/THE RATIONS HAVE A DATE/.test(t)) gotRu=true; await V.tap('#noteL [data-act="noteok"]') } else if(k==='shift') await V.tap('#noteL [data-act="shiftok"]'); else if(k==='night') await V.tap('#noteL [data-act="nightok"]'); else break } }
   const t2=notesRu.join(' ');
-  ok('larder line shown in a notice (second run)', /THE LARDERS HAVE A DATE/.test(t2), (t2.match(/THE LARDERS HAVE A DATE.{0,160}/)||[t2.slice(0,160)])[0]);
+  ok('rations line shown in a notice (second run)', /THE RATIONS HAVE A DATE/.test(t2), (t2.match(/THE RATIONS HAVE A DATE.{0,160}/)||[t2.slice(0,160)])[0]);
   const advRu=await q.evaluate(()=>LNI.adv().map(r=>r[1]+' '+r[2]).join(' | '));
   ok('advisor lists worlds only, second run (Nikita 15.10)', await q.evaluate(()=>LNI.adv().every(r=>!!planet(r[3]))), advRu.slice(0,200));
   const cellRu=await q.evaluate(()=>{ var e=document.querySelector('#res .rc[data-r="food"]'); return e?e.textContent.replace(/\s+/g,' '):'' });

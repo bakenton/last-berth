@@ -35,7 +35,7 @@ const out=[]; const ok=(n,c,x)=>out.push((c?'PASS ':'FAIL ')+n+(x!==undefined?' 
   ok('v5.23: a hold takes no fuel for the machines', !(load.fuel>0),JSON.stringify(load));
   const rows=await p.evaluate(()=>LNI.adv().map(r=>({t:r[1],s:r[2],k:r[6],w:r[3]})));
   const mine=rows.filter(r=>r.w===W);
-  ok('one card for the works, with numbers, no second «machines stand» card', mine.length===1&&/the line brings [\d.,]+ a year, the works burn [\d.,]+/.test(mine[0].t),JSON.stringify(mine));
+  ok('one card for the works, with numbers, no second «machines stand» card', mine.length===1&&/the line brings [\d.,]+ a year, the works use [\d.,]+/.test(mine[0].t),JSON.stringify(mine));
   await U.clear();
   await p.evaluate(id=>{ LNU.win=id; LNdraw() },W);
   await U.tap('#ovl [data-act="feedhelp"]');   // v5.21: what the works burn a year, by resource, sits behind «?»
