@@ -1,0 +1,236 @@
+UI,a_survey,You can survey ring {n}.,Можно разведать кольцо {n}.,v5.45 costs + plain English,live,changed
+UI,giveOrders,"Pick a world below to send this hull there, or scrap it.",Выбери мир ниже — судно пойдёт туда. Или спиши.,v5.45 costs + plain English,live,changed
+UI,statSec,Rings surveyed,Колец разведано,v5.45 costs + plain English,live,changed
+MSG,sector,That ring is beyond your hulls' range.,Это кольцо вне досягаемости твоих судов.,v5.45 costs + plain English,live,changed
+MSG,range,"That hull cannot reach a ring that far out. A bigger class, or a newer generation, can make it.",Этому судну не хватает дальности до этого кольца. Нужен класс побольше или новое поколение.,v5.45 costs + plain English,live,changed
+UI,cSurvey,"Surveying the next ring needs enough settled worlds — every world you have ever settled counts, even a worked-out one. Settle more, then survey.","Разведать следующее кольцо можно, когда заселено достаточно миров — считаются все, что ты когда-либо заселял, даже выработанные. Засели больше, потом разведывай.",v5.45 costs + plain English,live,changed
+UI,alertFoodBody,Earth has {n} years of rations and no farm on a line. Survey a ring and settle a farm.,У Земли провизии на {n} лет и ни одной фермы на линии. Разведай новое кольцо и засели ферму.,v5.45 costs + plain English,live,changed
+MSG,ok_survey,Ring {s} surveyed. New worlds are on the map.,Кольцо {s} разведано. На карте новые миры.,v5.45 costs + plain English,live,changed
+UI,evacW_orderC,"Build a courier in the Yard, or take one off a line.",Закажи курьера на верфи или сними одного с линии.,v5.45 costs + plain English,live,changed
+UI,u_aForge,"{w}: the line brings {c} a year, the works use {n}","{w}: линия везёт {c} в год, завод тратит {n}",v5.45 costs + plain English,live,changed
+UI,u_worksLow,Metal or rations are running out — then the works stop.,Металл или провизия кончаются — потом завод встанет.,v5.45 costs + plain English,live,changed
+LOG,shift_calm,"SHIFT {n} TAKES THE HELM. {c} worlds answering, {h} people at home. The previous shift left the lines running and nothing else.","СМЕНА {n} ПРИНИМАЕТ ПУЛЬТ. Отвечают миров: {c}, дома {h} человек. Прошлая смена оставила линии и больше ничего.",v5.45 costs + plain English,live,changed
+LOG,shift_shrink,"SHIFT {n} TAKES THE HELM. {c} worlds answering, fewer than before. The map has more grave markers than it had.","СМЕНА {n} ПРИНИМАЕТ ПУЛЬТ. Отвечают миров: {c}, меньше, чем было. На карте прибавилось могильных отметок.",v5.45 costs + plain English,live,changed
+LOG,shift_hungry,SHIFT {n} TAKES THE HELM with no rations in store. The last operator's note is one line: rations first.,СМЕНА {n} ПРИНИМАЕТ ПУЛЬТ без провизии. Записка прошлого оператора в одну строку: сначала провизия.,v5.45 costs + plain English,live,changed
+LOG,shift_idle,SHIFT {n} TAKES THE HELM. {i} hulls sitting at Earth with nothing to do. Somebody built them; nobody gave them orders.,"СМЕНА {n} ПРИНИМАЕТ ПУЛЬТ. {i} судов стоят у Земли без дела. Кто-то их построил, никто не дал приказа.",v5.45 costs + plain English,live,changed
+LOG,shift_empty,SHIFT {n} TAKES THE HELM. Nothing answers. The map is a list of names.,СМЕНА {n} ПРИНИМАЕТ ПУЛЬТ. Никто не отвечает. Карта — список имён.,v5.45 costs + plain English,live,changed
+LOG,shift_grow3,"SHIFT {n} TAKES THE HELM. {c} worlds answering, {h} people at home. The map has grown past the edge of the old screens.","СМЕНА {n} ПРИНИМАЕТ ПУЛЬТ. Отвечают миров: {c}, дома {h} человек. Карта переросла края старых экранов.",v5.45 costs + plain English,live,changed
+LOG,shift_idle2,SHIFT {n} TAKES THE HELM. {i} hulls idle at the yards. The previous shift meant to find them work.,СМЕНА {n} ПРИНИМАЕТ ПУЛЬТ. {i} судов стоят у верфей. Прошлая смена собиралась найти им работу.,v5.45 costs + plain English,live,changed
+LOG,shift_idle3,"SHIFT {n} TAKES THE HELM. {i} hulls at Earth without orders, crews still aboard, waiting.","СМЕНА {n} ПРИНИМАЕТ ПУЛЬТ. {i} судов у Земли без приказа, экипажи на борту, ждут.",v5.45 costs + plain English,live,changed
+LOG,shift_shrink2,SHIFT {n} TAKES THE HELM. {c} worlds answering. The previous shift spent its years evacuating colonies.,"СМЕНА {n} ПРИНИМАЕТ ПУЛЬТ. Отвечают миров: {c}. Прошлая смена провела свои годы, эвакуируя колонии.",v5.45 costs + plain English,live,changed
+VOICE,written_off.2,Closing the channel for hull {hull} after three hundred years of silence. {crew} people. I kept it open longer than the rules allow. The rules do not stand at the Helm.,"Закрываю канал судна {hull} после трёхсот лет тишины. {crew} человек. Держал дольше, чем позволено. Правила за этим Пультом не сидят.",v5.45 costs + plain English,live,changed
+VOICE,seam_less.2,We opened the lower gallery on {p} and found rock. {q} {dep} that the map promised are not there and never were. Tell the HELM to plan the evacuation early. We would rather leave than starve here.,"Открыли нижний штрек на {p} и нашли породу. {q} ({dep}), обещанных картой, там нет и не было. Передайте Пульту: планируйте эвакуацию заранее. Лучше уйти, чем голодать здесь.",v5.45 costs + plain English,live,changed
+LOG,drive_mark,GENERATION {n} DRIVE READY. New hulls in the yards; rings up to {s} within reach.,ДВИГАТЕЛЬ ПОКОЛЕНИЯ {n} ГОТОВ. Новые суда на верфях; кольца до {s} в досягаемости.,v5.45 costs + plain English,live,changed
+UI,fl_drive,Drive programme,Программа двигателя,v5.45 costs + plain English,live,changed
+UI,a_nolineShort,{p} has no line — nothing leaves and no people arrive.,У {p} нет линии — ничего не уходит и люди не приходят.,v5.45 costs + plain English,live,changed
+UI,a_chartfull,Every surveyed world is settled. Survey further out.,Все разведанные миры заселены. Разведай дальше.,v5.45 costs + plain English,live,changed
+UI,crossings,Flights,Рейсы,v5.45 costs + plain English,live,changed
+UI,chronTag,HELM,Пульт,v5.45 costs + plain English,live,changed
+UI,a_idlehands,{n} people sitting at Earth with nothing to do. Build hulls or survey further out — both spend them.,{n} человек сидят на Земле без дела. Строй суда или разведывай дальше — и то и другое их тратит.,v5.45 costs + plain English,live,changed
+UI,gDone,Open HELM,Открыть Пульт,v5.45 costs + plain English,live,changed
+UI,ghostWorld,Worked out and evacuated in year {d}. A grave marker on the map. Nothing here answers.,Выработан и эвакуирован в год {d}. Могильная отметка на карте. Здесь никто не отвечает.,v5.45 costs + plain English,live,changed
+UI,a_feedslow,{p} has been idle {n} years — the line feeds it slower than it uses. Add a hull.,"{p} простаивает {n} лет — линия кормит медленнее, чем он тратит. Добавь судно.",v5.45 costs + plain English,live,changed
+UI,a_feed,{p} is a works with nothing to process. Run a line from Earth.,"{p} — завод, а перерабатывать нечего. Протяни линию от Земли.",v5.45 costs + plain English,live,changed
+UI,crewTitle,People at home,Люди дома,v5.45 costs + plain English,live,changed
+UI,kWorks,Works,Завод,v5.45 costs + plain English,live,changed
+UI,burnTitle,Earth uses every year,Земля тратит каждый год,v5.45 costs + plain English,live,changed
+UI,capacity,hold {n},трюм {n},v5.45 costs + plain English,live,changed
+UI,evac,Evacuate colony,Эвакуировать колонию,v5.45 costs + plain English,live,changed
+UI,statCol,Colonies founded,Основано колоний,v5.45 costs + plain English,live,changed
+LOG,surveyed,{s} SURVEYED. New worlds on the board.,{s} РАЗВЕДАН. На доске новые миры.,v5.45 costs + plain English,live,changed
+LOG,scrapped,"Hull {n} broken up: +{m} metal, +{t} parts, {c} people home.","Судно {n} разобрано: +{m} металла, +{t} деталей, {c} человек вернулись.",v5.45 costs + plain English,live,changed
+LOG,ship_ordered,Hull {n} ordered.,Судно {n} заказано.,v5.45 costs + plain English,live,changed
+LOG,ship_ready,Hull {n} is built and waiting.,Судно {n} построено и ждёт.,v5.45 costs + plain English,live,changed
+LOG,ship_missing,HULL {n} OVERDUE ON THE {p} LINE. No signal.,СУДНО {n} НЕ ВЫШЛО НА СВЯЗЬ НА ЛИНИИ {p}. Сигнала нет.,v5.45 costs + plain English,live,changed
+LOG,ship_returns,HULL {n} IS IN CONTACT AGAIN after {d} years.,СУДНО {n} СНОВА НА СВЯЗИ спустя {d} лет.,v5.45 costs + plain English,live,changed
+LOG,ship_written_off,Hull {n} lost. {c} people went with her.,Судно {n} потеряно. Вместе с ним {c} человек.,v5.45 costs + plain English,live,changed
+LOG,launch_evac,Hull {n} left to evacuate {p}.,Судно {n} ушло эвакуировать {p}.,v5.45 costs + plain English,live,changed
+LOG,evacuated,{p} evacuated. {pop} taken off. The site is abandoned.,{p} эвакуирован. Вывезено {pop}. Площадка брошена.,v5.45 costs + plain English,live,changed
+LOG,evac_partial,{p}: {pop} taken off. Not everyone fit.,{p}: вывезено {pop}. Влезли не все.,v5.45 costs + plain English,live,changed
+LOG,epitaph,"{p}, settled year {f}, evacuated year {y}. {q} {dep} shipped in {n} {yr}. {pop} came home. Removed from the map.","{p}: заселён в {f}, эвакуирован в {y}. За {n} {yr} вывезено {q} ({dep}). Вернулось {pop}. Убран с карты.",v5.45 costs + plain English,live,changed
+MSG,fuel,Not enough fuel at Earth for the flight.,На Земле не хватает топлива на рейс.,v5.45 costs + plain English,live,changed
+MSG,taken,There is already a colony there.,Там уже есть колония.,v5.45 costs + plain English,live,changed
+MSG,nocolony,No colony there.,Колонии там нет.,v5.45 costs + plain English,live,changed
+MSG,parts,Not enough parts at Earth. Works make them.,На Земле не хватает деталей. Детали делают заводы.,v5.45 costs + plain English,live,changed
+MSG,crew,Not enough people at Earth to crew her.,"На Земле не хватает людей, чтобы укомплектовать судно.",v5.45 costs + plain English,live,changed
+MSG,evacuating,A hull is already on its way to evacuate that world.,Судно уже идёт эвакуировать этот мир.,v5.45 costs + plain English,live,changed
+UI,prevLine,Return flight {t} {yrt} · hold {cap} {dep} per flight.,Круг {t} {yrt} · за рейс до {cap} ({dep}).,v5.45 costs + plain English,live,changed
+UI,cPeople,"People. Settlers and crews come from here, and only from here.","Люди. Поселенцы и экипажи берутся отсюда, и только отсюда.",v5.45 costs + plain English,live,changed
+UI,cMetal,Earth uses metal every year. The arrow says whether the stockpile grows or shrinks.,"Земля тратит металл каждый год. Стрелка показывает, растёт склад или тает.",v5.45 costs + plain English,live,changed
+UI,cFood,Earth uses rations too. Hunger kills faster than anything else.,Провизию Земля тоже тратит. Голод убивает быстрее всего.,v5.45 costs + plain English,live,changed
+UI,cParts,"Parts come from works. Bigger hulls, surveys and the drive cost parts.","Детали делают заводы. Большие суда, разведка и двигатель стоят деталей.",v5.45 costs + plain English,live,changed
+VOICE,role_head,Colony head,Глава колонии,v5.45 costs + plain English,live,changed
+VOICE,ship_missing.2,"Hull {hull}, {crew} aboard, no signal for six months. Logging it as overdue, not lost. Regulation says lost.","Судно {hull}, {crew} на борту, полгода без связи. Записываю как задержку, не как потерю. По инструкции — потеря.",v5.45 costs + plain English,live,changed
+VOICE,crash.1,"Hull {hull}, on final to {p}. Lost the port cluster at two thousand metres. We are not going to make the plain. I am sending the log out so someone has it. Cargo was people.","Судно {hull}, заход на {p}. Потеряли левую группу на двух тысячах. До равнины не дотянем. Отправляю журнал в эфир, чтобы он у кого-то остался. Груз — люди.",v5.45 costs + plain English,live,changed
+VOICE,written_off.1,Hull {hull} lost. {crew} aboard. The regulation gives a form for this; I have filled it in and I do not know where it goes.,"Судно {hull} потеряно. {crew} на борту. По инструкции для этого есть форма; я её заполнил и не знаю, куда её отдать.",v5.45 costs + plain English,live,changed
+VOICE,seam_more.1,"The core samples were wrong, in our favour for once. The seam under {p} runs deeper than the map says — {q} more {dep} in the ground. The children here will not have to move.","Керны ошиблись, в кои-то веки в нашу пользу. Залежь под {p} идёт глубже, чем на карте: в земле ещё {q} ({dep}). Здешним детям не придётся переезжать.",v5.45 costs + plain English,live,changed
+VOICE,seam_less.1,"{p}: the seam pinched out {q} short of the survey. The prospector who signed the map has been dead for a century. We are digging the walls now and counting the years, not the tonnes.","{p}: залежь сошла на нет, недодав {q} против разведки. Тот, кто подписал карту, умер сто лет назад. Копаем стенки и считаем годы, не тонны.",v5.45 costs + plain English,live,changed
+VOICE,disaster.2,{p}: seismic. {q} dead under the gallery. We will dig again when the ground stops. Please do not send condolences on the signal; send people.,"{p}: сейсмика. {q} погибших под штреком. Начнём копать, когда земля успокоится. Не шлите соболезнования по связи; шлите людей.",v5.45 costs + plain English,live,changed
+UI,open.c2,Earth uses a little more every year than the year before. Nobody argues about the number any more. They argue about the hulls.,"Каждый год Земля тратит немного больше, чем в прошлом. О цифре давно не спорят. Спорят о судах.",v5.45 costs + plain English,live,changed
+UI,open.c3,"A hundred nations would race each other to the same rocks. So there is one HELM. It answers to no government, and it never sleeps.",Сто стран гонялись бы за одними и теми же камнями. Поэтому Пульт один. Он не подчиняется ни одному правительству и никогда не спит.,v5.45 costs + plain English,live,changed
+UI,open.c4,"The HELM orders hulls built. It names the worlds and sends people out to settle them. It opens the lines that carry back whatever those worlds dig, grow and pump. Nothing else on Earth does any of this.","Пульт заказывает суда. Он даёт имена мирам и отправляет туда людей. Он открывает линии, которые везут назад всё, что эти миры добывают, растят и качают. Больше на Земле этого не делает никто.",v5.45 costs + plain English,live,changed
+UI,open.c5,A shift at the HELM is eighty years. The first shift sits down today. It is you. You will not see the end of anything you begin.,"Смена за Пультом — восемьдесят лет. Первая смена садится сегодня. Это ты. Ты не увидишь конца ничего из того, что начнёшь.",v5.45 costs + plain English,live,changed
+LOG,yard_line,"The yards build hull {n}, Generation {g}, for the {p} line.",Верфи строят судно {n} поколения {g} для линии {p}.,v5.45 costs + plain English,live,changed
+LOG,yard_renew,"The yards build hull {n}, Generation {g}, to replace hull {o} on the {p} line.",Верфи строят судно {n} поколения {g} на смену судну {o} на линии {p}.,v5.45 costs + plain English,live,changed
+UI,a_crew,{n} hull(s) wait at the pier with no people to join the crew. The flights take crews; Earth is not replacing them.,"Судов ждёт на причале без экипажа: {n}. Рейсы забирают людей, Земля их не восполняет.",v5.45 costs + plain English,live,changed
+LOG,crew_lost,Hull {n} comes home {c} short. The flight keeps its share.,Судно {n} вернулось без {c} человек. Рейс берёт своё.,v5.45 costs + plain English,live,changed
+LOG,crew_wait,"Hull {n} waits at the pier: crew short by {c}, no one to join. Earth has no people to spare.","Судно {n} ждёт на причале: в экипаже не хватает {c}, набрать некого. У Земли нет лишних людей.",v5.45 costs + plain English,live,changed
+UI,alertDepleted,Seam worked out,Залежь выработана,v5.45 costs + plain English,live,changed
+UI,alertWorks,First works,Первый завод,v5.45 costs + plain English,live,changed
+UI,a_bigger,{p}: {n} couriers run this line. One hauler carries as much for less metal and fewer people.,{p}: на линии {n} курьеров. Один тягач увезёт столько же за меньше металла и людей.,v5.45 costs + plain English,live,changed
+MSG,short_parts,Not enough parts at Earth — {n} short. Works make them.,На Земле не хватает деталей — недостаёт {n}. Детали делают заводы.,v5.45 costs + plain English,live,changed
+MSG,short_people,Not enough free people at Earth — {n} short. Earth keeps {k} for itself.,На Земле не хватает свободных людей — недостаёт {n}. {k} Земля оставляет себе.,v5.45 costs + plain English,live,changed
+MSG,fewhands,{n} more people are needed for a founding party.,Для партии основания не хватает {n} человек.,v5.45 costs + plain English,live,changed
+MSG,ok_build,"Hull no. {n} ordered — {h}, ready in {y} years.","Судно № {n} заказано — {h}, готово через {y} лет.",v5.45 costs + plain English,live,changed
+MSG,ok_evac,A hull is on its way to evacuate {p}.,Судно пошло эвакуировать {p}.,v5.45 costs + plain English,live,changed
+MSG,evacNoHull,No free hull at Earth can evacuate {p}. {w},"У Земли нет свободного судна, которое долетит до {p}. {w}",v5.45 costs + plain English,live,changed
+UI,evacShort,{h} holds {c} of {k} people — {l} will stay behind. A bigger courier (newer generation) evacuates everyone.,{h} берёт {c} из {k} человек — {l} останутся. Курьер побольше (нового поколения) вывезет всех.,v5.45 costs + plain English,live,changed
+UI,evacNoCourierHint,"Only a courier evacuates a colony, and none is free at Earth. {w}","Эвакуировать колонию может только курьер, а свободных у Земли нет. {w}",v5.45 costs + plain English,live,changed
+MSG,evacCourier,Only a courier can evacuate a colony.,Эвакуировать колонию может только курьер.,v5.45 costs + plain English,live,changed
+MSG,ok_evac_short,{n} is on its way to evacuate {p} — it holds {c}; {l} people will stay behind.,{n} пошёл эвакуировать {p} — трюм {c}; {l} человек останутся.,v5.45 costs + plain English,live,changed
+LOG,spoil_warn,Earth warns of spoilage: in {l} years the rations begin to rot — demand doubles for {n} years. Stock up.,Земля предупреждает о порче припасов: через {l} лет провизия начнёт гнить — потребление вдвое выше на {n} лет. Подготовь запас.,v5.45 costs + plain English,live,changed
+LOG,spoil_start,Earth’s rations are spoiling: ration use is doubled for {n} years.,Провизия на Земле гниёт: потребление провизии вдвое выше ещё {n} лет.,v5.45 costs + plain English,live,changed
+LOG,spoil_end,The losses are made good: Earth’s ration use is back to normal.,Потери восполнены: потребление провизии вернулось к норме.,v5.45 costs + plain English,live,changed
+LOG,food_horizon,"THE RATIONS HAVE A DATE. On today's lines Earth's rations run out around year {y}, {n} years from now; {h} in store, {k} farms feeding home. Earth eats more every century and farm seams end. A new farm takes a survey, a landing and a line — start it now, not when this turns red.","У ПРОВИЗИИ ПОЯВИЛАСЬ ДАТА. При нынешних линиях провизия Земли кончится около {y} года, через {n} лет; в запасе {h}, ферм кормят дом {k}. Земля ест всё больше, а залежи ферм конечны. Новая ферма — это разведка, посадка и линия: начинай сейчас, а не когда это станет красным.",v5.45 costs + plain English,live,changed
+MSG,ok_order,"{p}: the yards build a {c} for this line, ready in about {y} years.","{p}: верфи строят {c} для этой линии, готово примерно через {y} лет.",v5.45 costs + plain English,live,changed
+UI,u_flSurvey,Ring {n} can be surveyed,Можно разведать кольцо {n},v5.45 costs + plain English,live,changed
+UI,u_crossings,Flights,Рейсы,v5.45 costs + plain English,live,changed
+UI,u_alCrisis,Crisis: Earth uses twice its {r} — {n} years left.,Кризис: Земля тратит вдвое больше ({r}) — ещё {n} лет.,v5.45 costs + plain English,live,changed
+UI,u_burns,Earth uses each year,Земля тратит за год,v5.45 costs + plain English,live,changed
+UI,u_noFreeBody,Every world on the surveyed rings is settled or worked out. Survey the next ring in the Tech tab — without new worlds the colonies run dry and Earth starves.,"Все миры разведанных колец заселены или выработаны. Разведайте следующее кольцо во вкладке «Техника» — без новых миров колонии иссякнут, а Земля оголодает.",v5.45 costs + plain English,live,changed
+UI,u_ringBody,The next ring can be surveyed: Earth has the worlds and the stores for it. The order is in the Tech tab.,Следующее кольцо можно разведать: у Земли хватает миров и запасов. Приказ — во вкладке «Техника».,v5.45 costs + plain English,live,changed
+UI,u_lastLift,Last evacuation,Последняя эвакуация,v5.45 costs + plain English,live,changed
+UI,u_kitWaiting,Tier {t} package ({w}) waits on the pier for the next hull of this line.,Пакет яруса {t} ({w}) ждёт на причале следующее судно этой линии.,v5.45 costs + plain English,live,changed
+UI,u_kitTooBig,Tier {t} package weighs {w}; the biggest hold on this line is {h}. Put a bigger hull on the line.,Пакет яруса {t} весит {w}; самый большой трюм на линии — {h}. Поставьте на линию судно крупнее.,v5.45 costs + plain English,live,changed
+UI,u_seamDead,The seam is worked out,Залежь выработана,v5.45 costs + plain English,live,changed
+UI,u_dryLead,"The seam is worked out: {n} {r} still on the surface. Haul it home, then evacuate.","Залежь выработана: на поверхности ещё {n} ({r}). Вывезите, потом эвакуируйте.",v5.45 costs + plain English,live,changed
+UI,u_ws_dry,worked out,выработан,v5.45 costs + plain English,live,changed
+UI,u_charted,{n} surveyed,разведано {n},v5.45 costs + plain English,live,changed
+UI,u_aDead,{w}: the seam is worked out,{w}: залежь выработана,v5.45 costs + plain English,live,changed
+UI,u_aLift,{w}: last evacuation in {n} years ({y}),{w}: последняя эвакуация через {n} лет ({y}),v5.45 costs + plain English,live,changed
+UI,u_aDry,"{w}: seam worked out, {n} {r} on the surface","{w}: залежь выработана, на поверхности {n} ({r})",v5.45 costs + plain English,live,changed
+UI,tut_m1,Settle a world that grows rations — {p}.,"Заселите мир, где растёт провизия, — {p}.",v5.45 costs + plain English,live,changed
+UI,tut_m16,Ring 2 is surveyed. Generation I couriers reach it; each generation flies one ring farther.,Кольцо 2 разведано. Курьеры I поколения туда долетают; каждое поколение летит на кольцо дальше.,v5.45 costs + plain English,live,changed
+UI,u_dh4,"When it is done, the yards offer the new hulls listed below, and flights and signals get faster.","Когда она закончится, верфи предложат новые суда из списка ниже, а рейсы и сигнал станут быстрее.",v5.45 costs + plain English,live,changed
+UI,u_birthsHint,"{lo} with no rations, {hi} with {n} years of rations in store · now {y} years","{lo} без провизии, {hi} при запасе провизии на {n} лет · сейчас {y} лет",v5.45 costs + plain English,live,changed
+UI,u_kitIdle,The seam is worked out: the machines stand and burn no fuel.,Залежь выработана: машины стоят и топлива не жгут.,v5.45 costs + plain English,live,changed
+UI,o_survey,Survey ring {n},Разведайте кольцо {n},v5.45 costs + plain English,live,changed
+UI,od_surveyed,Ring surveyed: {s},Разведано кольцо: {s},v5.45 costs + plain English,live,changed
+UI,u_feedQ,What it uses a year,Что он расходует за год,v5.45 costs + plain English,live,changed
+UI,h_earth_1,People — you can send them out as settlers and crews. Full rations make them grow faster.,Люди — их можно отправить поселенцами и экипажами. При полной провизии их прибывает быстрее.,v5.45 costs + plain English,live,changed
+UI,h_earth_2,Rations last until — the year they run out at today's use.,"Провизии хватит до — год, когда она кончится при нынешнем расходе.",v5.45 costs + plain English,live,changed
+UI,h_earth_4,"Earth uses — what home needs every year, whatever you do.","Земля тратит — что дом расходует каждый год, что бы вы ни делали.",v5.45 costs + plain English,live,changed
+UI,h_yard_f,Build a courier. Then open a world on the map and put her on its line.,Постройте курьер. Потом откройте мир на карте и поставьте судно на его линию.,v5.45 costs + plain English,live,changed
+UI,h_yard_1,Hold — what she carries in one flight.,Трюм — сколько судно везёт за рейс.,v5.45 costs + plain English,live,changed
+UI,h_worlds_w,Every world on the map — yours and free.,Все миры на карте — ваши и свободные.,v5.45 costs + plain English,live,changed
+UI,h_world_4,"People — they work here: more people, more output. The line brings them.","Люди — они здесь работают: больше людей, больше выработка. Их привозит линия.",v5.45 costs + plain English,live,changed
+UI,h_world_5,Last evacuation — the year a courier must leave to bring everyone home before the Night.,"Последняя эвакуация — год, когда курьер должен вылететь, чтобы вывезти всех до Ночи.",v5.45 costs + plain English,live,changed
+UI,h_works_3,Line brings — how much of what it uses the line delivers.,Линия везёт — какую долю его расхода линия покрывает.,v5.45 costs + plain English,live,changed
+UI,h_works_4,People — a drive programme needs a works with enough people.,"Люди — программе двигателя нужен завод, где хватает людей.",v5.45 costs + plain English,live,changed
+UI,h_free_2,Settlers — people leaving Earth to found the colony.,"Поселенцы — люди, которые уходят с Земли основать колонию.",v5.45 costs + plain English,live,changed
+UI,h_free_3,Who goes — the hull that takes them: her hold and the years of the flight.,"Кто летит — судно, которое их повезёт: трюм и годы пути.",v5.45 costs + plain English,live,changed
+UI,h_free_4,Price — fuel for the flight and the people who go.,"Цена — топливо на рейс и люди, которые уходят.",v5.45 costs + plain English,live,changed
+UI,u_evacQSeam,In the queue: the courier sails when the seam is worked out and the surface hauled.,"В очереди: курьер вылетит, когда залежь будет выработана и склад вывезут.",v5.45 costs + plain English,live,changed
+UI,u_evacQWait,The world is empty. Waiting for a free courier at Earth.,Мир пуст. Ждёт свободного курьера у Земли.,v5.45 costs + plain English,live,changed
+LOG,evac_auto,{p} is empty: courier {n} sails to evacuate it.,{p} опустел: курьер {n} вылетел за людьми.,v5.45 costs + plain English,live,changed
+LOG,evac_wait,{p} is empty: {k} people wait for a free courier.,{p} опустел: {k} человек ждут свободного курьера.,v5.45 costs + plain English,live,changed
+UI,u_evacQFuel,The world is empty. Not enough fuel at Earth for the courier.,Мир пуст. На Земле не хватает топлива для курьера.,v5.45 costs + plain English,live,changed
+UI,u_evacQLate,The world is empty. No courier would be home before the Night.,Мир пуст. Ни один курьер не вернётся до Ночи.,v5.45 costs + plain English,live,changed
+UI,ord_survey,Survey ring {s},Разведать кольцо {s},v5.45 costs + plain English,live,changed
+UI,fl_kit,Packages,Пакеты,v5.45 costs + plain English,live,changed
+UI,a_lastload,{p} is worked out but {n} still sits on the surface. Send a hull for it.,"{p} выработана, но на поверхности ещё {n}. Пошли за этим судно.",v5.45 costs + plain English,live,changed
+UI,crewFleet,On hulls,На судах,v5.45 costs + plain English,live,changed
+UI,crewLost,Lost with hulls,Погибло с судами,v5.45 costs + plain English,live,changed
+UI,lbHulls,on hulls away,на судах вдали,v5.45 costs + plain English,live,changed
+UI,a_scrap,"{n} idle hulls of an older generation. Scrap them for metal, or put them on short lines.",{n} свободных судов старого поколения. Спиши их на металл или поставь на короткие линии.,v5.45 costs + plain English,live,changed
+UI,a_genwall,Every world your hulls can reach is taken. Generation {n} is the way out — run the drive programme.,"Все миры, куда долетают твои суда, заняты. Выход — поколение {n}: запусти программу двигателя.",v5.45 costs + plain English,live,changed
+UI,a_fuel,Fuel at Earth is down to {n}. Hulls cannot leave without it.,Топлива на Земле осталось {n}. Без него суда не уйдут.,v5.45 costs + plain English,live,changed
+UI,a_dry,{p} is worked out. {n} hull(s) still fly there for nothing.,{p} выработана. Впустую туда летят суда: {n}.,v5.45 costs + plain English,live,changed
+UI,a_pile,{p} is piling up {n} — the hulls on that line cannot carry it all.,На {p} копится {n} — суда на линии столько не увозят.,v5.45 costs + plain English,live,changed
+UI,a_idle,{n} hull(s) idle at Earth.,Без дела у Земли: {n} судов.,v5.45 costs + plain English,live,changed
+UI,a_settle,{p} is open and you have a hull and people for it.,"{p} свободна, а у тебя есть судно и люди.",v5.45 costs + plain English,live,changed
+UI,a_build,You can afford a new hull right now.,Хватает на новое судно прямо сейчас.,v5.45 costs + plain English,live,changed
+UI,lost,That hull is missing.,Это судно пропало.,v5.45 costs + plain English,live,changed
+UI,halted,Clock held — a hull is waiting or something changed.,Время остановлено — судно ждёт или что-то изменилось.,v5.45 costs + plain English,live,changed
+UI,statLost,Hulls lost,Потеряно судов,v5.45 costs + plain English,live,changed
+LOG,awaiting,Hull {n} is home at Earth and awaiting orders.,Судно {n} дома у Земли и ждёт приказа.,v5.45 costs + plain English,live,changed
+LOG,scrapped_many,"{n} Generation {g} hulls broken up: +{m} metal, +{t} parts.","Разобрано судов поколения {g}: {n}. +{m} металла, +{t} деталей.",v5.45 costs + plain English,live,changed
+LOG,reassigned,Hull {n} takes up its new line.,Судно {n} встало на новую линию.,v5.45 costs + plain English,live,changed
+LOG,dropped,Hull {n} dropped {m} metal and {f} rations at {p}.,Судно {n} сгрузило {m} металла и {f} провизии на {p}.,v5.45 costs + plain English,live,changed
+LOG,ev_rich,{p}: a rich seam opens — {q} extra {dep}.,{p}: вскрыта богатая залежь — {q} {dep} сверху.,v5.45 costs + plain English,live,changed
+LOG,launch_colony,Hull {n} away to {p} with {people} settlers.,"Судно {n} ушло к {p}, на борту {people} поселенцев.",v5.45 costs + plain English,live,changed
+LOG,colony_failed,Hull {n} broke up on approach to {p}. No landing.,Судно {n} развалилось на подходе к {p}. Посадки нет.,v5.45 costs + plain English,live,changed
+LOG,pickup,Hull {n} loaded {q} {dep} at {p}.,Судно {n} взяло {q} ({dep}) на {p}.,v5.45 costs + plain English,live,changed
+LOG,delivered,"Hull {n} home. {m} metal, {f} rations, {u} fuel, {t} parts, {p} people.","Судно {n} дома. {m} металла, {f} провизии, {u} топлива, {t} деталей, {p} людей.",v5.45 costs + plain English,live,changed
+LOG,fragment,"Signal fragment, hull {n}. Bearing {b}. Nothing more.","Обрывок сигнала, судно {n}. Пеленг {b}. Больше ничего.",v5.45 costs + plain English,live,changed
+LOG,search_found,Search made contact. Hull {n} under way home.,Поиск вышел на связь. Судно {n} идёт домой.,v5.45 costs + plain English,live,changed
+LOG,launch_search,Hull {n} away to search for hull {m}.,Судно {n} ушло искать судно {m}.,v5.45 costs + plain English,live,changed
+LOG,launch_punitive,Hull {n} away to {p} with an enforcement party.,Судно {n} ушло к {p} с карательной партией.,v5.45 costs + plain English,live,changed
+MSG,halted,"Clock held — a hull is waiting, or something changed.",Время остановлено — судно ждёт или что-то изменилось.,v5.45 costs + plain English,live,changed
+MSG,locked,That hull is not unlocked yet.,Это судно ещё не открыто.,v5.45 costs + plain English,live,changed
+MSG,noship,No hull selected.,Судно не выбрано.,v5.45 costs + plain English,live,changed
+MSG,busy,That hull is not at Earth.,Это судно не у Земли.,v5.45 costs + plain English,live,changed
+MSG,nomissing,That hull is not missing.,Это судно не числится пропавшим.,v5.45 costs + plain English,live,changed
+MSG,lost,That hull is missing.,Это судно пропало.,v5.45 costs + plain English,live,changed
+UI,cDock,The yards. New hulls come from here; each takes its crew off Earth.,Верфи. Новые суда заказывают здесь; каждое забирает экипаж с Земли.,v5.45 costs + plain English,live,changed
+VOICE,role_captain,Hull captain,Капитан судна,v5.45 costs + plain English,live,changed
+VOICE,captain_new.1,Hull {hull}. Captain no. {k} on this hull. Never met the ones before.,Судно {hull}. Капитан №{k} на этом судне. Предыдущих не застал.,v5.45 costs + plain English,live,changed
+VOICE,ship_missing.1,"Hull {hull} missed its call. Crew of {crew}. Holding the channel open, per regulation.","Судно {hull} не вышло на связь. Экипаж {crew}. Держу канал открытым, по инструкции.",v5.45 costs + plain English,live,changed
+VOICE,captain_new.2,Hull {hull}. I took the bridge in the dark between stars; the last captain is in the aft locker. Cargo intact.,Судно {hull}. Принял мостик между звёзд; прежний капитан в кормовом отсеке. Груз цел.,v5.45 costs + plain English,live,changed
+VOICE,crash.2,"Hull {hull}. Atmosphere on {p} is thicker than the survey said and the survey is older than I am. Structure is going. Nobody in the hold is awake for this, which is the one mercy. Closing the channel.","Судно {hull}. Атмосфера на {p} плотнее, чем в разведке, а разведка старше меня. Конструкция расходится. В трюме никто не проснулся, и это единственная милость. Закрываю канал.",v5.45 costs + plain English,live,changed
+VOICE,seam_more.2,"{p}: we went past the depth the survey called the floor and there was no floor. {q} more {dep}, by the new bores. Send another hull, not more people.","{p}: прошли глубину, которую разведка называла дном, а дна нет. По новым скважинам ещё {q} ({dep}). Пришлите ещё судно, а не людей.",v5.45 costs + plain English,live,changed
+VOICE,seam_rich.1,"{p}: a pocket opened under the main gallery, {q} {dep} sitting loose. It will not fit on the next hull. It will not fit on the next three.","{p}: под главным штреком открылся карман, {q} ({dep}) лежит россыпью. На следующее судно не влезет. На следующие три тоже.",v5.45 costs + plain English,live,changed
+LOG,ev_short,{p}: the seam is thinner than the survey said — {q} {dep} that were never there.,"{p}: залежь тоньше, чем в разведке — {q} {dep}, которых там никогда не было.",v5.45 costs + plain English,live,changed
+UI,a_lastbuild,A hull built now will not sail: the shortest line open is {n} years round and {l} years are left. Crews refuse. Spend the metal on the ark.,"Судно, построенное сейчас, не выйдет: самая короткая линия — {n} лет круг, а осталось {l}. Экипажи откажутся. Трать металл на ковчег.",v5.45 costs + plain English,live,changed
+LOG,yard_take,Hull {n} was idle on the pier; it takes the {p} line.,Судно {n} стояло без дела; оно берёт линию {p}.,v5.45 costs + plain English,live,changed
+LOG,line_retired,Hull {n} comes off its line and goes to scrap — {m} metal back.,Судно {n} снято с линии и разобрано — {m} металла назад.,v5.45 costs + plain English,live,changed
+LOG,crew_signed,Hull {n} has its crew again and sails.,Судно {n} снова укомплектовано и уходит.,v5.45 costs + plain English,live,changed
+LOG,yard_scrap,"Hull {n}, Generation {g}, sat idle on the pier for a decade. The yards broke it up — {m} metal back.",Судно {n} поколения {g} десять лет простояло на причале. Верфи разобрали его — {m} металла назад.,v5.45 costs + plain English,live,changed
+LOG,nothing_left,Hull {n} is back from {p} with nothing left to carry. It stands down on the pier.,Судно {n} вернулось с {p}: возить оттуда больше нечего. Стоит на причале.,v5.45 costs + plain English,live,changed
+UI,alertWorksBody,{p} makes parts. Open its card and host the drive programme there — {n} parts buys the next generation of hulls.,{p} делает детали. Открой его карточку и запусти там программу двигателя — {n} деталей дают следующее поколение судов.,v5.45 costs + plain English,live,changed
+MSG,nofree,No free hull at Earth.,У Земли нет свободного судна.,v5.45 costs + plain English,live,changed
+MSG,why_max,Twelve hulls is the most one line takes.,Больше двенадцати судов линия не берёт.,v5.45 costs + plain English,live,changed
+MSG,ok_release,Hull released from the line.,Судно снято с линии.,v5.45 costs + plain English,live,changed
+UI,wStockSeam,Stockyard · seam,Склад · залежь,v5.45 costs + plain English,live,changed
+UI,evacW_wait,Hull {n} is home in {l} {yrl}; or order one in the Yard.,Судно {n} будет дома через {l} {yrl}; или закажи новое на верфи.,v5.45 costs + plain English,live,changed
+UI,evacW_order,"Order one in the Yard, or lower a standing order to free a hull.","Закажи судно на верфи или убавь постоянный приказ, чтобы освободить одно.",v5.45 costs + plain English,live,changed
+UI,newGenTitle,GENERATION {g} HULLS ARE READY,СУДА ПОКОЛЕНИЯ {g} ГОТОВЫ,v5.45 costs + plain English,live,changed
+MSG,want_wait,"{p}: {n} × {c} wanted. No free hull at Earth, and the yards cannot start a new one: {w}.","{p}: нужно {n} × {c}. Свободных судов у Земли нет, и верфи не могут начать новое: {w}.",v5.45 costs + plain English,live,changed
+MSG,ok_assign,Hull {n} sent to {p}.,Судно {n} отправлено на {p}.,v5.45 costs + plain English,live,changed
+UI,u_flFood,Rations end ≈ {y},Провизия кончится ≈ {y},v5.45 costs + plain English,live,changed
+UI,u_foodUntil,Rations last until,Провизии хватит до,v5.45 costs + plain English,live,changed
+UI,u_alHungry,Earth is out of rations — people are dying.,У Земли кончилась провизия — люди умирают.,v5.45 costs + plain English,live,changed
+UI,u_alFoodNight,Rations end {n} years before the Night.,Провизия кончится за {n} лет до Ночи.,v5.45 costs + plain English,live,changed
+UI,u_alFood,Rations end ≈ {y}.,Провизия кончится ≈ {y}.,v5.45 costs + plain English,live,changed
+UI,u_alertFoodBody,Earth has {n} years of rations and no farm on a line. Settle a farm and put a hull on its line.,У Земли провизии на {n} лет и ни одной фермы на линии. Заселите ферму и поставьте судно на её линию.,v5.45 costs + plain English,live,changed
+UI,u_worksIdle,The works stand — no metal or rations on site.,Завод стоит — на месте нет металла или провизии.,v5.45 costs + plain English,live,changed
+UI,tut_m0,Earth eats more every year. Rations run out in {y}.,Земля ест больше с каждым годом. Провизия кончится в {y}-м.,v5.45 costs + plain English,live,changed
+UI,tut_m4,They've landed. Put a hull on the line — it brings {p}'s rations home.,Сели. Поставьте судно на линию — оно повезёт провизию {p} домой.,v5.45 costs + plain English,live,changed
+UI,tut_m12,Parts are home. Works make them from metal and rations — without rations they stop.,Детали дома. Заводы делают их из металла и провизии — без провизии встают.,v5.45 costs + plain English,live,changed
+UI,nar_N03,The first cargo is home — rations now last until {year}. Earth breathes a little easier.,Первый груз дома — провизии теперь хватит до {year}. Земле стало чуть легче дышать.,v5.45 costs + plain English,live,changed
+UI,u_dh2,"It needs worlds ever settled and parts. Parts are made only at works worlds, from the metal and rations your lines bring them.","Для неё нужны заселённые миры и детали. Детали делают только заводы, из металла и провизии, которые привозят линии.",v5.45 costs + plain English,live,changed
+UI,u_aSeam,{w}: the seam runs out in about {n} years,"{w}: залежь кончится, осталось лет: около {n}",v5.45 costs + plain English,live,changed
+UI,u_atSeam,Seam running out,Залежь кончается,v5.45 costs + plain English,live,changed
+UI,o_food,Find rations,Найдите провизию,v5.45 costs + plain English,live,changed
+UI,h_earth_f,Watch the rations. Settle a farm before they run out.,"Следите за провизией. Заселите ферму раньше, чем она кончится.",v5.45 costs + plain English,live,changed
+UI,h_yard_w,"The Yard builds hulls. A hull with no line waits here, at the pier.","Верфь строит суда. Судно без линии ждёт здесь, у причала.",v5.45 costs + plain English,live,changed
+UI,h_yard_7,At the pier — hulls with nothing to do. Give them a line or scrap them.,У причала — суда без дела. Дайте им линию или разберите.,v5.45 costs + plain English,live,changed
+UI,h_worlds_2,Farm — gives rations.,Ферма — даёт провизию.,v5.45 costs + plain English,live,changed
+UI,h_worlds_4,Works — makes parts from metal and rations.,Завод — делает детали из металла и провизии.,v5.45 costs + plain English,live,changed
+UI,h_worlds_6,Left — how much of the seam is still in the ground.,Осталось — сколько залежи ещё в земле.,v5.45 costs + plain English,live,changed
+UI,h_fleet_f,A hull free at the pier does nothing. Send her to a world.,Судно у причала ничего не делает. Отправьте его к миру.,v5.45 costs + plain English,live,changed
+UI,h_fleet_3,Free at the pier — at Earth with no line. Press SEND.,Свободно у причала — стоит у Земли без линии. Нажмите SEND.,v5.45 costs + plain English,live,changed
+UI,h_works_w,"A works. It turns metal and rations into parts — for hulls, drives and the ark.","Завод. Превращает металл и провизию в детали — для судов, двигателей и ковчега.",v5.45 costs + plain English,live,changed
+UI,h_works_f,Give it a line: the hull brings metal and rations out and takes parts home.,Дайте ему линию: судно привозит металл и провизию и увозит детали домой.,v5.45 costs + plain English,live,changed
+UI,u_evacQHint,The courier sails on her own once the seam and the surface are empty.,"Курьер вылетит сам, когда залежь и склад опустеют.",v5.45 costs + plain English,live,changed
+UI,ord_hulls,Put {n} new {c} hulls on lines,Поставить на линии новые суда «{c}»: {n},v5.45 costs + plain English,live,changed
+UI,ord_pure,Run one more line on {c} hulls only,Ещё одна линия только на судах «{c}»,v5.45 costs + plain English,live,changed
+LOG,order_done_hull,The order of the shift is done: a {c} stands at the pier.,Приказ смены выполнен: у причала стоит судно «{c}».,v5.45 costs + plain English,live,changed
+UI,ord_rwHull,"a {c} hull, Generation {g}","судно «{c}», поколение {g}",v5.45 costs + plain English,live,changed
+UI,ord_rwYard,The yards finish every hull on the slips next year (none there — a {c} hull instead),Верфь заканчивает всё на стапелях в следующем году (пусто — судно «{c}»),v5.45 costs + plain English,live,changed
+UI,fl_eat,Eaten,Съедено,v5.45 costs + plain English,live,changed
+LOG,depleted,{p}: the seam is worked out.,{p}: залежь выработана.,v5.45 costs + plain English,live,changed
+UI,h_free_1,Seam — how much lies in the ground. It will not last forever.,Залежь — сколько лежит в земле. Навсегда её не хватит.,v5.45 costs + plain English,live,changed
+MSG,depleted,The seam there is worked out. Nothing to carry.,Залежь там выработана. Возить нечего.,v5.45 costs + plain English,live,changed
+MSG,needsettled,"Needs {n} settled worlds — you have {r}. Every world you have ever settled counts, even a worked-out one.","Нужно заселённых миров: {n} — у тебя {r}. Считаются все миры, которые ты когда-либо заселял, даже выработанные.",v5.45 costs + plain English,live,changed
+UI,u_stEvacOut,to evacuate {p} · {t} {yrt},за людьми на {p} · {t} {yrt},v5.45 costs + plain English,live,changed
