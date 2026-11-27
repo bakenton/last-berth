@@ -1,6 +1,7 @@
 // pw78 — v5.43 (Nikita 18.11: «Берём его» — the notices after Clash of Clans; scope v5.43 «Делай»):
 //  1  the shift: no window, the clock does not stop; the shift's two orders come to the objective card (what · reward · TAKE);
-//     TAKE pressed with the mouse → the order is on the card, the answer is one line at the top of the chart;
+//     TAKE pressed with the mouse → the order is on the card, the answer is one plate stuck to where TAKE was (Nikita 27.11;
+//     before that — one line at the top of the chart);
 //  2  the tabs: a badge (a number / «!») instead of the worded flag; the words are the button's title; red for an alarm;
 //  3  the log does not pop up: a loss (here a hull written off) waits behind LOSSES with a red badge; opening the list clears the badge;
 //     an empty ring going dark is no loss; a seam running dry is in the list and is not a toast.
@@ -30,10 +31,11 @@ const out=[]; const ok=(n,c,x)=>out.push((c?'PASS ':'FAIL ')+n+(x!==undefined?' 
   const card=await p.evaluate(()=>{ const c=document.querySelector('#cards .ordc'); return c?{t:c.innerText.replace(/\s+/g,' '),rows:c.querySelectorAll('.orc').length,take:c.querySelectorAll('[data-act="ordtake"]').length,rw:[...c.querySelectorAll('.rw')].map(r=>r.title)}:null });
   await shot('g1-card-orders');
   ok('1: the two orders are on the objective card — what, the reward (its words on hover), TAKE', card&&card.rows===2&&card.take===2&&/SHIFT \d+ · PICK ONE/i.test(card.t)&&card.rw.every(t=>/people|hull/i.test(t)), JSON.stringify(card));
+  const btnTop=await p.evaluate(()=>document.querySelector('#cards .ordc [data-act="ordtake"]').getBoundingClientRect().top);
   await U.tap('#cards .ordc [data-act="ordtake"]'); await p.waitForTimeout(300);
-  const tk=await p.evaluate(()=>{ const t=document.querySelector('#toasts .toast'); const r=t?t.getBoundingClientRect():null; return {on:!!LN.orders.on,card:!!document.querySelector('#cards .ordc'),line:!!document.querySelector('#cards .ocard .sg.ord'),toast:t?t.textContent:'',n:document.querySelectorAll('#toasts .toast').length,top:r?Math.round(r.top):null} });
+  const tk=await p.evaluate(y=>{ const t=document.querySelector('#toasts .toast'); const r=t?t.getBoundingClientRect():null; return {on:!!LN.orders.on,card:!!document.querySelector('#cards .ordc'),line:!!document.querySelector('#cards .ocard .sg.ord'),n:document.querySelectorAll('#toasts .toast').length,gap:r?+(y-r.bottom).toFixed(2):null,in:!!r&&r.left>=0&&r.right<=innerWidth&&r.top>=0,toast:t?t.textContent:''} },btnTop);
   await shot('g1-taken');
-  ok('1: TAKE with the mouse — the order is on the card, the offer gone; the answer is one line at the top of the chart', tk.on&&!tk.card&&tk.line&&tk.toast.length>0&&tk.n===1&&tk.top!==null&&tk.top<200, JSON.stringify(tk));
+  ok('1: TAKE with the mouse — the order is on the card, the offer gone; the answer is one plate on the top edge of the pressed button', tk.on&&!tk.card&&tk.line&&tk.toast.length>0&&tk.n===1&&tk.gap!==null&&Math.abs(tk.gap)<1&&tk.in, JSON.stringify(tk));
   // 2: the tabs' badges
   const bd=await p.evaluate(()=>{ const s=LN.ships.find(x=>x.mode!=='dead'&&x.mode!=='building'); if(s){ s.mode='idle'; s.at='earth'; s.from=null; s.to=null; s.reserve=false; s.mutiny=false; s.pend=null } LNU.notes=[]; LNdraw();
     const f=document.querySelector('#tabs [data-v="fleet"]'); const e=f&&f.querySelector('.bdg'); return {flag:document.querySelectorAll('#tabs .flag').length,b:e?e.textContent:'',red:e?e.classList.contains('red'):null,title:f?f.getAttribute('title'):'',want:LNI.flags().fleet} });
