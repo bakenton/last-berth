@@ -12,3 +12,6 @@ play/DIAG-map.html
 
 # v5.40: the original MP3s of the music (68 MB); the game carries work/web/music/*.mp3
 design/music/src/
+
+# v5.46: the notes mock-up is a 16 MB copy of the game page (rebuild: node design/notes-mock/make.js)
+design/notes-mock/LAST-BERTH-notes-mock.html
