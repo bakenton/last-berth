@@ -264,16 +264,58 @@ function giftFly(pid,g){ var ks=giftKeys(g); if(!ks.length||U.ff) return;
     an.onfinish=function(){ if(c.parentNode) c.parentNode.removeChild(c); giftTick(k) } }) }
 
 /* ---------- messages ---------- */
-/* v4.9 / v4.12 (Nikita, 30.09: 'когда я нажал кнопку, я хочу видеть подтверждение'): every order answers — a toast at the
-   foot of the map, green with what happened, red with why not. Nothing here stops the clock. */
-function toast(html,cls,ms,snd){ var box=el('toasts'); if(!box) return;
-  var t=document.createElement('div'); t.className='toast'+(cls?' '+cls:''); t.innerHTML=html; box.insertBefore(t,box.firstChild);
+/* v4.9 / v4.12 (Nikita, 30.09: 'когда я нажал кнопку, я хочу видеть подтверждение'): every order answers — a filled plate,
+   green with what happened, red with why not. Nothing here stops the clock.
+   Nikita 27.11 («close as possible at button which i clicked … easy to see like contrast», variant 2): the answer to a press is
+   stuck to the pressed button, which wears a frame of the same colour; a note nobody pressed for stays at the top of the chart */
+function toast(html,cls,ms,snd,at){ var box=el('toasts'); if(!box) return;
+  var t=document.createElement('div'), f=null; t.className='toast'+(cls?' '+cls:''); t.innerHTML=html; box.insertBefore(t,box.firstChild);
   if(snd!==false) SFX.play(snd||(cls==='bad'?'warn':'info'));
-  while(box.children.length>1) box.removeChild(box.lastChild);   // v5.43: one line at a time, at the top of the chart — the newest answer
-  setTimeout(function(){ t.classList.add('gone'); setTimeout(function(){ if(t.parentNode) t.parentNode.removeChild(t) },400) }, ms||6000) }
+  while(box.children.length>1) box.removeChild(box.lastChild);   // v5.43: one line at a time — the newest answer
+  box.className=at?(U.pop&&U.pop.indexOf('flow:')===0?'at fl':'at'):''; NOTE=null;   // fl: pressed with a breakdown open
+  if(at){ f=document.createElement('div'); f.className='nfr'+(cls?' '+cls:''); box.appendChild(f); NOTE={el:t,fr:f,p:at}; noteSettle() }
+  noteVis();
+  setTimeout(function(){ t.classList.add('gone'); if(f) f.classList.add('gone');
+    setTimeout(function(){ if(!t.parentNode) return; box.removeChild(t); if(f&&f.parentNode) box.removeChild(f); if(NOTE&&NOTE.el===t) NOTE=null; box.className=''; noteVis() },400) }, ms||6000) }
+/* PRESS — the click being handled (set by the document's click handler, for that click only); NOTE — the plate stuck to a button.
+   All numbers are the desk's own pixels: #app is scaled, so position:fixed would not work inside it. A press outside the desk
+   (the run log) leaves its note at the top */
+var PRESS=null, NOTE=null;
+function noteSpace(){ var r=el('app').getBoundingClientRect(), z=appZoom(); return {x:r.left,y:r.top,z:z,w:r.width/z,h:r.height/z} }
+function noteBox(S,e){ var r=e.getBoundingClientRect(); return {l:(r.left-S.x)/S.z,t:(r.top-S.y)/S.z,w:r.width/S.z,h:r.height/S.z} }
+function noteHit(e){ return e&&e.closest?e.closest('button,[data-act],#map .wd'):null }
+function noteSig(e){ var d=e.dataset; return [e.tagName,e.id,d.act,d.v,d.p,d.s,d.c,d.d,d.r,d.l,d.i].join('|') }
+/* a very large target (a whole panel) or none: the plate stands at the pointer, with no frame */
+function pressMark(ev,t){ if(!el('app').contains(t)) return null;
+  var S=noteSpace(), h=noteHit(t), r=h?noteBox(S,h):null, cx=ev.clientX, cy=ev.clientY;
+  if(r&&(!r.w||r.w>=700||r.h>=160)) r=null;
+  if(!r){ if(!cx&&!cy) return null; return {r:{l:(cx-S.x)/S.z-1,t:(cy-S.y)/S.z-18,w:2,h:36},sig:null,x:cx,y:cy} }
+  if(!cx&&!cy){ cx=S.x+(r.l+r.w/2)*S.z; cy=S.y+(r.t+r.h/2)*S.z }   // pressed from the keyboard
+  return {r:r,sig:noteSig(h),x:cx,y:cy} }
+/* what a plate must not lie on: the helper, her voice, the thing she lights, a resource's breakdown — unless the press was there */
+function noteBlocks(S,p){ var l=[], px=(p.x-S.x)/S.z, py=(p.y-S.y)/S.z, add=function(e){ if(!e) return; var b=noteBox(S,e); if(b.w&&b.h&&!(px>=b.l&&px<=b.l+b.w&&py>=b.t&&py<=b.t+b.h)) l.push(b) };
+  ['helper','voice'].forEach(function(id){ var e=el(id); if(e.classList.contains('on')) add(e) });
+  ['tutRing','tutRing2'].forEach(function(id){ var e=el(id); if(e.style.display==='block') add(e) });
+  if(U.pop&&U.pop.indexOf('flow:')===0&&el('pop').classList.contains('p-flow')) add(el('pop').querySelector('.flw'));
+  return l }
+/* where the plate stands, and whether its button is still under it; run again after every redraw */
+function noteSettle(){ var N=NOTE; if(!N) return; var d=N.el, p=N.p, r=p.r, S=noteSpace(), wide=r.w>=260;
+  d.style.maxWidth=Math.min(wide?r.w:380,S.w-16)+'px'; if(wide) d.style.width=Math.min(r.w,S.w-16)+'px';
+  var w=d.offsetWidth, h=d.offsetHeight, x=Math.max(8,Math.min(S.w-8-w,wide?r.l:r.l+r.w/2-w/2)), bl=noteBlocks(S,p);
+  var tries=[r.t-h,r.t+r.h].concat(bl.map(function(b){ return b.t-h-4 }),bl.map(function(b){ return b.t+b.h+4 }));
+  var free=function(y){ return y>=6&&y+h<=S.h-6&&!bl.some(function(b){ return x<b.l+b.w&&b.l<x+w&&y<b.t+b.h&&b.t<y+h }) };
+  var y=tries.filter(free)[0]; if(y===undefined) y=Math.max(6,Math.min(S.h-6-h,r.t-h<6?r.t+r.h:r.t-h));
+  d.style.left=x+'px';
+  if(y===r.t-h){ d.style.top='auto'; d.style.bottom=(S.h-r.t)+'px' } else { d.style.bottom='auto'; d.style.top=y+'px' }   // from the bottom: the edge lies on the button's, whatever the plate's height rounds to
+  var k=p.sig?noteHit(document.elementFromPoint(p.x,p.y)):null, q=k&&noteSig(k)===p.sig?noteBox(S,k):null,
+    on=!!q&&Math.abs(q.l-r.l)<4&&Math.abs(q.t-r.t)<2&&Math.abs(q.w-r.w)<2&&Math.abs(q.h-r.h)<2;   // 4 sideways: a refused button shakes
+  N.fr.style.display=on?'block':'none';
+  if(on){ N.fr.style.left=r.l+'px'; N.fr.style.top=r.t+'px'; N.fr.style.width=r.w+'px'; N.fr.style.height=r.h+'px' } }
+/* the notes at the top of the chart wait while she speaks; the answer to a press is shown, clear of her */
+function noteVis(){ var box=el('toasts'); if(box) box.style.visibility=U.tut&&U.tut.msg&&!NOTE?'hidden':'' }
 var GOOD_CODES={ok:1,lineSet:1,policySet:1,copied:1,saved:1,textsOk:1,queued:1};
 function say(code,p){ var good=GOOD_CODES[code]||/^ok_/.test(code);
-  toast(esc(whyText(code,p)), good?'good':(code==='halted'?'':'bad'), 3600, false);
+  toast(esc(whyText(code,p)), good?'good':(code==='halted'?'':'bad'), good?3200:4200, false, PRESS);
   SFX.play(good?'ok':(code==='halted'?'info':'deny')) }
 function logText(e){ var tpl=LOG[U.lang][logKey(e)]; if(!tpl) return '';
   var d={}; for(var q in e.d) d[q]=e.d[q]; if(d.p&&planet(d.p)) d.p=pname(d.p); if(typeof d.h==='string'&&planet(d.h)) d.h=pname(d.h); if(e.code==='drive_mark'&&typeof d.n==='number') d.n=roman(d.n-1);
@@ -1765,7 +1807,7 @@ function tutAct(a,v,res){ var t=U.tut; if(a==='tab'&&t.fresh[v]) delete t.fresh[
   if(t.msg.mode==='do'?m.done(a,v,res):true){ t.msg=null } }
 /* the dark with a cut-out (+6 px, one or two pieces), the yellow ring, the helper over the map — or over the target */
 function tutPlace(){ var t=U.tut, Lr=el('tutL'), Rg=el('tutRing'), Rg2=el('tutRing2'), hp=el('helper');
-  narPlace(); el('toasts').style.visibility=t.msg?'hidden':'';   // the toasts wait while she speaks: they sat on the lit thing
+  narPlace(); noteVis();   // the top notes wait while she speaks: they sat on the lit thing
   if(!t.msg){ if(hp._k){ hp._k=''; hp.innerHTML='' } Lr.className=''; Rg.style.display='none'; Rg2.style.display='none'; hp.className=''; return }
   var m=TMSG[t.msg.id], tg=tutTarget(m), t2=m.also?tutTarget({at:m.also}):null;
   if(t.msg.mode==='do'&&(!tg||!tutLive(tg))) t.msg.mode='see';   // its button is refused or gone: she only shows it
@@ -1840,7 +1882,7 @@ function drawNightFx(){ var e=el('mapbox'); if(!e) return; var left=G.night&&can
 function draw(){
   if(!G) return;
   voiceWatch(); watchRings(); tutTick();
-  goalSync(); drawTop(); drawRes(); drawTabs(); drawMap(); drawNightFx(); drawEvBar(); drawCards(); drawSide(); drawWin(); drawPop(); drawBig(); drawPF(); focusFix(); tutPlace();
+  goalSync(); drawTop(); drawRes(); drawTabs(); drawMap(); drawNightFx(); drawEvBar(); drawCards(); drawSide(); drawWin(); drawPop(); drawBig(); drawPF(); focusFix(); tutPlace(); noteSettle();
   var m=el('map'); if(m.pauseAnimations){ if(halted()) m.pauseAnimations(); else m.unpauseAnimations() }
 }
 
@@ -2544,6 +2586,9 @@ function doAct(a,b){
 document.addEventListener('click',function(ev){
   if(MAPDRAGGED){ MAPDRAGGED=false; return }
   var t=ev.target; if(!t.closest) return;
+  var was=PRESS; if(!was) PRESS=pressMark(ev,t);   // a click made by a click (a save's link) keeps the player's press
+  try{ pressed(ev,t) } finally{ PRESS=was } });
+function pressed(ev,t){
   if(G&&tutClick(ev)) return;
   var hitb=t.closest('button,[data-act],#map .wd');
   if(hitb&&hitb.getAttribute('aria-disabled')==='true'){
@@ -2560,7 +2605,7 @@ document.addEventListener('click',function(ev){
     if(t.id==='ovl'&&winLight()){ U.win=null; U.scrapArm=null; draw(); return }
     if(U.scrapArm&&!t.closest('.pc')){ U.scrapArm=null; draw() }
     return }
-  doAct(b.dataset.act,b) });
+  doAct(b.dataset.act,b) }
 document.addEventListener('keydown',function(e){
   if(!G||e.target.tagName==='INPUT') return;
   if(tutKey(e)) return;
