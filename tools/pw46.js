@@ -40,9 +40,9 @@ const out=[]; const ok=(n,c,x)=>out.push((c?'PASS ':'FAIL ')+n+(x!==undefined?' 
   ok('top: fits at 1440', ov<=0,ov);
   // v5.34: the first ring the Earth can pay for (ARK RING I IS WITHIN REACH, sig.ark) is a one-time note that stands on the screen and takes the click — closed first
   for(let i=0;i<4;i++){ await p.evaluate(()=>LNdraw()); if(await p.evaluate(()=>LNI.big()!=='note')) break; await U.tap('[data-act="noteok"]') }
-  await U.tap('#tabs [data-act="tab"][data-v="ark"]'); ok('the ark tab opens the ark', await p.evaluate(()=>LNU.win==='ark'));
+  await U.tab('ark'); ok('the ark tab opens the ark', await p.evaluate(()=>LNU.win==='ark'));
   tx=await p.innerText('#arkwake'); ok('the ark window gives who wakes (min(aboard, pods) x share)', tx.replace(/\s/g,'').includes(String(want.w)), tx);
-  await U.tap('#tabs [data-act="tab"][data-v="ark"]');
+  await U.tab('ark');
 
   // 3. the static over the map
   const fx=()=>p.evaluate(()=>{ const m=document.getElementById('mapbox'), e=document.getElementById('nightfx'), s=getComputedStyle(e), c=getComputedStyle(m); return {d:s.display,pe:s.pointerEvents,nf:+c.getPropertyValue('--nf'),nl:+c.getPropertyValue('--nl')} });
@@ -63,7 +63,7 @@ const out=[]; const ok=(n,c,x)=>out.push((c?'PASS ':'FAIL ')+n+(x!==undefined?' 
   // 4. the convoy: hulls over the norm, all home
   await p.evaluate(()=>{ const G=LN, hi=currentHull(G,'courier'); const mk=()=>{ const h=HULLS[hi], s=JSON.parse(JSON.stringify(G.ships[0])); s.id=Math.max(...G.ships.map(o=>o.id))+1; s.hull=hi; s.cap=h.cap; s.crew=h.crew; s.mode='idle'; s.at='earth'; s.from=null; s.to=null; s.pend=null; s.job=null; s.mutiny=false; s.reserve=false; G.ships.push(s) };
     for(let i=0;i<6;i++) mk(); LNdraw() });
-  await U.tap('#tabs [data-act="tab"][data-v="ark"]');
+  await U.tab('ark');
   await U.tap('#cvring .hx');
   tx=(await p.innerText('#arkcard')).replace(/\s+/g,' ');
   ok('convoy card: the hulls at the pier, on the lines and coming home are named', /at the pier/i.test(tx)&&/on the lines/i.test(tx)&&/coming home/i.test(tx), tx.slice(0,200));
@@ -72,7 +72,7 @@ const out=[]; const ok=(n,c,x)=>out.push((c?'PASS ':'FAIL ')+n+(x!==undefined?' 
   await U.until(()=>p.evaluate(()=>Object.keys(LN.colonies).length>0),200,10); await U.pause();
   const onLines=await p.evaluate(()=>{ const G=LN, pid=Object.keys(G.colonies)[0]; G.ships.filter(x=>x.mode==='idle'&&x.at==='earth'&&!x.reserve).slice(0,2).forEach(s=>setLine(G,s.id,'earth',pid)); G.night=G.day+150; LNdraw(); return G.ships.filter(s=>s.mode!=='dead'&&s.mode!=='missing'&&s.mode!=='building'&&!s.mutiny&&!s.job&&(s.from||s.pend)).map(s=>s.id) });
   ok('all home: a line to work with', onLines.length>0,onLines.join());
-  await p.evaluate(()=>{ LNU.win=null; LNdraw() }); await U.tap('#tabs [data-act="tab"][data-v="ark"]');   // the convoy card stays open (arkSel 'c' is kept)
+  await p.evaluate(()=>{ LNU.win=null; LNdraw() }); await U.tab('ark');   // the convoy card stays open (arkSel 'c' is kept)
   const lineTxt=(await p.innerText('#arkcard')).replace(/\s+/g,' ');
   ok('all home: the card counts the hulls on lines', new RegExp('on the lines\\s*'+onLines.length+'\\s*call home','i').test(lineTxt), lineTxt);
   await p.waitForSelector('#arkcard [data-act="allhome"]',{timeout:3000}).catch(()=>{});

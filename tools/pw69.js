@@ -70,7 +70,7 @@ const out=[]; const ok=(n,c,x)=>{ if(!BEFORE) out.push((c?'PASS ':'FAIL ')+n+(x!
     await p.evaluate(()=>{ GOD.maxAll(); LNdraw() });
     const got2=await waitFor(p,()=>p.evaluate(()=>(LNU.notes||[]).some(n=>/ARK RING/.test(n.title))||/ARK RING/.test((document.querySelector('.nwin')||{}).textContent||'')));
     await shot(p,'s3-note-ark'); await U.clear(); await p.evaluate(()=>LNdraw()); await p.waitForTimeout(200);
-    const fa=await p.evaluate(()=>{ const t=document.querySelector('#tabs [data-v="ark"]'); return t&&t.querySelector('.bdg')?(t.getAttribute('title')||''):'' });
+    const fa=await p.evaluate(()=>{ const t=document.querySelector('#tabs [data-v="path"]'); return t&&t.querySelector('.bdg')?(t.getAttribute('title')||''):'' });
     ok('2: with the Night dated and Earth able to pay — a note for the ark ring, and the Ark tab\'s flag', got2&&/ark ring I can be paid/i.test(fa), fa);
     ok('2: no page errors', !p.errs.length, p.errs.join(' | '));
     await p.close() }

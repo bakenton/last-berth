@@ -62,7 +62,14 @@ function ui(p){
     const pt=await point(pid); if(!pt) return false; await at(pt.x,pt.y); return await p.evaluate(p=>LNU.win===p,pid) };
   const closeWin=()=>p.keyboard.press('Escape');
   // вкладка: клик по кнопке (повторный клик закрывает)
-  const tab=async v=>{ await clear(); await tap('#tabs [data-act="tab"][data-v="'+v+'"]') };   // личное дело на весь экран закрывает вкладки: сначала закрыть
+  // v5.47: ковчег открывается с экрана пути (последняя вкладка PATH / HYPERION) кнопкой TO THE SHIP; повторный вызов закрывает, как у прочих вкладок
+  const tab=async v=>{ await clear();   // личное дело на весь экран закрывает вкладки: сначала закрыть
+    if(v!=='ark') return tap('#tabs [data-act="tab"][data-v="'+v+'"]');
+    const P='#tabs [data-act="tab"][data-v="path"]';
+    if(await p.evaluate(()=>LNU.win==='ark')){ await tap(P); await tap(P); return }   // назад на путь и закрыть
+    if(!(await p.evaluate(()=>LNU.win==='path'))) await tap(P);
+    if(await p.$('#pathfx')) await tap('#ovl .win.path .wh b');   // первый заход после открытия корабля: экран растёт, нажатие пропускает
+    await tap('#ovl [data-act="toship"]') };
   const tabOn=async v=>p.evaluate(v=>{ const b=document.querySelector('#tabs [data-act="tab"][data-v="'+v+'"]'); return !!b&&b.classList.contains('on') },v);
   const day=()=>p.evaluate(()=>LN.day);
   // язык и новая игра с сидом через меню ≡ (как игрок)

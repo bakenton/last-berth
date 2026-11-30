@@ -19,14 +19,16 @@ const out=[]; const ok=(n,c,x)=>out.push((c?'PASS ':'FAIL ')+n+(x!==undefined?' 
   await U.start('en',11);
   await U.pause();
 
-  // 1. the windows of the left rail
-  for(const v of ['earth','yard','ark']){
+  // 1. the windows of the left rail; v5.47: the last tab is the PATH screen, the ark window is reached from it once the ship is opened
+  for(const v of ['earth','yard','path','ark']){
+    if(v==='ark') await p.evaluate(()=>{ LN.arkOpen=Math.max(1,LN.day); LN.nightSeen=true; LNdraw() });
     await U.tab(v);
     const c=await cross('#ovl .wh .xb','#ovl .win');
     ok(v+': a cross in the top right corner of the window', (await st()).win===v&&corner(c), JSON.stringify(c));
     if(v==='yard') await shot('1-yard-cross');
     await U.tap('#ovl .wh .xb');
     ok(v+': the cross shuts it', (await st()).win===null&&!(await p.isVisible('#ovl .win')), JSON.stringify(await st()));
+    if(v==='ark') await p.evaluate(()=>{ delete LN.arkOpen; LN.nightSeen=false; LNdraw() });
   }
   ok('the cross is yellow, not the red of an alarm', /rgb\(2[0-5]\d, 1[5-9]\d|rgb\(2[0-5]\d, 2\d\d, \d{1,2}\)/.test((await p.evaluate(()=>{ LNU.win='earth'; LNdraw(); return getComputedStyle(document.querySelector('#ovl .wh .xb')).backgroundColor }))), await p.evaluate(()=>getComputedStyle(document.querySelector('#ovl .wh .xb')).backgroundColor));
   await U.tap('#ovl .wh .xb');

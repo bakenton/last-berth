@@ -158,6 +158,10 @@ var I={
 };
 I.build=gp('M3 3 H21 V21 H3 Z','opacity=".45"')+gp('M3 9 H21 M3 15 H21 M9 3 V21 M15 3 V21','opacity=".25" stroke-width="1"')+gp('M5 13 L7.5 10 H15 L18.5 13 L16 16 H7.5 Z');
 I.tYard=I.build;
+/* the PATH screen (design/moments-mock r4, G2c): the branching way, and the expansion ship once she is opened */
+I.tPath=gp('M12 3 V21 M12 9 H18 M12 15 H6')+fp('M12 3 m-2.6 0 a2.6 2.6 0 1 0 5.2 0 a2.6 2.6 0 1 0 -5.2 0 M18 9 m-2.4 0 a2.4 2.4 0 1 0 4.8 0 a2.4 2.4 0 1 0 -4.8 0 M6 15 m-2.4 0 a2.4 2.4 0 1 0 4.8 0 a2.4 2.4 0 1 0 -4.8 0 M12 21 m-2.6 0 a2.6 2.6 0 1 0 5.2 0 a2.6 2.6 0 1 0 -5.2 0');
+I.tShip=gp('M12 2 L20.5 7 V17 L12 22 L3.5 17 V7 Z')+fp('M12 7.5 L16 9.8 V14.2 L12 16.5 L8 14.2 V9.8 Z');
+I.paHull=fp('M2 12 L7 7 H18 L22 12 L18 17 H7 Z');   // a ship as a gift
 function ic(k,sz,col){ sz=sz||16; return '<svg class="ic" viewBox="0 0 24 24" width="'+sz+'" height="'+sz+'"'+(col?' style="color:'+col+'"':'')+' aria-hidden="true">'+(I[k]||'')+'</svg>' }
 var RESI={metal:'metalA',food:'foodA',fuel:'fuelA',parts:'partsA',people:'peopleA'};
 function resIc(k,sz){ return ic(RESI[k],sz||14,C[k]) }
@@ -281,7 +285,8 @@ function giftHtml(g){ var d=g.d, ring=g.code==='gift_ring';
 function giftFlush(){ var q=U.gifts; if(!q||!q.length||!G||G.over) return;
   if(bigKind()||U.pf||U.menu||hackOn()||(U.tut&&U.tut.msg)||Date.now()<(U.giftBusy||0)) return;   // a window or the helper first; one gift at a time
   var g=q.shift(); U.giftBusy=q.length?Date.now()+GIFT_MS:0; if(q.length) setTimeout(function(){ if(G) draw() },GIFT_MS+60);
-  toast(giftHtml(g),'good gift',GIFT_MS,'evgood',g.mark) }
+  if(g.code==='ship') toast('<div class="pa-note" data-ship="1">'+ic('tShip',18)+'<b>'+esc(T('pa_noteShip'))+'</b></div>','good gift',GIFT_MS,'evgood');
+  else toast(giftHtml(g),'good gift',GIFT_MS,'evgood',g.mark) }
 
 /* ---------- messages ---------- */
 /* v4.9 / v4.12 (Nikita, 30.09: 'когда я нажал кнопку, я хочу видеть подтверждение'): every order answers — a filled plate,
@@ -531,7 +536,8 @@ function voiceWatch(){
       /* v4.14: {fy} is a whole sentence — a year at this pace, or why there is no year yet */
       var fy0= f0.st==='ok' ? fill(T('fyOk'),{y:f0.y}) : fill(T('fyNone'),{w: f0.st==='settled'?fill(T('arkdReach'),{n:f0.n,r:f0.r}):(f0.st==='host'?fill(T('arkdHost'),{n:K.DRIVE_POP}):T('arkdStall'))});
       voice('night_dated','role_sci',{y:d.y,g:roman(G.arkMark),fy:fy0},{force:true,day:e.day,seq:e.seq}) }
-    else if(e.code==='night_known') voice('night_known','role_sci',{r:roman(K.RING_LAST-1),g:roman(G.arkMark)},{force:true,day:e.day,seq:e.seq});   // v5.41
+    else if(e.code==='night_known'){ (U.gifts=U.gifts||[]).push({code:'ship'});   // PATH: the ship is opened — one plate, after whatever window stands (giftFlush)
+      voice('night_known','role_sci',{r:roman(K.RING_LAST-1),g:roman(G.arkMark)},{force:true,day:e.day,seq:e.seq}) }   // v5.41
     else if(e.code==='door_opened') voice('door_opened','role_sci',{y:d.y,r:d.r,d:d.d},{force:true,day:e.day,seq:e.seq});
     else if(e.code==='ark_drive') voice('ark_drive','role_sci',{g:roman(d.g),w:d.w,y:d.y},{force:true,day:e.day,seq:e.seq});
     else if(e.code==='doomsday') voice('doomsday','role_chief',{n:d.n,b:d.b,h:d.h},{force:true,day:e.day,seq:e.seq});
@@ -1448,7 +1454,7 @@ function drawRes(){ var E=G.earth, nd=G.need||earthNeed(G), h='';
 /* ---------- tabs and their flags ---------- */
 /* BRIEF (Nikita 14.10): the flags speak of Earth, the yard, the fleet and the ark; the advisor is for worlds only.
    v4.35: Tech gets a flag too when a ring can be charted or the drive programme can start (Claude — awaiting review). */
-var TABS=[['earth','tEarth','u_tabEarth',C.earth],['worlds','tWorlds','u_tabWorlds',C.metal],['tech','tTech','u_tabTech',C.ink],['yard','tYard','u_tabYard',C.ink],['fleet','tFleet','u_tabFleet',C.ink],['ark','ark','u_tabArk',C.ark]];
+var TABS=[['earth','tEarth','u_tabEarth',C.earth],['worlds','tWorlds','u_tabWorlds',C.metal],['tech','tTech','u_tabTech',C.ink],['yard','tYard','u_tabYard',C.ink],['fleet','tFleet','u_tabFleet',C.ink],['path','tPath','u_tabPath',C.ink]];   // the last one: PATH from year 0, HYPERION once the ship is opened
 function freeAtPier(){ return G.ships.filter(function(s){ return s.mode==='idle'&&s.at==='earth'&&!(s.from&&s.to)&&!s.pend }) }
 function flags(){ var F={}, E=G.earth, nd=G.need||earthNeed(G);
   // Earth: hunger, then the larder, then metal and fuel
@@ -1476,16 +1482,157 @@ function flags(){ var F={}, E=G.earth, nd=G.need||earthNeed(G);
   if(driveAfford()) tf.push([T('u_flDrive'),C.food]);
   var hkF=hackNext(G); if(hkF&&!hackOn()){ if(hkF.k==='drive') tf.push([T('u_flHack'),C.people]); else F.ark=[T('u_flHack'),C.people] }   // v5.09: a waiting hack flags its tab
   if(tf.length) F.tech=tf.length>1?[tf.map(function(x){ return x[0] }).join(' · '),tf[0][1],tf.length]:tf[0];
+  if(!F.ark&&pathShip()&&!G.pathShipSeen) F.ark=[T('u_flShip'),C.people];   // the moment the ship is opened: the flag stays until her column has been seen (a flag that asks for something comes first)
   return F }
 function drawTabs(){ var F=flags(), h='';
-  TABS.forEach(function(t){ var k=t[0];
-    if(!can(k)){ h+=k==='ark'?'<div class="tab tlk sil">'+ic(t[1],30,C.dim)+'</div>':'<div class="tab tlk"></div>'; return }   // v5.26: the ark is there from year 0 — a shut outline, no word, no press
-    var on=U.win===k||U.tab===k, f=F[k];
+  TABS.forEach(function(t){ var k=t[0], path=k==='path', ship=path&&pathShip();
+    if(!path&&!can(k)){ h+='<div class="tab tlk"></div>'; return }   // the PATH tab is there from year 0; the others stay blank until their step
+    /* the ship's own flags and card marks keep their old key (ark): the ship is reached through this tab */
+    var key=path?'ark':k, on=path?(U.win==='path'||U.win==='ark'):(U.win===k||U.tab===k), f=F[key], col=ship?C.ark:t[3];
     /* v5.43 (Nikita 18.11, the notices after Clash of Clans): the flag is a badge on the button — a number, or «!»; red is an alarm,
        yellow is something to do; its words are the button's hover title. The fresh-tab dot gives way to it */
-    h+='<button class="tab'+(on?' on':'')+(!on&&goalHas('tab',k)?' gp':'')+'" type="button" data-act="tab" data-v="'+k+'"'+(f?' title="'+attr(f[0])+'"':'')+'>'+ic(t[1],30,on?((k==='earth'||k==='ark')?t[3]:'#000'):t[3])+'<span>'+esc(T(t[2]).toUpperCase())+'</span>'+(U.tut.fresh[k]&&!on&&!f?'<i class="new"></i>':'')+
+    h+='<button class="tab'+(on?' on':'')+(!on&&goalHas('tab',key)?' gp':'')+(ship?' tship':'')+'" type="button" data-act="tab" data-v="'+k+'"'+(f?' title="'+attr(f[0])+'"':'')+'>'+ic(ship?'tShip':t[1],30,on?(k==='earth'?col:'#000'):col)+'<span>'+esc(T(ship?'u_tabShip':t[2]).toUpperCase())+'</span>'+(U.tut.fresh[key]&&!on&&!f?'<i class="new"></i>':'')+
       (f&&!on?'<em class="bdg'+(f[1]===C.red?' red':'')+'">'+(f[2]?num(f[2]):'!')+'</em>':'')+'</button>' });
   setHTML('tabs',h) }
+
+/* ---------- PATH: the way of the run (Nikita 30.11: his drawing, the mock-up G2c of design/moments-mock r4) ----------
+   A step is a pair — ring r and drive generation r−1, as driveAhead() holds them; it is closed when both are done, and then the next
+   pair grows in (once, G.pathStep). The goal boxes name only the conditions that are not resources, with their numbers, and one line
+   that says what is missing; prices live in Tech («no need amount of resources»). The gifts are counted by the core (mileRingDue,
+   mileGenDue), and a resource the player has not met is not shown. The future is not shown: the stage names appear as they come */
+var PATH_MS=2900;
+function pathShip(){ return !!G&&nightKnown(G)&&can('ark') }
+function pathModel(){ var rings=SECTORS.length, lvl=G.driveLvl||0, step=Math.max(1,Math.min(rings-2,lvl)+1), r=step+2, g=step+1;
+  var worlds=settledCount(G), host=0; for(var k in G.colonies){ if(planet(k).kind==='works') host=Math.max(host,Math.floor(G.colonies[k].pop)) }
+  var m={step:step,r:r,g:g,rings:rings,lvl:lvl,ship:pathShip(),worlds:worlds,host:host,
+    ringNone:r>K.RING_LAST, ringDone:rings>=r, genDone:lvl>=g-1};
+  /* which must come first, as the rule stands: driveAhead() — 0, or the ring to chart before the next mark */
+  var ahead=(m.genDone||G.drive||hackWait(G,'drive'))?0:driveAhead(G);
+  m.locked=ahead>0&&!m.ringDone&&!m.ringNone; m.after=ahead?roman(ahead-1):'';
+  return m }
+/* the gifts of a pair: [{k:'metal'|'fuel'|'hull', n}] — a resource not met yet is left out */
+function pathGiftList(due,hulls){ var out=[]; ['metal','fuel'].forEach(function(r){ if(due[r]>0&&can(r)) out.push({k:r,n:due[r]}) }); if(hulls) out.push({k:'hull',n:hulls}); return out }
+function pathRingGift(r){ return r>K.RING_LAST?[]:pathGiftList(mileRingDue(G,r-1),0) }                 // ring r, counted from 1: charted when r−1 are open
+function pathGenGift(g){ return g>K.GEN_LAST+1?[]:pathGiftList(mileGenDue(G,g-2),K.MILE_GEN_HULLS) }   // Generation g: the mark from level g−2 to g−1
+function pathPairGift(r,g){ var sum={}; pathRingGift(r).concat(pathGenGift(g)).forEach(function(x){ sum[x.k]=(sum[x.k]||0)+x.n });
+  return ['metal','fuel','hull'].filter(function(k){ return sum[k] }).map(function(k){ return {k:k,n:sum[k]} }) }
+function pathIc(k,sz){ return k==='hull'?'<span class="pa-hull">'+ic('paHull',sz)+'</span>':resIc(k,sz) }
+function pathChips(list){ return list.map(function(x){
+  var t=x.k==='hull'?esc(fill(T(x.n===1?'pa_hauler1':'pa_haulers'),{n:x.n})):'+'+num(x.n);
+  return '<i class="pa-gf" data-g="'+x.k+'" data-n="'+x.n+'" title="'+attr(T(x.k==='hull'?'hauler':x.k))+'">'+pathIc(x.k,13)+t+'</i>' }).join('') }
+function pathGives(key,list){ return '<div class="pa-gives">'+(list.length?'<span>'+esc(T(key))+'</span>'+pathChips(list):'')+'</div>' }
+function pathNeed(key,icon,have,want){ var ok=have>=want, f=Math.max(0,Math.min(1,want?have/want:1));
+  return '<li class="'+(ok?'pa-ok':'')+'" data-need="'+key+'">'+ic(icon,15)+'<span>'+esc(T(key))+'</span><b>'+(ok?'✓ ':'')+num(Math.min(have,want))+' / '+num(want)+'</b><u style="width:'+Math.round(f*100)+'%"></u></li>' }
+function pathShort(res){ return can(res)?fill(T('pa_stShort'),{r:T(res).toLowerCase()}):T('pa_stShortAny') }
+/* the state line of a goal: what is missing, in the core's own order of refusals, with no amounts */
+function pathRingState(){ var c=canSurvey(G);
+  if(c==='ok') return {ok:1,t:T('pa_stSurvey')};
+  if(c==='settled') return {t:T('pa_stWorlds')};
+  return {t:pathShort(c)} }
+function pathGenState(){ var w=startDriveWhy(), c=typeof w==='string'?w:w[0];
+  if(c==='ok') return {ok:1,t:T('pa_stStart')};
+  if(c==='running') return {ok:1,t:T('pa_stRunning'),bar:Math.max(0,Math.min(1,(G.driveWork||0)/driveWorkFor(G)))};
+  if(c==='hack') return {ok:1,t:T('pa_stHack')};
+  if(c==='needsettled') return {t:T('pa_stWorlds')};
+  if(c==='nohost') return {t:T(worksList().length?'pa_stGrow':'pa_stWorks')};
+  if(c.indexOf('short_')===0) return {t:pathShort(c.slice(6))};
+  return {t:whyText(c,typeof w==='string'?null:w[1])} }
+function pathStateHtml(s){ return '<div class="pa-state'+(s.ok?' pa-ready':'')+'"><i></i><b>'+esc(s.t)+'</b>'+(s.bar!==undefined?'<span class="pa-bar"><u style="width:'+(s.bar*100).toFixed(1)+'%"></u></span>':'')+'</div>' }
+function pathGo(v){ return '<button type="button" class="pa-go" data-act="totech" data-v="'+v+'"'+(can('tech')?'':off('path_notech'))+'>'+esc(T('pa_toTech'))+'</button>' }
+function pathDoneCard(card,small,title,gift){ return '<div class="pa-card pa-done" data-card="'+card+'"><small>'+esc(small)+'</small><h3>'+esc(title)+'</h3><div class="pa-tick">✓</div>'+pathGives('pa_gave',gift)+'</div>' }
+function pathRingCard(m){ var small=T('pa_newRing');
+  if(m.ringNone) return pathDoneCard('ring',small,T('pa_allRings'),[]);
+  if(m.ringDone) return pathDoneCard('ring',small,fill(T('pa_ringDone'),{r:roman(m.r-1)}),pathRingGift(m.r));
+  return '<div class="pa-card pa-open" data-card="ring"><small>'+esc(small)+(m.locked?'<em>'+esc(T('pa_first'))+'</em>':'')+'</small><h3>'+esc(fill(T('pa_chart'),{r:roman(m.r-1)}))+'</h3>'+
+    '<ul class="pa-nd">'+pathNeed('pa_worlds','tWorlds',m.worlds,K.SURVEY_REACH*m.rings)+'</ul><div class="pa-fill"></div>'+pathStateHtml(pathRingState())+'<div class="pa-fill"></div>'+pathGives('pa_gives',pathRingGift(m.r))+pathGo('ring')+'</div>' }
+function pathGenCard(m){ var small=T('pa_nextGen'), title=fill(T('pa_gen'),{g:roman(m.g-1)});
+  if(m.genDone) return pathDoneCard('gen',small,fill(T('pa_genDone'),{g:roman(m.g-1)}),pathGenGift(m.g));
+  var list='<ul class="pa-nd">'+pathNeed('pa_worlds','tWorlds',m.worlds,driveReachFor(G))+pathNeed('pa_host','works',m.host,K.DRIVE_POP)+'</ul>';
+  if(m.locked) return '<div class="pa-card pa-locked" data-card="gen"><small>'+esc(small)+'</small><h3>'+esc(title)+'</h3><div class="pa-lock">'+esc(fill(T('pa_after'),{r:m.after}))+'</div>'+list+'<div class="pa-fill"></div>'+pathGives('pa_gives',pathGenGift(m.g))+'</div>';
+  return '<div class="pa-card pa-open" data-card="gen"><small>'+esc(small)+'</small><h3>'+esc(title)+'</h3>'+list+'<div class="pa-fill"></div>'+pathStateHtml(pathGenState())+'<div class="pa-fill"></div>'+pathGives('pa_gives',pathGenGift(m.g))+pathGo('gen')+'</div>' }
+/* the third box: what comes after — the two goals counted, what the step gives, and that new goals follow */
+function pathThird(m){ var n=(m.ringDone?1:0)+(m.genDone?1:0), r=52, len=2*Math.PI*r;
+  var dial='<svg class="pa-dial" viewBox="0 0 128 128" aria-hidden="true"><circle cx="64" cy="64" r="'+r+'" class="pa-dbg"/>'+
+    (n?'<circle cx="64" cy="64" r="'+r+'" class="pa-dfg" stroke-dasharray="'+(len*n/2).toFixed(1)+' '+len.toFixed(1)+'" transform="rotate(-90 64 64)"/>':'')+'<text x="64" y="72">'+n+' / 2</text></svg>';
+  var tiles=pathPairGift(m.r,m.g).map(function(x){ return '<div class="pa-tile" data-pay="'+x.k+'" data-n="'+x.n+'">'+pathIc(x.k,26)+'<b>'+(x.k==='hull'?'':'+')+num(x.n)+'</b><span>'+esc(x.k==='hull'?T(x.n===1?'pa_hull1':'pa_hulls'):T(x.k).toLowerCase())+'</span></div>' }).join('');
+  return '<div class="pa-third"><h3>'+esc(T('pa_develop'))+'</h3><p class="pa-lead">'+esc(T('pa_stepGives'))+'</p>'+dial+'<div class="pa-tiles">'+tiles+'</div><div class="pa-fill"></div><div class="pa-next">'+esc(T('pa_follow'))+'</div></div>' }
+/* the ship's own column: HELM's word until the player has been to her, then the hive in small and what the next ring gives */
+function pathHive(paid,cv){ var N=paid+1, rc=Math.max(N+2,4), r=118/(rc*1.75), cx=130, cy=130;
+  var at=function(q,rr){ return [cx+r*1.5*q,cy+r*HIVE_S3*(rr+q/2)] }, out='<polygon class="h core" points="'+hivePts(cx,cy,r-1)+'"/>';
+  for(var ring=1;ring<=N;ring++){ var q=0, rr=-ring;
+    for(var side=0;side<6;side++) for(var j=0;j<ring;j++){ var xy=at(q,rr); out+='<polygon class="h '+(ring<=paid?'on':'next')+'" points="'+hivePts(xy[0],xy[1],r-1.1)+'"/>'; q+=HIVE_D[side][0]; rr+=HIVE_D[side][1] } }
+  var q2=0, r2=-rc, lit=Math.floor(36*(cv.all?cv.have/cv.all:0));
+  for(var s2=0;s2<6;s2++){ for(var j2=0;j2<6;j2++){ var f=j2/6*rc, xy2=at(q2+HIVE_D[s2][0]*f,r2+HIVE_D[s2][1]*f); out+='<polygon class="h cv'+(s2*6+j2<lit?' on':'')+'" points="'+hivePts(xy2[0],xy2[1],Math.min(r-1.1,7))+'"/>' } q2+=HIVE_D[s2][0]*rc; r2+=HIVE_D[s2][1]*rc }
+  return '<svg class="pa-hive" viewBox="0 0 260 260" aria-hidden="true">'+out+'</svg>' }
+function pathShipState(k){ var w=arkCheck(G,k); if(w==='hack') return {ok:1,t:T('pa_stHack')}; if(w!=='ok') return {t:whyText(w)};
+  var sw=shortWhy(arkOwed(G,k),G.earth); return sw[0]==='ok'?{ok:1,t:T('pa_stBuild')}:{t:pathShort(sw[0].slice(6))} }
+function pathShipBox(){ var head='<small>'+esc(T('pa_shipKind'))+'</small><h3>'+esc(T('u_tabShip'))+'</h3>', go=function(cls){ return '<button type="button" class="pa-go'+cls+'" data-act="toship">'+esc(T('pa_toShip'))+'</button>' };
+  if(!G.pathShipRead) return '<div class="pa-ship" data-card="ship">'+head+'<div class="pa-msg"><div class="pa-from"><svg width="30" height="30" viewBox="0 0 120 120" aria-hidden="true"><use href="#i-mark"/></svg><b>'+esc(T('pa_helm'))+'</b></div><h4>'+esc(T('pa_msgTitle'))+'</h4><p>'+
+    esc(T(SECTORS.length>=K.NIGHT_TRIGGER_SECTORS?'pa_msgRings':'pa_msgYears'))+'</p>'+go(' pa-yes')+'</div></div>';
+  var paid=arkPaid(G), k=paid+1, cv=arkConvoy(G);
+  return '<div class="pa-ship" data-card="ship">'+head+pathHive(paid,cv)+'<div class="pa-sum">'+esc(fill(T('pa_sum'),{n:paid,b:num(arkCaps(paid)),a:cv.have,c:cv.all}))+'</div>'+
+    '<div class="pa-snext"><b>'+esc(fill(T('pa_buildRing'),{r:roman(k-1)}))+'</b>'+pathStateHtml(pathShipState(k))+'</div><div class="pa-fill"></div>'+
+    '<div class="pa-gives"><span>'+esc(T('pa_gives'))+'</span><i class="pa-gf" data-g="people">'+resIc('people',13)+esc(fill(T('pa_berths'),{n:num(arkCaps(k)-arkCaps(paid))}))+'</i><i class="pa-gf" data-g="hull">'+pathIc('hull',13)+esc(T('pa_courier'))+'</i></div>'+go('')+'</div>' }
+/* where the run stands, and the quiet line of what is behind */
+function pathWhere(m){ var h='', block=m.ship?2:1, names=['pa_stage1','pa_stage2'];
+  for(var i=1;i<=block;i++) h+=(i>1?'<s></s>':'')+'<span class="'+(i===block?'pa-cur':'pa-past')+'" data-stage="'+i+'"><i>'+(i<block?'✓':i)+'</i>'+esc(T(names[i-1]))+'</span>';
+  return '<div class="pa-where">'+h+'<em>'+esc(fill(T('pa_sumRings'),{r:roman(m.rings-1),g:roman(m.lvl)}))+(m.ship?' · '+esc(fill(T('pa_sumShip'),{n:arkPaid(G)})):'')+'</em></div>' }
+function pathTrail(m){ var rows=[{name:T('pa_start'),sub:T('pa_startSub'),gift:[]}], s, l, y;
+  for(s=1;s<m.step;s++) rows.push({name:fill(T('pa_trPair'),{r:roman(s+1),g:roman(s)}),gift:pathPairGift(s+2,s+1)});
+  for(l=m.g;l<=m.lvl;l++) rows.push({name:fill(T('pa_gen'),{g:roman(l)}),sub:T('pa_aheadRing'),gift:pathGenGift(l+1)});
+  for(y=m.r+1;y<=m.rings;y++) rows.push({name:fill(T('pa_ring'),{r:roman(y-1)}),sub:T('pa_aheadGen'),gift:pathRingGift(y)});
+  return '<div class="pa-trail"><small>'+esc(T('pa_soFar'))+'</small><ul>'+rows.map(function(t){ return '<li><i></i><b>'+esc(t.name)+'</b>'+(t.sub?'<span>'+esc(t.sub)+'</span>':'')+(t.gift.length?'<span>'+pathChips(t.gift)+'</span>':'')+'</li>' }).join('')+'</ul></div>' }
+function winPath(){ var m=pathModel(), done=(m.ringDone||m.ringNone)||m.genDone;
+  var note=m.locked?fill(T('pa_ringFirst'),{r:roman(m.r-1)}):T(done?'pa_oneLeft':'pa_either');
+  var goals='<div class="pa-goals"><div class="pa-brk"><span>'+esc(T('pa_goals'))+'</span><em class="'+(m.locked?'pa-must':'')+'">'+esc(note)+'</em></div><div class="pa-pair">'+pathRingCard(m)+(m.locked?'<div class="pa-then" aria-hidden="true">›</div>':'')+pathGenCard(m)+'</div></div>';
+  return '<div class="win path'+(m.ship?' pa-has':'')+'" data-step="'+m.step+'">'+head(esc(T(m.ship?'u_tabShip':'u_tabPath').toUpperCase()),esc(T('u_timePaused')),ic(m.ship?'tShip':'tPath',18,m.ship?C.ark:C.ink),null)+
+    '<div class="bd"><div class="pa-stack">'+pathWhere(m)+'<div class="pa-row">'+(m.ship?pathShipBox():'')+goals+'<div class="pa-arrow"><u></u></div>'+pathThird(m)+'</div>'+pathTrail(m)+'</div></div></div>' }
+
+/* ---------- the step closes and the next pair grows in: once, 2.9 s, a press skips it ----------
+   The animations are laid on the screen after it is drawn and taken from one clock (GROW.t0): a redraw that rewrites the window gives
+   the new nodes the same moment of the same movement, never a new start. The closed pair and the flying gifts live in their own layer
+   (#pathfx), which no redraw touches. What was seen is kept in the run (G.pathStep, G.pathShipSeen), so it never plays twice */
+var GROW=null;
+function pathAnim(){
+  if(GROW&&(U.win!=='path'||GROW.G!==G)){ growEnd(); return }
+  if(U.win!=='path'||modal()) return;
+  if(!GROW){ var m=pathModel(), step=m.step>(G.pathStep||1), ship=m.ship&&!G.pathShipSeen; G.pathStep=m.step; if(!step&&!ship) return;
+    GROW={t0:Date.now(),G:G,step:step,ship:ship}; if(ship){ G.pathShipSeen=1; drawTabs() }
+    GROW.timer=setTimeout(growEnd,PATH_MS); GROW.anims=[]; growLayer() }
+  growLay() }
+function growEnd(){ if(!GROW) return; clearTimeout(GROW.timer); GROW.anims.forEach(function(a){ a.cancel() }); GROW=null; var f=el('pathfx'); if(f&&f.parentNode) f.parentNode.removeChild(f) }
+function growA(node,kf,at,d,easing){ if(!node||node._grow===GROW) return; node._grow=GROW;
+  var a=node.animate(kf,{duration:d,delay:at,fill:'both',easing:easing||'cubic-bezier(.4,0,.2,1)'}); a.currentTime=Date.now()-GROW.t0; GROW.anims.push(a) }
+var GROW_RISE=[{opacity:0,transform:'translateY(20px)'},{opacity:1,transform:'none'}], GROW_POP=[{opacity:0,transform:'scale(.4)'},{opacity:1,transform:'scale(1.2)',offset:.7},{opacity:1,transform:'scale(1)'}];
+function appBox(e){ var r=e.getBoundingClientRect(), a=el('app').getBoundingClientRect(), z=appZoom(); return {x:(r.left-a.left)/z,y:(r.top-a.top)/z,w:r.width/z,h:r.height/z} }
+/* the closed pair as it stood, the gifts that leave it for Earth's stores, the old PATH tab fading off the ship's */
+function growLayer(){ var lay=document.createElement('div'); lay.id='pathfx'; lay.setAttribute('aria-hidden','true'); el('app').appendChild(lay);
+  var cards=document.querySelectorAll('#ovl .pa-pair>[data-card]');
+  if(GROW.step&&cards.length===2){ var a=appBox(cards[0]), b=appBox(cards[1]), m=pathModel(), s=m.step-1, g=document.createElement('div');
+    g.className='pa-ghost'; g.style.cssText='left:'+a.x+'px;top:'+a.y+'px;width:'+(b.x+b.w-a.x)+'px;height:'+a.h+'px';
+    g.innerHTML=pathDoneCard('ring',T('pa_newRing'),fill(T('pa_ringDone'),{r:roman(s+1)}),pathRingGift(s+2))+pathDoneCard('gen',T('pa_nextGen'),fill(T('pa_genDone'),{g:roman(s)}),pathGenGift(s+1));
+    lay.appendChild(g);
+    g.querySelectorAll('.pa-tick').forEach(function(t,n){ growA(t,GROW_POP,100+n*150,400) });
+    var chips=g.querySelectorAll('.pa-gf'); chips.forEach(function(c,n){ growA(c,GROW_POP,300+n*70,300);
+      var k=c.dataset.g, aim=(k==='metal'||k==='fuel')&&document.querySelector('#res .rc[data-r="'+k+'"] b'); if(!aim) return;
+      var from=appBox(c), to=appBox(aim), f=document.createElement('div'); f.className='pa-fly'; f.innerHTML=c.outerHTML; f.style.left=from.x+'px'; f.style.top=from.y+'px'; lay.appendChild(f);
+      var d='translate('+(to.x-from.x)+'px,'+(to.y-from.y+18)+'px)';
+      growA(f,[{opacity:0,transform:'translate(0px,0px) scale(1)'},{opacity:1,transform:'translate(0px,0px) scale(1.6)',offset:.15},{opacity:1,transform:d+' scale(1.2)',offset:.9},{opacity:0,transform:d+' scale(.6)'}],650+n*60,750) });
+    growA(g,[{opacity:1},{opacity:0}],950,350) }
+  var tab=GROW.ship&&document.querySelector('#tabs [data-v="path"]');
+  if(tab){ var t=appBox(tab), gh=document.createElement('div'); gh.className='tab on pa-oldtab'; gh.style.cssText='left:'+t.x+'px;top:'+t.y+'px;width:'+t.w+'px;height:'+t.h+'px';
+    gh.innerHTML=ic('tPath',30,'#000')+'<span>'+esc(T('u_tabPath').toUpperCase())+'</span>'; lay.appendChild(gh); growA(gh,[{opacity:1},{opacity:0}],1450,200) } }
+function growLay(){ var q=function(s){ return document.querySelectorAll('#ovl '+s) };
+  /* the ship first: her column must have its size before anything moves against it */
+  if(GROW.ship){ q('.pa-ship').forEach(function(n){ growA(n,[{clipPath:'inset(0 100% 0 0)'},{clipPath:'inset(0 0% 0 0)'}],1350,800,'cubic-bezier(.35,0,.2,1)') });
+    q('.pa-where [data-stage="2"]').forEach(function(n){ growA(n,GROW_RISE,1100,450) });
+    q('.pa-msg>*').forEach(function(n,k){ growA(n,GROW_RISE,1850+k*140,420) });
+    var tab=document.querySelector('#tabs [data-v="path"]'); if(tab) growA(tab,[{transform:'scale(1)',boxShadow:'0 0 0 0 rgba(180,140,255,0)'},{transform:'scale(1.12)',boxShadow:'0 0 0 10px rgba(180,140,255,.55)',offset:.35},{transform:'scale(1)',boxShadow:'0 0 0 0 rgba(180,140,255,0)'}],1500,800) }
+  if(GROW.step){ q('.pa-pair>[data-card]').forEach(function(c,n){ growA(c,GROW_RISE,1200+n*120,420) });
+    var tr=q('.pa-trail li'); if(tr.length>1) growA(tr[tr.length-1],GROW_POP,1300,450);
+    q('.pa-third>*:not(h3)').forEach(function(n){ growA(n,[{opacity:0},{opacity:1}],1450,420) }) } }
+/* a press while it plays skips to the end — and does nothing else */
+window.addEventListener('click',function(ev){ if(GROW&&ev.isTrusted){ ev.stopPropagation(); ev.preventDefault(); growEnd() } },true);
 
 /* ---------- window pieces ---------- */
 /* v5.24 (Nikita 13.11, a live player: «некоторые окна не понять, как закрываются… чтобы все окна, у них был крестик в правом верхнем углу…
@@ -1735,7 +1882,8 @@ var TMSG={
    pre:function(){ closeAll(); var w=PLANETS.filter(function(p){ return p.sec===1&&!(G.ghost&&G.ghost[p.id]) }).sort(function(a,b){ return a.dist-b.dist })[0]; U.tut.r2=w?w.id:null; CFIT=true; CFITK=''; return {} }},
  m18:{at:'#top .night',mode:'see',k:'tut_m18',pre:closeAll},
  m28:{at:'#topwake',mode:'see',k:'tut_m28',pre:closeAll},   // v5.10: WAKE · SLEEP ON in the top bar, told with the date of the Night
- m19:{at:'#tabs [data-v="ark"]',mode:'see',k:'tut_m19',pre:function(){ closeAll(); return {} }},
+ m19:{at:'#tabs [data-v="path"]',mode:'see',k:'tut_m19',pre:function(){ closeAll(); return {} }},   // the ship is reached through the last tab
+ mPath:{at:'#tabs [data-v="path"]',mode:'see',k:'tut_mPath',pre:closeAll},   // the PATH screen: told with the drive and the rings
  /* by occasion: once each, when the thing first happens */
  m7:{at:'#ovl .wh small',mode:'see',k:'tut_m7'},
  mH:{at:'#ovl .wh .qb',mode:'see',k:'tut_mH'},   // v5.25: the «?» of a window
@@ -1780,7 +1928,7 @@ var STEPS=[
  {t:'yard',opens:['metal','order','yard'],q:['m8','mM','m9'],when:function(){ return (reach(G)>=2&&Object.keys(G.colonies).some(function(k){ return !onLine(G,k).length })&&!freeHullAtPier())||(reach(G)>0&&!offLine())||G.day>=150 }},
  {t:'fleet',opens:['fleet'],q:['m10'],soft:1,when:function(){ return builtHulls()>=4||G.day>=300 }},
  {t:'slow',opens:[],q:['m11'],soft:1,when:function(){ return !!halfWorld()||G.day>=400 }},
- {t:'parts',opens:['parts','machines','tech'],q:['m12','m14'],when:function(){ var h=currentHull(G,'hauler'); return (G.delivered.parts||0)>0||G.earth.parts>0||(h!==null&&reach(G)>=HULLS[h].reach)||G.day>=450 }},
+ {t:'parts',opens:['parts','machines','tech'],q:['m12','m14','mPath'],when:function(){ var h=currentHull(G,'hauler'); return (G.delivered.parts||0)>0||G.earth.parts>0||(h!==null&&reach(G)>=HULLS[h].reach)||G.day>=450 }},
  {t:'advisor',opens:['advisor','worlds'],q:['m15'],soft:1,when:function(){ return reach(G)>=5||advRows().length>0||G.day>=500 }},
  {t:'events',opens:['sectors','events'],q:['N07','m17'],soft:1,when:function(){ return evOn()||G.day>=700 }},
  {t:'ring2',opens:['ring2','zoom'],q:['N08','m16'],when:function(){ return !ringFree(0).length||settledCount(G)>=5||G.day>=700||!!G.night }},
@@ -1887,7 +2035,7 @@ function tutKey(e){ var t=U.tut;
   if(t.lock&&!can('speed')&&(e.code==='Space'||/^[1-4]$/.test(e.key))) return true;
   return false }
 /* after a press went through: a 'do' is done when its press succeeded, a 'see' on any press; a tab loses its dot */
-function tutAct(a,v,res){ var t=U.tut; if(a==='tab'&&t.fresh[v]) delete t.fresh[v];
+function tutAct(a,v,res){ var t=U.tut; if(a==='tab'&&t.fresh[v]) delete t.fresh[v]; if(a==='tab'&&v==='path') delete t.fresh.ark;
   if(!t.msg) return; var m=TMSG[t.msg.id];
   if(t.msg.mode==='do'?m.done(a,v,res):true){ t.msg=null } }
 /* the dark with a cut-out (+6 px, one or two pieces), the yellow ring, the helper over the map — or over the target */
@@ -1948,8 +2096,8 @@ function drawSide(){ var t=U.tab, h='';
   if(t==='worlds') h=sideWorlds(); else if(t==='tech') h=sideTech(); else if(t==='fleet') h=sideFleet();
   setHTML('side',h,t+':'+U.filter); el('side').className=t?'on':''; el('app').classList.toggle('sideon',!!t) }   // v4.42: the chart gives way to the panel instead of hiding under it
 function drawWin(){ var w=U.win, h='';
-  if(w==='earth') h=winEarth(); else if(w==='yard') h=winYard(); else if(w==='ark') h=winArk(); else if(w==='door') h=winDoor(); else if(w==='goals') h=winGoals(); else if(w&&planet(w)) h=winWorld(w);
-  setHTML('ovl',h,w); el('ovl').className=h?'on':'' }
+  if(w==='earth') h=winEarth(); else if(w==='yard') h=winYard(); else if(w==='ark') h=winArk(); else if(w==='path') h=winPath(); else if(w==='door') h=winDoor(); else if(w==='goals') h=winGoals(); else if(w&&planet(w)) h=winWorld(w);
+  setHTML('ovl',h,w); el('ovl').className=h?(w==='path'?'on full':'on'):'' }
 /* v5.47: what the Night is in two lines (the Helm's words, not the whole story), what is known, where the date comes from (v5.41: behind the door) */
 function popNight(){ var known=!!G.night;
   return '<div class="nightc">'+sec(ic('night',13,C.red)+esc(T('u_night')),xb('x','pop'))+'<p>'+esc(T('u_nightWhat1'))+'<br>'+esc(T('u_nightWhat2'))+'</p>'+
@@ -1975,8 +2123,9 @@ function drawNightFx(){ var e=el('mapbox'); if(!e) return; var left=G.night&&can
   e.style.setProperty('--nl',(last?Math.pow(1-Math.max(0,left)/NIGHT_FX_LAST,0.7):0).toFixed(3)) }
 function draw(){
   if(!G) return;
+  if(G.pathStep===undefined) G.pathStep=G.day>0?pathModel().step:1;   // PATH: a run already under way is not shown steps it passed long ago
   voiceWatch(); watchRings(); tutTick();
-  goalSync(); drawTop(); drawRes(); drawTabs(); drawMap(); drawNightFx(); drawEvBar(); drawCards(); drawSide(); drawWin(); drawPop(); drawBig(); drawPF(); focusFix(); flashFix(); tutPlace(); noteSettle(); giftFlush();
+  goalSync(); drawTop(); drawRes(); drawTabs(); drawMap(); drawNightFx(); drawEvBar(); drawCards(); drawSide(); drawWin(); drawPop(); drawBig(); drawPF(); focusFix(); flashFix(); pathAnim(); tutPlace(); noteSettle(); giftFlush();
   var m=el('map'); if(m.pauseAnimations){ if(halted()) m.pauseAnimations(); else m.unpauseAnimations() }
 }
 
@@ -2494,7 +2643,8 @@ function winArk(){
   var mute=!stays&&wk<1 ? T(cv.have<1?'u_vNoConvoy':'u_vNoWake') : null;   // reviewer, 10.11: it sails and nobody wakes — said in the verdict, not in green
   var fate='<div class="ah-fate'+(stays?'':(mute?' warn':' ok'))+'" id="arkfate"><div><b>'+esc(T(stays?'u_arkStays':'u_arkSails'))+'</b><i>'+(mute?'':ic('drive',13,C.ark)+' ')+esc(stays||mute||(T('u_arkDrive')+' · '+ad[0]))+'</i></div><span class="lab2">'+esc(T('u_ifToday'))+'</span></div>';
   var lg='<div class="ah-lg">'+hiveLg('on','u_lgPod')+hiveLg('','u_lgNoPod')+hiveLg('cv on','u_lgConvoy')+hiveLg('cv way','u_lgWay')+'</div>';
-  return '<div class="win wide">'+head(esc(T('u_tabArk').toUpperCase()),esc(T('u_timePaused')),ic('ark',18,C.ark),null,'ark')+'<div class="bd"><div class="ah"><div class="ah-two"><div class="ah-l">'+
+  var back='<button type="button" class="pa-back" data-act="topath">‹ '+esc(T('pa_back'))+'</button>';   // the window is reached from the PATH screen: the way back
+  return '<div class="win wide">'+head(esc(T('u_tabArk').toUpperCase()),esc(T('u_timePaused')),back+ic('ark',18,C.ark),null,'ark')+'<div class="bd"><div class="ah"><div class="ah-two"><div class="ah-l">'+
     sec(esc(T('u_hiveHead')),esc(T('u_hiveConvoy')))+hiveSvg(sel)+lg+'</div><div class="ah-r">'+hk+big+ppl+card+'</div></div>'+fate+'</div></div></div>' }
 
 /* ---------- the advisor: worlds only, worst first (Nikita 15.10: «не понимаю, что делать») ----------
@@ -2634,7 +2784,11 @@ function doAct(a,b){
   if(a!=='allhome') U.homeArm=false;
   if(a==='whelp'){ U.help=U.help===v?null:v; SFX.play('tab') }
   else if(a==='x'){ U.scrapArm=null; U.help=null; if(v==='pop') U.pop=null; else if(v==='tab'){ U.tab=null; U.pop=null } else { U.win=null; U.pop=null } SFX.play('tab') }
-  else if(a==='tab'){ goalPress('tab',v); U.pop=null; U.scrapArm=null; U.help=null; if(v==='worlds'||v==='tech'||v==='fleet'){ U.tab=U.tab===v?null:v; U.win=null; if(v==='tech') U.ttab='over' } else U.win=U.win===v?null:v; SFX.play('tab') }
+  else if(a==='tab'){ goalPress('tab',v); if(v==='path') goalPress('tab','ark'); U.pop=null; U.scrapArm=null; U.help=null; if(v==='worlds'||v==='tech'||v==='fleet'){ U.tab=U.tab===v?null:v; U.win=null; if(v==='tech') U.ttab='over' } else U.win=U.win===v?null:v; SFX.play('tab') }
+  else if(a==='toship'){ G.pathShipRead=1; U.win='ark'; SFX.play('tab') }
+  else if(a==='topath'){ U.win='path'; SFX.play('tab') }
+  else if(a==='totech'){ U.win=null; U.tab='tech'; U.ttab='over'; U.paused=true;   // as a note's way to a side tab: the clock stays stopped
+    U.focus=v==='ring'?'#side [data-act="survey"]':(hackWait(G,'drive')?'#side #hkneed':(G.drive?'#side .gnow':'#side [data-act="drive"]')); SFX.play('tab') }
   else if(a==='world'){ openWorld(v,d.f) }
   else if(a==='step'){ var O=stepOrder(U.win), i=O.indexOf(U.win); if(O.length) U.win=O[(i+(+v)+O.length)%O.length]; U.scrapArm=null }
   else if(a==='pop'){ U.pop=(U.pop===v||!v)?null:v; U.scrapArm=null }

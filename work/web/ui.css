@@ -548,3 +548,103 @@ button.yr:hover,button.yr.on{border-color:var(--ln);background:var(--pan)}
 .mgl span.mgs{font:600 12.5px var(--h);white-space:normal}
 /* v5.47: with a side panel open the notes at the top stand between the panel and the objective card, over neither */
 #app.sideon #toasts:not(.at){left:calc(50% + 125px);max-width:min(560px,calc(100% - 862px))}
+
+/* PATH (design/moments-mock r4, G2c): a screen over the whole chart. GOALS over two boxes, an arrow, what comes after; the ship's
+   column on the left once she is opened; a quiet line of what is behind. The boxes have one fixed height — lower than the mock-up's,
+   so they do not read as empty (30.11) */
+#ovl.full{padding-top:0;align-items:stretch;background:var(--bg)}
+.win.path{width:100%;max-width:none;max-height:none;height:100%;background:var(--bg);border:0}
+.win.path>.bd{flex:1;padding:0;display:flex}
+.pa-stack{flex:1;min-width:0;display:flex;flex-direction:column;gap:12px;padding:12px 20px 14px}   /* the stage on top, what is behind at the bottom, the boxes between */
+.pa-where{display:flex;align-items:center;gap:12px;flex:none}
+.pa-where span{display:flex;align-items:center;gap:8px;font:700 13px var(--h);letter-spacing:.16em;white-space:nowrap;text-transform:uppercase}
+.pa-where span i{width:22px;height:22px;display:flex;align-items:center;justify-content:center;font:700 12px var(--n);font-style:normal;border:2px solid currentColor}
+.pa-where .pa-past{color:var(--food);opacity:.75}.pa-where .pa-cur{color:var(--ppl);font-size:15px}.pa-where .pa-cur i{background:var(--ppl);border-color:var(--ppl);color:var(--bg)}
+.pa-where s{width:26px;height:2px;background:var(--ln)}
+.pa-where em{margin-left:auto;font-style:normal;color:var(--mid);font-size:13px}
+.pa-row{flex:0 1 440px;min-height:390px;margin:auto 0;display:flex;align-items:stretch}   /* gives way on a short laptop screen */
+.pa-goals{flex:2;min-width:0;display:flex;flex-direction:column}
+.pa-brk{position:relative;flex:none;height:30px;margin:0 2px 8px;text-align:center}
+.pa-brk::before{content:"";position:absolute;left:0;right:0;top:13px;height:16px;border:2px solid var(--mid);border-bottom:0}
+.pa-brk span{position:relative;display:inline-block;background:var(--bg);padding:0 14px;font:700 17px var(--h);letter-spacing:.3em;line-height:26px;text-transform:uppercase}
+.pa-brk em{position:absolute;right:14px;top:17px;background:var(--bg);padding:0 8px;font-style:normal;font-size:11.5px;line-height:1.3;color:var(--mid);letter-spacing:.04em}
+.pa-brk em.pa-must{top:3px;background:var(--ppl);color:var(--bg);font-weight:700;font-size:13px;padding:3px 10px}
+.pa-pair{position:relative;flex:1;min-height:0;display:flex;gap:12px;align-items:stretch}
+.pa-card{flex:1;min-width:0;display:flex;flex-direction:column;padding:12px 14px 14px;background:var(--pan);border:1px solid var(--ln)}
+.pa-card>small{display:flex;align-items:center;justify-content:space-between;min-height:20px;font:700 11px var(--h);letter-spacing:.24em;text-transform:uppercase}
+.pa-card>small em{font-style:normal;background:var(--bg);color:var(--ppl);padding:2px 8px;letter-spacing:.2em}
+.pa-card h3{margin:4px 0 10px;font:700 24px/1.2 var(--h)}
+.pa-fill{flex:1;min-height:4px}
+.pa-open{background:var(--ppl);border-color:var(--ppl);color:var(--bg)}
+.pa-open svg.ic{color:var(--bg)!important}
+.pa-done{color:var(--mid);border-color:rgba(61,220,132,.45);align-items:center;text-align:center}
+.pa-done>small{color:var(--food);justify-content:center}.pa-done h3{color:var(--ink);font-weight:600;font-size:19px}
+.pa-tick{flex:1;display:flex;align-items:center;font-size:64px;color:var(--food);line-height:1}
+.pa-done .pa-gives{justify-content:center}
+.pa-locked{border-style:dashed;border-color:var(--dim);color:var(--mid)}
+.pa-locked h3{color:var(--ink)}
+.pa-lock{margin:-4px 0 8px;border:1px solid var(--ppl);color:var(--ppl);padding:6px 8px;text-align:center;font:700 13px var(--h);letter-spacing:.18em;text-transform:uppercase}
+.pa-then{align-self:flex-start;margin-top:26px;flex:none;width:0;position:relative;z-index:2;font-size:0}
+.pa-then::before{content:"›";position:absolute;left:-17px;top:0;width:22px;height:34px;display:flex;align-items:center;justify-content:center;background:var(--bg);border:2px solid var(--ppl);color:var(--ppl);font:700 24px var(--h)}
+.pa-nd{list-style:none;margin:0;padding:0;min-height:76px}
+.pa-nd li{position:relative;display:flex;align-items:center;gap:7px;padding:5px 0 9px;font-size:15px}
+.pa-nd li span{min-width:0;line-height:1.2}
+.pa-nd li b{margin-left:auto;font:600 13.5px var(--n);white-space:nowrap}
+.pa-nd li u{position:absolute;left:22px;bottom:2px;height:3px;max-width:calc(100% - 22px);background:currentColor}
+.pa-nd li.pa-ok{opacity:.55}
+.pa-state{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;padding:4px 0}
+.pa-state i{width:34px;height:30px;flex:none;clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%);background:currentColor;opacity:.28}
+.pa-state b{font:600 14.5px var(--h)}
+.pa-state.pa-ready i{opacity:1}
+.pa-bar{display:block;width:76%;height:8px;border:1px solid currentColor}.pa-bar u{display:block;height:100%;background:currentColor}
+.pa-gives{display:flex;flex-wrap:wrap;align-content:flex-end;align-items:center;gap:3px 6px;min-height:34px}.pa-gives>span{font-size:12px;opacity:.75}
+.pa-gf{display:inline-flex;align-items:center;gap:3px;font:500 11.5px var(--n);font-style:normal;color:var(--mid);white-space:nowrap;margin-right:6px}
+.pa-hull{display:inline-flex}.pa-gf[data-g="hull"],.pa-gf[data-g="hull"] .ic{color:var(--ink)}
+.pa-open .pa-gf,.pa-open .pa-gf[data-g="hull"]{color:var(--bg)}
+.pa-go{display:block;width:100%;flex:none;margin-top:10px;padding:9px;border:1px solid var(--ln);font:700 12.5px var(--h);letter-spacing:.16em;text-transform:uppercase;color:var(--ink)}
+.pa-open .pa-go{background:var(--bg);border-color:var(--bg);color:var(--ppl)}
+.pa-go.pa-yes{background:var(--ppl);border-color:var(--ppl);color:var(--bg)}
+.pa-go[aria-disabled="true"]{opacity:.5;border-style:dashed}
+.pa-arrow{flex:none;width:54px;display:flex;align-items:center;justify-content:center;margin-top:38px}
+.pa-arrow u{position:relative;width:34px;height:4px;background:var(--mid)}
+.pa-arrow u::after{content:"";position:absolute;right:-10px;top:-7px;border:9px solid transparent;border-left:12px solid var(--mid);border-right:0}
+.pa-third{flex:1.3;min-width:0;display:flex;flex-direction:column;padding:12px 14px 14px;margin-top:38px;background:var(--pan);border:1px solid var(--mid)}
+.pa-third h3{margin:0;font:700 15px/1.35 var(--h);letter-spacing:.14em;text-align:center;text-transform:uppercase}
+.pa-lead{margin:4px 0;text-align:center;color:var(--mid);font-size:12.5px}
+.pa-dial{display:block;width:128px;height:128px;margin:4px auto 10px;flex:0 1 128px;min-height:70px}
+.pa-dbg{fill:none;stroke:var(--ln);stroke-width:12}.pa-dfg{fill:none;stroke:var(--ppl);stroke-width:12}
+.pa-dial text{font:700 24px var(--n);fill:var(--ink);text-anchor:middle}
+.pa-tiles{display:flex;gap:8px}
+.pa-tile{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 4px;border:1px solid var(--ln);text-align:center}
+.pa-tile b{font:600 17px var(--n)}.pa-tile>span:not(.pa-hull){font-size:11.5px;color:var(--mid)}.pa-tile .pa-hull .ic{color:var(--ink)}
+.pa-next{flex:none;border:2px dashed var(--dim);padding:18px 10px;font-size:13px;letter-spacing:.18em;color:var(--mid);text-align:center;text-transform:uppercase}
+.pa-ship{flex:none;width:244px;margin:38px 22px 0 0;display:flex;flex-direction:column;padding:12px 14px 14px;background:var(--pan);border:1px solid var(--ark)}
+.pa-ship>small{font:700 11px var(--h);letter-spacing:.2em;color:var(--mid);text-transform:uppercase}
+.pa-ship>h3{margin:4px 0 8px;font:700 24px/1.2 var(--h);letter-spacing:.18em;color:var(--ark);text-transform:uppercase}
+.pa-msg{flex:1;display:flex;flex-direction:column;border:2px solid var(--ppl);padding:10px 12px 12px;background:var(--bg)}
+.pa-from{display:flex;align-items:center;gap:8px}.pa-from b{font:700 11px var(--h);letter-spacing:.24em;color:var(--ppl)}
+.pa-msg h4{margin:6px 0 4px;font:700 16px/1.25 var(--h);letter-spacing:.06em;text-transform:uppercase}
+.pa-msg p{flex:1;margin:0;font-size:13.5px;line-height:1.45}
+.pa-hive{display:block;width:100%;height:auto;max-height:140px;flex:0 1 140px;min-height:60px}
+.pa-hive .h{stroke:none}.pa-hive .h.core{fill:var(--ppl)}.pa-hive .h.on{fill:var(--ark)}.pa-hive .h.next{fill:rgba(180,140,255,.1);stroke:var(--ark);stroke-width:1.2;stroke-dasharray:3 2}.pa-hive .h.cv{fill:none;stroke:var(--dim);stroke-width:1.2}.pa-hive .h.cv.on{fill:var(--food);stroke:var(--food)}
+.pa-sum{margin-top:6px;font-size:12px;color:var(--mid);text-align:center}
+.pa-snext{margin-top:8px}.pa-snext>b{display:block;font:600 14px var(--h);margin-bottom:2px}
+.pa-ship .pa-state{flex-direction:row;justify-content:flex-start;gap:7px;color:var(--mid)}
+.pa-ship .pa-state i{width:13px;height:12px}.pa-ship .pa-state b{font-size:12.5px}
+.pa-ship .pa-state.pa-ready{color:var(--food)}
+.pa-trail{flex:none;display:flex;align-items:center;gap:14px;border-top:1px solid var(--ln);padding-top:8px;min-height:44px}
+.pa-trail>small{font:700 10.5px var(--h);letter-spacing:.24em;color:var(--dim);white-space:nowrap;text-transform:uppercase}
+.pa-trail ul{list-style:none;display:flex;flex-wrap:wrap;gap:6px 24px;margin:0;padding:0}
+.pa-trail li{display:flex;align-items:center;flex-wrap:wrap;gap:3px 8px;font-size:12.5px;color:var(--mid)}
+.pa-trail li>i{width:12px;height:11px;flex:none;background:var(--food);clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%)}
+.pa-trail li b{font-weight:500;color:var(--ink)}
+/* the step growing in: the closed pair and the flying gifts live in their own layer, over the screen, taking no press */
+#pathfx{position:absolute;inset:0;z-index:30;pointer-events:none;overflow:hidden}
+.pa-ghost{position:absolute;display:flex;gap:12px}
+.pa-fly{position:absolute;z-index:2;background:var(--ppl);padding:2px 6px;white-space:nowrap}
+.pa-fly .pa-gf,.pa-fly .pa-gf .ic{color:var(--bg)!important;margin:0}
+#pathfx>.pa-oldtab{position:absolute}
+.tab.tship:not(.on){color:var(--ark)}
+.pa-back{margin-right:4px;padding:4px 9px;border:1px solid var(--mid);font:700 12px var(--h);letter-spacing:.14em;text-transform:uppercase;white-space:nowrap}
+.pa-back:hover{background:var(--ink);color:#000}
+.pa-note{display:flex;align-items:center;gap:9px}.pa-note b{font:700 13px var(--h);letter-spacing:.06em}

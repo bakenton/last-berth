@@ -84,8 +84,8 @@ const WORK=process.env.LB_WORK||require('path').resolve(__dirname,'..','work');
   const d1=await day();
   ok('200 years at x10', reached&&d1-d0>=200, d0+'→'+d1);
   ok('game still running', !(await p.evaluate(()=>LN.over)));
-  // 6. вкладки: Worlds / Earth / Tech / Yard / Fleet / Ark — открываются и закрываются (повторный клик)
-  const tabs=[['worlds','side'],['earth','ovl'],['tech','side'],['yard','ovl'],['fleet','side'],['ark','ovl']];
+  // 6. вкладки: Worlds / Earth / Tech / Yard / Fleet / Path — открываются и закрываются (повторный клик)
+  const tabs=[['worlds','side'],['earth','ovl'],['tech','side'],['yard','ovl'],['fleet','side'],['path','ovl']];
   for(const [v,where] of tabs){
     await clear();
     await tap('#tabs [data-act="tab"][data-v="'+v+'"]');
