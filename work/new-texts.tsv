@@ -1185,3 +1185,17 @@ UI	fl_eat	Eaten	Еда
 UI	fl_burn	Upkeep	Содержание
 UI	fl_pulse	Crises	Кризисы
 UI	fl_famine	Famine	Голод
+MSG	hubCapGo	One more hub needs Generation {g}. It can start now.	Ещё одному хабу нужно поколение {g}. Его уже можно начать.
+MSG	needgen	Ring {n} is out of reach: it needs Generation {g}. It can start now.	До кольца {n} не долететь: нужно поколение {g}. Его уже можно начать.
+MSG	ok_covered	{p}: the line is covered.	{p}: линия закрыта.
+MSG	ok_coveredSoon	{p}: the line is covered once the hulls arrive.	{p}: линия закрыта, когда суда дойдут.
+MSG	ok_coveredOrder	{p}: line covered. The {c} is ready in about {y} years.	{p}: линия закрыта. {c} будет готово примерно через {y} лет.
+UI	u_sugFit	good fit	подойдёт
+UI	u_sugMost	helps most	поможет больше
+UI	u_lineComing	The hulls on the way will cover this line.	Суда на подходе закроют эту линию.
+UI	u_nightWhat1	The Helm warns that this sky will end.	Пульт предупреждает: этому небу придёт конец.
+UI	u_nightWhat2	Only the ark can leave before it does.	Уйти до этого может только ковчег.
+UI	u_nightKnows	Known now	Известно сейчас
+UI	u_nightWhen	year {y} · {n} years left	{y} год · осталось лет: {n}
+UI	u_nightFrom	The date is behind the door, past the last ring.	Дата — за дверью, после последнего кольца.
+UI	u_nightCame	The date came from behind the door, past the last ring.	Дата пришла из-за двери, после последнего кольца.
