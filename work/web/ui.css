@@ -521,3 +521,9 @@ button.yr:hover,button.yr.on{border-color:var(--ln);background:var(--pan)}
 /* v5.47: the covered line's bar flashes once */
 .bar.covflash{animation:covflash 1.2s ease-out 1}
 @keyframes covflash{0%{box-shadow:0 0 0 0 var(--food);filter:brightness(1)}20%{box-shadow:0 0 0 4px var(--food),0 0 18px 4px var(--food);filter:brightness(1.9)}100%{box-shadow:0 0 0 0 transparent;filter:brightness(1)}}
+/* v5.47: what the next generation's hulls cost, on the programme card */
+.nxp{border:1px solid var(--ln);background:var(--bg);padding:6px 10px 4px;margin:8px 0 2px}
+.nxp .lab{margin:0 0 2px}
+.nx{display:grid;grid-template-columns:30px 90px 1fr;gap:8px;align-items:center;padding:3px 0;border-top:1px solid var(--pan2)}
+.nx b{font:600 10.5px var(--h);letter-spacing:.1em;text-transform:uppercase}
+.nx span{display:flex;flex-wrap:wrap;gap:4px 12px;justify-content:flex-end}

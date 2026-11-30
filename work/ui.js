@@ -2298,6 +2298,10 @@ function techGains(g,lvl){ var d0=driveSpeed(G), d1=driveSpeed({driveLvl:lvl+1})
   h+=row('tYard',C.ink,fill(T('u_gHulls'),{g:roman(g+1)}),fill(T('u_gHullsSub'),{c:pctUp(1,K.GEN_CAP),s:pctUp(1,K.GEN_SPEED)}),'');
   if(can('ark')&&G.arkMark===g+1) h+=row('ark',C.ark,T('u_gArk'),fill(T('u_gArkSub'),{g:roman(g+1)}),'✓','ark');
   return '<div class="gains"><div class="gt">'+esc(fill(T('u_genGives'),{g:roman(g+1)}))+'</div>'+h+'</div>' }
+/* v5.47 (Nikita 30.11: «you dont have enough resources for next gen ships»): what a hull of each class of the next generation costs, before
+   the start — numbers and icons, only the resources the player has met (price) */
+function nextHulls(g){ return '<div class="nxp" id="nxprice"><div class="lab">'+esc(fill(T('u_gHulls'),{g:roman(g+1)}))+'</div>'+CLASSES.map(function(cls,j){
+  return '<div class="nx" data-c="'+cls+'">'+shipIc(cls,26)+'<b>'+esc(T(cls))+'</b><span>'+price(hullCost(genHull(g+1,j)),null,12)+'</span></div>' }).join('')+'</div>' }
 function sideTech(){ var g=G.gen||0, lvl=G.driveLvl||0, s=settledCount(G), need=driveReachFor(G), work=driveWorkFor(G);
   var ws=worksList(), have=G.drive?G.driveWork:G.earth.parts+ws.reduce(function(a,k){ return a+(G.colonies[k].store.parts||0) },0);
   var sn=K.SURVEY_REACH*SECTORS.length, sc=surveyCost(SECTORS.length), sv=canSurvey(G);
@@ -2316,7 +2320,8 @@ function sideTech(){ var g=G.gen||0, lvl=G.driveLvl||0, s=settledCount(G), need=
   if(!ws.length) o+=hint(esc(T('u_noWorks')));
   var dA=G.drive?0:driveAhead(G); if(dA) o+=alertBox('ring',esc(fill(T('u_driveAhead'),{s:secName(dA-1)})),true);   // v5.34 (p.12): a warning, nothing refused
   if(!G.drive){ var w=startDriveWhy(), wc=typeof w==='string'?w:w[0], lbl=wc==='needsettled'?fill(T('u_startMore'),{n:need-s}):T(wc==='ok'?'u_startHold':'u_start');
-    o+='<div class="prow">'+price(drivePrice(G),G.earth)+'</div>'+holdBtn(esc(lbl),'drive','drive',DRIVE_HOLD,'pri full','tTech',offW(w)) }
+    if(lvl<K.GEN_LAST) o+=nextHulls(g);
+    o+='<div class="prow"><span class="lab">'+esc(T('u_price'))+'</span>'+price(drivePrice(G),G.earth)+'</div>'+holdBtn(esc(lbl),'drive','drive',DRIVE_HOLD,'pri full','tTech',offW(w)) }
   o+=techGains(g,lvl);
   o+=sec(esc(T('u_ringNextH')),esc(fill(T('u_charted'),{n:SECTORS.length})).toUpperCase())+ringRow();
   var lim=sectorLimit(g), beyond=freeWorlds().filter(function(p){ return p.sec>lim }).length;
