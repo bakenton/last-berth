@@ -537,3 +537,14 @@ button.yr:hover,button.yr.on{border-color:var(--ln);background:var(--pan)}
 .ordb .rwf{display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center;padding:7px 10px 9px;border-top:1px solid var(--ln);font:500 12.5px var(--h);line-height:1.35;color:var(--food)}
 .ordb .rwf .rwh{font:600 9px var(--h);font-style:normal;letter-spacing:.18em;text-transform:uppercase;color:var(--mid)}
 .ordb .rwf svg{flex:none}
+/* v5.47: the gift of a milestone — a green plate with its own title and what came on dark chips, the signs in their colours */
+.toast.good.gift::before{content:none}
+.toast.gift{padding:8px 12px 10px}
+.mgp{display:flex;flex-direction:column;gap:7px;align-items:center}
+.mgp>b{display:flex;align-items:center;gap:7px;font:700 13px var(--h);letter-spacing:.1em;text-transform:uppercase}
+.mgl{display:flex;flex-wrap:wrap;justify-content:center;gap:5px}
+.mgl span{display:inline-flex;align-items:center;gap:5px;background:#0B0B0C;color:var(--ink);padding:4px 8px;font:600 14px var(--n);white-space:nowrap}
+.mgl small{font:600 9.5px var(--h);letter-spacing:.14em;text-transform:uppercase;color:var(--mid)}
+.mgl span.mgs{font:600 12.5px var(--h);white-space:normal}
+/* v5.47: with a side panel open the notes at the top stand between the panel and the objective card, over neither */
+#app.sideon #toasts:not(.at){left:calc(50% + 125px);max-width:min(560px,calc(100% - 862px))}
