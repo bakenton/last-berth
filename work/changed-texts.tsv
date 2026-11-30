@@ -396,3 +396,4 @@ MSG	needsettled	Needs {n} settled worlds — you have {r}. Every world you have 
 UI	u_stEvacOut	to evacuate {p} · {t} {yrt}	за людьми на {p} · {t} {yrt}
 UI	h_tech_f	Settle worlds — both need them. Then hold START.	Заселяйте миры — они нужны для обоих. Потом удерживайте START.
 UI	fl_gift	Gifts	
+UI	h_tech_3	Parts for the programme — the second gate: hold START and a works makes them.	

@@ -1202,7 +1202,7 @@ UI	u_nightCame	The date came from behind the door, past the last ring.
 UI	u_startHold	Hold to start the programme	
 UI	u_ordTime	{y} years left	
 UI	u_ordDone	{a} of {n}	
-MSG	driveahead	Survey ring {s} first, then the next generation.	
+MSG	driveahead	Survey up to ring {s} first, then the next generation.	
 UI	u_toSurvey	To survey	
 UI	giftRingTitle	Gift for ring {s}	
 UI	giftGenTitle	Gift for Generation {g}	

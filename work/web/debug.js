@@ -24,7 +24,7 @@ var A={
   safe:function(){ var g=G(); g.safe=!g.safe; mark('safe '+g.safe); say('safe (корабли не пропадают): '+g.safe) },
   night:function(){ revealNight(G()); mark('reveal night'); draw() },
   nightIn:function(n){ var g=G(); if(!g.night) revealNight(g); g.night=g.day+n; mark('night in '+n); draw() },
-  drive:function(){ var g=G(); g.driveLvl=(g.driveLvl||0)+1; g.gen=g.driveLvl; ensureGen(g.gen); while(SECTORS.length<Math.min(sectorLimit(g.gen),SECTORS.length+2)) openSector(g); mark('drive '+g.driveLvl); draw() },
+  drive:function(){ var g=G(); driveMark(g);   /* v5.47 (the reviewer, 30.11): the core's own step, so the mark brings its gift (was a copy by hand: no gift_gen) */ while(SECTORS.length<Math.min(sectorLimit(g.gen),SECTORS.length+2)) openSector(g); mark('drive '+g.driveLvl); draw() },
   chart:function(){ openSector(G()); mark('chart'); draw() },
   arkReady:function(){ var g=G(); if(!g.night) revealNight(g); g.driveLvl=g.arkMark; g.gen=g.driveLvl; ensureGen(g.gen); mark('ark ready'); draw() },
   hull:function(i){ var g=G(), h=HULLS[i]; if(!h) return;
