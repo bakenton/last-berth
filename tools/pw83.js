@@ -110,6 +110,8 @@ async function run(b,vp,check){
   const sv=await chartRing(p,U);
   await U.clear(); await p.waitForTimeout(200);
   const plate=await p.evaluate(()=>[...document.querySelectorAll('#toasts .toast')].map(e=>e.innerText).join('|'));
+  // the ring's gift and the opening arrive in one draw: the ship's plate goes first, the gift waits behind it
+  C('7: the ship\'s plate comes first, the ring\'s gift after it', await p.evaluate(()=>!!document.querySelector('#toasts .pa-note')&&(LNU.gifts||[]).map(g=>g.code).join()==='gift_ring'), plate+' · '+await p.evaluate(()=>JSON.stringify((LNU.gifts||[]).map(g=>g.code))));
   // with nothing to pay for, the flag is the opening's own; with a ship ring affordable that older flag stands instead
   await p.evaluate(()=>{ window._food=LN.earth.food; LN.earth.food=300; LNdraw() });
   t=await tab(p);
@@ -167,6 +169,33 @@ async function run(b,vp,check){
   await U.clear(); await quiet(p); await open(p,U); await settle(p,U); s=await screen(p);
   C('10: opened by the year with two rings — the message does not claim three', await p.evaluate(()=>SECTORS.length===2)&&/THE EMPIRE IS BIG ENOUGH/i.test(s.msg)&&!/Three rings/i.test(s.msg)&&/Her name is Hyperion/.test(s.msg), s.msg);
   await shot('8-by-year');
+  // 12 — the end of the way: the chart full (K.RING_LAST) and the drive full (K.GEN_LAST), each without the other and both
+  const edge=async(rings,lvl)=>{ await shut(p);
+    await p.evaluate(([rings,lvl])=>{ while(SECTORS.length<rings) openSector(LN); LN.driveLvl=lvl; LN.gen=lvl; ensureGen(lvl); LN.pathStep=Math.max(1,Math.min(rings-2,lvl)+1); LN.pathShipRead=1; LN.pathShipSeen=1; LNdraw() },[rings,lvl]);
+    await quiet(p); await open(p,U); await settle(p,U);
+    return Object.assign(await screen(p),await p.evaluate(()=>({follow:!!document.querySelector('#ovl .pa-next'),end:(document.querySelector('#ovl .pa-end')||{}).textContent||'',lead:!!document.querySelector('#ovl .pa-lead'),tilesN:document.querySelectorAll('#ovl .pa-tile').length}))) };
+  const K_=await p.evaluate(()=>({r:K.RING_LAST,g:K.GEN_LAST}));
+  // the order below only ever raises rings and drive
+  s=await edge(K_.r-1,K_.g-2);
+  C('12: one ring and two generations short of the end — more goals follow', s.follow&&!s.end&&s.third.dial==='0 / 2'&&/Chart ring VII\b/.test(s.ring.text), JSON.stringify([s.ring.text,s.gen.text,s.third.text]));
+  s=await edge(K_.r,K_.g-2);
+  C('12: the last ring charted, two generations short — the ring box done, a goal still follows', s.ring.tick&&/Ring VII charted/.test(s.ring.text)&&s.third.dial==='1 / 2'&&s.follow&&!s.end, JSON.stringify([s.ring.text,s.gen.text,s.third.text]));
+  s=await edge(K_.r,K_.g-1);
+  C('12: the chart full, the last generation to go — 1 / 2, no promise of more, only its gift', /All rings charted/i.test(s.ring.text)&&s.ring.tick&&/Generation VII\b/.test(s.gen.text)&&!s.gen.tick&&s.third.dial==='1 / 2'&&/one done, one to go/i.test(s.link)&&!s.follow&&!/NEW GOALS FOLLOW/i.test(s.all)&&s.tilesN===3, JSON.stringify([s.ring.text,s.gen.text,s.third.text,s.link]));
+  s=await edge(K_.r,K_.g);
+  C('12: both full — 2 / 2, no gifts to come, one quiet line, no note on the bracket', s.third.dial==='2 / 2'&&s.ring.tick&&s.gen.tick&&!s.follow&&!s.lead&&s.tilesN===0&&/every generation reached/i.test(s.end)&&!s.link&&!/NEW GOALS FOLLOW|What this step gives|one to go/i.test(s.all)&&!/\bark\b|escape|night/i.test(s.all)&&!s.clipped.length&&s.scroll<=1, JSON.stringify([s.third.text,s.link,s.end,s.clipped,s.scroll]));
+  await shot('9-end');
+  // the drive full first, the last ring still to chart
+  await U.start('en',33); await U.pause(); await quiet(p);
+  await p.evaluate(()=>{ LN.arkOpen=1; LN.nightSeen=true; LN.arkMark=3 });
+  s=await edge(K_.r-1,K_.g);
+  C('12: the drive full, the last ring to chart — 1 / 2, no promise of more', s.third.dial==='1 / 2'&&/Chart ring VII\b/.test(s.ring.text)&&s.gen.tick&&!s.follow&&!s.end, JSON.stringify([s.ring.text,s.gen.text,s.third.text]));
+  // 13 — the note «a ship ring can be paid»: its button opens the ship window
+  await U.start('en',33); await U.pause(); await quiet(p);
+  await p.evaluate(()=>{ LN.arkOpen=1; LN.day=Math.max(1,LN.day); LN.nightSeen=true; LN.arkMark=3; LN.sig={hub:1,drive:1}; LNU.ringNoted=99; GOD.maxAll(); LNdraw() });
+  for(let i=0;i<4&&!(await p.isVisible('#noteL [data-act="notego"][data-v="ark"]'));i++){ if(await p.isVisible('#noteL [data-act="noteok"]')) await U.tap('#noteL [data-act="noteok"]'); else await p.waitForTimeout(200) }
+  await U.tap('#noteL [data-act="notego"][data-v="ark"]'); await p.waitForTimeout(150);
+  C('13: the note\'s button opens the ship window, no empty side panel', await p.evaluate(()=>LNU.win==='ark'&&!LNU.tab&&!!document.querySelector('#ovl .win.wide .hold')&&!document.getElementById('side').classList.contains('on')), await p.evaluate(()=>JSON.stringify({w:LNU.win,t:LNU.tab})));
   C('11: no page errors', !p.errs.length, p.errs.join(' | '));
   if(!check) ok('11: the states ran at '+tag+' with no page errors', !p.errs.length, p.errs.join(' | '));
   await p.close() }

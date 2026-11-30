@@ -611,6 +611,7 @@ button.yr:hover,button.yr.on{border-color:var(--ln);background:var(--pan)}
 .pa-third{flex:1.3;min-width:0;display:flex;flex-direction:column;padding:12px 14px 14px;margin-top:38px;background:var(--pan);border:1px solid var(--mid)}
 .pa-third h3{margin:0;font:700 15px/1.35 var(--h);letter-spacing:.14em;text-align:center;text-transform:uppercase}
 .pa-lead{margin:4px 0;text-align:center;color:var(--mid);font-size:12.5px}
+.pa-end{margin:0 12px;text-align:center;color:var(--mid);font-size:13.5px}   /* the end of the way */
 .pa-dial{display:block;width:128px;height:128px;margin:4px auto 10px;flex:0 1 128px;min-height:70px}
 .pa-dbg{fill:none;stroke:var(--ln);stroke-width:12}.pa-dfg{fill:none;stroke:var(--ppl);stroke-width:12}
 .pa-dial text{font:700 24px var(--n);fill:var(--ink);text-anchor:middle}

@@ -536,7 +536,7 @@ function voiceWatch(){
       /* v4.14: {fy} is a whole sentence — a year at this pace, or why there is no year yet */
       var fy0= f0.st==='ok' ? fill(T('fyOk'),{y:f0.y}) : fill(T('fyNone'),{w: f0.st==='settled'?fill(T('arkdReach'),{n:f0.n,r:f0.r}):(f0.st==='host'?fill(T('arkdHost'),{n:K.DRIVE_POP}):T('arkdStall'))});
       voice('night_dated','role_sci',{y:d.y,g:roman(G.arkMark),fy:fy0},{force:true,day:e.day,seq:e.seq}) }
-    else if(e.code==='night_known'){ (U.gifts=U.gifts||[]).push({code:'ship'});   // PATH: the ship is opened — one plate, after whatever window stands (giftFlush)
+    else if(e.code==='night_known'){ (U.gifts=U.gifts||[]).unshift({code:'ship'});   // PATH: the ship is opened — one plate, after whatever window stands (giftFlush), ahead of a ring's gift still waiting
       voice('night_known','role_sci',{r:roman(K.RING_LAST-1),g:roman(G.arkMark)},{force:true,day:e.day,seq:e.seq}) }   // v5.41
     else if(e.code==='door_opened') voice('door_opened','role_sci',{y:d.y,r:d.r,d:d.d},{force:true,day:e.day,seq:e.seq});
     else if(e.code==='ark_drive') voice('ark_drive','role_sci',{g:roman(d.g),w:d.w,y:d.y},{force:true,day:e.day,seq:e.seq});
@@ -1505,10 +1505,13 @@ function pathShip(){ return !!G&&nightKnown(G)&&can('ark') }
 function pathModel(){ var rings=SECTORS.length, lvl=G.driveLvl||0, step=Math.max(1,Math.min(rings-2,lvl)+1), r=step+2, g=step+1;
   var worlds=settledCount(G), host=0; for(var k in G.colonies){ if(planet(k).kind==='works') host=Math.max(host,Math.floor(G.colonies[k].pop)) }
   var m={step:step,r:r,g:g,rings:rings,lvl:lvl,ship:pathShip(),worlds:worlds,host:host,
-    ringNone:r>K.RING_LAST, ringDone:rings>=r, genDone:lvl>=g-1};
+    ringNone:r>K.RING_LAST, ringDone:rings>=r||r>K.RING_LAST, genDone:lvl>=g-1};   // no ring past the last: that goal counts as done
+  m.end=m.ringDone&&m.genDone;   // both done and the step did not move on — only at the very end of the way
+  /* is anything left after this pair? a ring past it that is not charted, or a generation past it that is not reached */
+  m.more=K.RING_LAST>Math.max(r,rings)||K.GEN_LAST>Math.max(g-1,lvl);
   /* which must come first, as the rule stands: driveAhead() — 0, or the ring to chart before the next mark */
   var ahead=(m.genDone||G.drive||hackWait(G,'drive'))?0:driveAhead(G);
-  m.locked=ahead>0&&!m.ringDone&&!m.ringNone; m.after=ahead?roman(ahead-1):'';
+  m.locked=ahead>0&&!m.ringDone; m.after=ahead?roman(ahead-1):'';
   return m }
 /* the gifts of a pair: [{k:'metal'|'fuel'|'hull', n}] — a resource not met yet is left out */
 function pathGiftList(due,hulls){ var out=[]; ['metal','fuel'].forEach(function(r){ if(due[r]>0&&can(r)) out.push({k:r,n:due[r]}) }); if(hulls) out.push({k:'hull',n:hulls}); return out }
@@ -1550,12 +1553,15 @@ function pathGenCard(m){ var small=T('pa_nextGen'), title=fill(T('pa_gen'),{g:ro
   var list='<ul class="pa-nd">'+pathNeed('pa_worlds','tWorlds',m.worlds,driveReachFor(G))+pathNeed('pa_host','works',m.host,K.DRIVE_POP)+'</ul>';
   if(m.locked) return '<div class="pa-card pa-locked" data-card="gen"><small>'+esc(small)+'</small><h3>'+esc(title)+'</h3><div class="pa-lock">'+esc(fill(T('pa_after'),{r:m.after}))+'</div>'+list+'<div class="pa-fill"></div>'+pathGives('pa_gives',pathGenGift(m.g))+'</div>';
   return '<div class="pa-card pa-open" data-card="gen"><small>'+esc(small)+'</small><h3>'+esc(title)+'</h3>'+list+'<div class="pa-fill"></div>'+pathStateHtml(pathGenState())+'<div class="pa-fill"></div>'+pathGives('pa_gives',pathGenGift(m.g))+pathGo('gen')+'</div>' }
-/* the third box: what comes after — the two goals counted, what the step gives, and that new goals follow */
+/* the third box: what comes after — the two goals counted, what the step gives, and that new goals follow. At the end of the way
+   (both done) no gifts to come and no promise of more: one quiet line */
 function pathThird(m){ var n=(m.ringDone?1:0)+(m.genDone?1:0), r=52, len=2*Math.PI*r;
   var dial='<svg class="pa-dial" viewBox="0 0 128 128" aria-hidden="true"><circle cx="64" cy="64" r="'+r+'" class="pa-dbg"/>'+
     (n?'<circle cx="64" cy="64" r="'+r+'" class="pa-dfg" stroke-dasharray="'+(len*n/2).toFixed(1)+' '+len.toFixed(1)+'" transform="rotate(-90 64 64)"/>':'')+'<text x="64" y="72">'+n+' / 2</text></svg>';
+  var box='<div class="pa-third"><h3>'+esc(T('pa_develop'))+'</h3>';
+  if(m.end) return box+'<div class="pa-fill"></div>'+dial+'<p class="pa-end">'+esc(T('pa_allDone'))+'</p><div class="pa-fill"></div></div>';
   var tiles=pathPairGift(m.r,m.g).map(function(x){ return '<div class="pa-tile" data-pay="'+x.k+'" data-n="'+x.n+'">'+pathIc(x.k,26)+'<b>'+(x.k==='hull'?'':'+')+num(x.n)+'</b><span>'+esc(x.k==='hull'?T(x.n===1?'pa_hull1':'pa_hulls'):T(x.k).toLowerCase())+'</span></div>' }).join('');
-  return '<div class="pa-third"><h3>'+esc(T('pa_develop'))+'</h3><p class="pa-lead">'+esc(T('pa_stepGives'))+'</p>'+dial+'<div class="pa-tiles">'+tiles+'</div><div class="pa-fill"></div><div class="pa-next">'+esc(T('pa_follow'))+'</div></div>' }
+  return box+'<p class="pa-lead">'+esc(T('pa_stepGives'))+'</p>'+dial+'<div class="pa-tiles">'+tiles+'</div><div class="pa-fill"></div>'+(m.more?'<div class="pa-next">'+esc(T('pa_follow'))+'</div>':'')+'</div>' }
 /* the ship's own column: HELM's word until the player has been to her, then the hive in small and what the next ring gives */
 function pathHive(paid,cv){ var N=paid+1, rc=Math.max(N+2,4), r=118/(rc*1.75), cx=130, cy=130;
   var at=function(q,rr){ return [cx+r*1.5*q,cy+r*HIVE_S3*(rr+q/2)] }, out='<polygon class="h core" points="'+hivePts(cx,cy,r-1)+'"/>';
@@ -1582,9 +1588,9 @@ function pathTrail(m){ var rows=[{name:T('pa_start'),sub:T('pa_startSub'),gift:[
   for(l=m.g;l<=m.lvl;l++) rows.push({name:fill(T('pa_gen'),{g:roman(l)}),sub:T('pa_aheadRing'),gift:pathGenGift(l+1)});
   for(y=m.r+1;y<=m.rings;y++) rows.push({name:fill(T('pa_ring'),{r:roman(y-1)}),sub:T('pa_aheadGen'),gift:pathRingGift(y)});
   return '<div class="pa-trail"><small>'+esc(T('pa_soFar'))+'</small><ul>'+rows.map(function(t){ return '<li><i></i><b>'+esc(t.name)+'</b>'+(t.sub?'<span>'+esc(t.sub)+'</span>':'')+(t.gift.length?'<span>'+pathChips(t.gift)+'</span>':'')+'</li>' }).join('')+'</ul></div>' }
-function winPath(){ var m=pathModel(), done=(m.ringDone||m.ringNone)||m.genDone;
-  var note=m.locked?fill(T('pa_ringFirst'),{r:roman(m.r-1)}):T(done?'pa_oneLeft':'pa_either');
-  var goals='<div class="pa-goals"><div class="pa-brk"><span>'+esc(T('pa_goals'))+'</span><em class="'+(m.locked?'pa-must':'')+'">'+esc(note)+'</em></div><div class="pa-pair">'+pathRingCard(m)+(m.locked?'<div class="pa-then" aria-hidden="true">›</div>':'')+pathGenCard(m)+'</div></div>';
+function winPath(){ var m=pathModel(), done=m.ringDone||m.genDone;
+  var note=m.end?'':(m.locked?fill(T('pa_ringFirst'),{r:roman(m.r-1)}):T(done?'pa_oneLeft':'pa_either'));
+  var goals='<div class="pa-goals"><div class="pa-brk"><span>'+esc(T('pa_goals'))+'</span>'+(note?'<em class="'+(m.locked?'pa-must':'')+'">'+esc(note)+'</em>':'')+'</div><div class="pa-pair">'+pathRingCard(m)+(m.locked?'<div class="pa-then" aria-hidden="true">›</div>':'')+pathGenCard(m)+'</div></div>';
   return '<div class="win path'+(m.ship?' pa-has':'')+'" data-step="'+m.step+'">'+head(esc(T(m.ship?'u_tabShip':'u_tabPath').toUpperCase()),esc(T('u_timePaused')),ic(m.ship?'tShip':'tPath',18,m.ship?C.ark:C.ink),null)+
     '<div class="bd"><div class="pa-stack">'+pathWhere(m)+'<div class="pa-row">'+(m.ship?pathShipBox():'')+goals+'<div class="pa-arrow"><u></u></div>'+pathThird(m)+'</div>'+pathTrail(m)+'</div></div></div>' }
 
@@ -2848,7 +2854,7 @@ function doAct(a,b){
   else if(a==='noteok') U.notes.shift();
   else if(a==='gotech'){ goalPress('tab','tech'); noteClear(); U.win=null; U.pop=null; U.help=null; U.tab='tech'; U.ttab='over'; U.paused=true; SFX.play('tab') }   // v5.47: from the refusal plate; pinned like notego
   else if(a==='gosurvey'){ noteClear(); U.win=null; U.pop=null; U.help=null; U.tab='tech'; U.ttab='over'; U.focus='#side [data-act="survey"]'; SFX.play('tab') }   // v5.47: to the survey the drive waits for, lit
-  else if(a==='notego'){ U.notes.shift(); U.win=null; U.tab=v||null; if(U.tab) U.paused=true }   // v4.50 (Claude's playtest 04.11): a side tab does not hold the clock — the note's way there pins the pause (~80 years lost at 4×)
+  else if(a==='notego'){ U.notes.shift(); if(v==='ark'){ U.tab=null; U.win='ark' } else { U.win=null; U.tab=v||null; if(U.tab) U.paused=true } }   // v4.50 (Claude's playtest 04.11): a side tab does not hold the clock — the note's way there pins the pause (~80 years lost at 4×). The ark is a window, not a tab: it holds the clock itself
   else if(a==='pfok') U.pf=null;
   else if(a==='ltr'){ var lid=+v, lt=letterById(lid); if(lt){ lt.read=true; if(U.ltOpen===lid){ U.ltOpen=null; U.strips=(U.strips||[]).filter(function(s){ return s.id!==lid }) } else U.ltOpen=lid } }
   else if(a==='ordgen'){ var og=v.split(':'); U.ordSel=U.ordSel||{}; U.ordSel[og[0]]=+og[1] }
