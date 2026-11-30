@@ -355,7 +355,7 @@ var K={
      inherited. Lifted worlds get an epitaph, the ark and the famine get a last entry.
      No characters, no dialogue — the log is the story. */
   SHIFT_YEARS:80,
-  ORDER_YEARS:60, ORDER_DELIVER:1.25, ORDER_PEOPLE:0.5, ORDER_RW_MIN:{metal:100,fuel:50,parts:30},   // v5.44 (Nikita 19.11, p.8): a pile of a resource as a reward — what a hauler of the yards' generation costs in it, but not less than this; v5.37 (p.13): an order of the shift is done in this many years; a delivery asks this much over what came the shift before; people as a reward — this share of the next ring's survey party
+  ORDER_YEARS:100, ORDER_DELIVER:1.25,   /* v5.47 (Nikita 30.11: «60 years seems short», then «100 years»): was 60; now longer than a shift (SHIFT_YEARS 80), so an order still running at the next shift gets no new offer there */ ORDER_PEOPLE:0.5, ORDER_RW_MIN:{metal:100,fuel:50,parts:30},   // v5.44 (Nikita 19.11, p.8): a pile of a resource as a reward — what a hauler of the yards' generation costs in it, but not less than this; v5.37 (p.13): an order of the shift is done in this many years; a delivery asks this much over what came the shift before; people as a reward — this share of the next ring's survey party
   /* v5.10 (design/ARK.md 2g, Nikita 10.11): the ark is a hive of waking capsules, bought ring by ring. Ring k holds ARK_RING*k
      capsules (600, 1 200, 1 800...). v5.44 (Nikita 19.11: «5 кольцо ковчега чот гига супер мега дорого», then «Цены понизить. Потолок 50 тысяч
      любого ресурса, считай», «Сделай прогрессию плавнее»): the price is set per RING, not per capsule — ARK_PRICE.food / .metal, ring I first;
