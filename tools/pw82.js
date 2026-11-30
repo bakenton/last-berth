@@ -70,11 +70,11 @@ const toasts=p=>p.evaluate(()=>[...document.querySelectorAll('#toasts .toast')].
   await p.screenshot({path:SHOTS+'/survey-price-1440.png'});
   if(S.sv==='ok'){
     const e0=await p.evaluate(()=>({m:LN.earth.metal,f:LN.earth.food,u:LN.earth.fuel}));
-    // v5.47 (30.11): the ring gives back a gift — the metal and fuel of K.MILE_RING haulers of the yards' generation (mileGift)
-    const gf=await p.evaluate(()=>{ const h=HULLS[currentHull(LN,'hauler')]; return {m:Math.round(K.MILE_RING*h.metal),u:Math.round(K.MILE_RING*h.fuel)} });
+    // v5.47 (30.11): the ring gives back a gift — K.MILE_RING of the survey's own metal and fuel (mileGift); the food stays paid
+    const gf={m:Math.round(await p.evaluate(()=>K.MILE_RING)*S.c.metal),u:Math.round(await p.evaluate(()=>K.MILE_RING)*S.c.fuel)};
     await U.tap('#side [data-act="survey"]'); await p.waitForTimeout(300);
     const e1=await p.evaluate(()=>({m:LN.earth.metal,f:LN.earth.food,u:LN.earth.fuel,n:SECTORS.length}));
-    ok('5: a click on Survey pays the table price, less the ring gift', e1.n===S.n+1&&e0.f-e1.f>=S.c.food&&e0.f-e1.f<=S.c.food+300&&e0.m-e1.m>=S.c.metal-gf.m&&e0.m-e1.m<S.c.metal&&e0.u-e1.u>=S.c.fuel-gf.u&&e0.u-e1.u<S.c.fuel, JSON.stringify({e0,e1,c:S.c,gf}));
+    ok('5: a click on Survey pays the table price, less the ring gift', e1.n===S.n+1&&e0.f-e1.f>=S.c.food&&e0.f-e1.f<=S.c.food+300&&Math.abs((e0.m-e1.m)-(S.c.metal-gf.m))<=100&&Math.abs((e0.u-e1.u)-(S.c.fuel-gf.u))<=70&&gf.m>0&&gf.u>0, JSON.stringify({e0,e1,c:S.c,gf}));
   } else ok('5: survey could be pressed (gate)', false, JSON.stringify(S));
   // 6 — phone
   const q=await UI.newPage(b,{vp:{width:390,height:844}}); const V=UI.ui(q);

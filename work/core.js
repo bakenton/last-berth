@@ -109,7 +109,7 @@ function survey(G){
   var i=openSector(G);
   G.pauseNow=true;
   log(G,'surveyed',{s:secName(i)});
-  var mg=mileGift(G,K.MILE_RING);   // v5.47 (Nikita 30.11): the gift for the ring, after its price is paid
+  var mg=mileGift(G,c,K.MILE_RING);   // v5.47 (Nikita 30.11): the gift for the ring, after its price is paid — the survey's own metal and fuel back
   if(mg.metal||mg.fuel) log(G,'gift_ring',{s:secName(i),m:mg.metal,f:mg.fuel});
   if(i===5) log(G,'old_night',{});
   return 'ok';
@@ -414,9 +414,9 @@ var K={
   RARE_CHANCE:0.6, RARE_FOLK:0.6, RARE_CORE:0.25,   // v5.35 (p.17): a ring holds a second rare find with this chance; survivors — this share of the next ring's survey party; an engine core — this share of the next drive mark's work
   GIFT_SHARE:0.8,      // v5.27 (Nikita 13.11: «Да, 80%»): a world settled for the first time gives Earth this share of what charting the NEXT ring costs, in parts and in fuel (giftFor)
   GIFT_FUEL_RINGS:2,   // ...fuel only from the worlds of the first rings (I–II): further out Earth's stock outgrows it, parts stay short the whole run (bots 13.11, design/START.md)
-  MILE_RING:1,         // v5.47 (Nikita 30.11: «i wanna receive anything when i reach new ring, new engine gen and etc… there are duty without sweet thing», «resources and next gen ship»): a ring charted gives Earth the metal and fuel of this many haulers of the yards' generation (mileGift)
-  MILE_GEN:1,          // v5.47 (Nikita 30.11): a drive mark gives the same pile, counted at the NEW generation's hauler
-  MILE_GEN_HULLS:1,    // v5.47 (Nikita 30.11): ...and this many free haulers of the new generation, with crews, idle at Earth
+  MILE_RING:1,         // v5.47 (Nikita 30.11: «i wanna receive anything when i reach new ring, new engine gen and etc… there are duty without sweet thing», «resources and next gen ship»; later «reward … must be big like a sum what you paid for or more»): a ring charted gives Earth back this share of the survey's metal and fuel (not the food, not the people) — mileGift
+  MILE_GEN:1,          // v5.47 (Nikita 30.11): a drive mark gives back this share of the programme's launch price (metal and fuel)
+  MILE_GEN_HULLS:2,    // v5.47 (Nikita 30.11): ...and this many free haulers of the new generation, with crews, idle at Earth (was 1 until the «big like a sum» word)
   DEAD_DAYS:260,       // days of famine before the home world is finished
   DRIVE_STEP:1.55,     // each drive mark cuts crossing times again
   /* v4.2 (Nikita's run 820909096: "13k for a freighter is unreachable"): metal cost used to grow x3.2 a
@@ -743,12 +743,14 @@ function giftFor(G,pid){
   if(p.sec<K.GIFT_FUEL_RINGS&&isOpen(G,'fuel')){ g.fuel=Math.round(K.GIFT_SHARE*c.fuel); n++ }
   return n?g:null }
 /* v5.47 (Nikita 30.11: «i wanna receive anything when i reach new ring, new engine gen and etc. Need gifts for doing this… there are duty
-   without sweet thing»; «resources and next gen ship»): the gift of a milestone — the metal and fuel of mult haulers of the yards'
-   generation (the courier's price if there is no hauler), straight into Earth's stores. Like giftFor it never gives a resource the player
-   has not met, and it opens nothing. Booked as the '.gift' article. Returns {metal, fuel} — what really came */
-function mileHull(G){ var hi=currentHull(G,'hauler'); return hi===null?currentHull(G,'courier'):hi }
-function mileGift(G,mult){ var hi=mileHull(G), h=hi===null?null:HULLS[hi], got={metal:0,fuel:0};
-  ['metal','fuel'].forEach(function(r){ if(!h||!isOpen(G,r)) return; var n=Math.round(mult*(h[r]||0)); if(!(n>0)) return;
+   without sweet thing»; «resources and next gen ship»): the gift of a milestone — metal and fuel straight into Earth's stores. Like
+   giftFor it never gives a resource the player has not met, and it opens nothing. Booked as the '.gift' article. Returns {metal, fuel} —
+   what really came */
+/* v5.47, later the same day (Nikita 30.11: «I want that reward for new ring and next gen must be big like a sum what you paid for or more»;
+   to «the metal and fuel you paid come back, not the food» — «okay. Need to test»): the pile is no longer a hauler's price — it is the
+   metal and fuel just PAID for the milestone (paid: the survey's cost, the programme's launch), times mult */
+function mileGift(G,paid,mult){ var got={metal:0,fuel:0};
+  ['metal','fuel'].forEach(function(r){ if(!paid||!isOpen(G,r)) return; var n=Math.round(mult*(paid[r]||0)); if(!(n>0)) return;
     G.earth[r]+=n; fl(G,r+'.gift',n); got[r]=n });
   return got }
 function settledCount(G){ var seen=G.settled||{}, n=0, k; for(k in seen) n++; for(k in G.colonies) if(!seen[k]) n++; return n }
@@ -1429,8 +1431,8 @@ function search(G,shipId,missId){
 /* the drive programme is repeatable: every mark cuts crossings and signal lag
    again, costs more parts than the last, and demands more reach. There is no
    final mark, which is where the endless half of the progression lives. */
-function drivePrice(G){   // v5.45: metal and fuel of launching the next generation — only of what the player has already opened
-  var l=Math.min(G.driveLvl||0,K.DRIVE_PRICE.metal.length-1), c={};
+function drivePrice(G,lvl){   // v5.45: metal and fuel of launching the next generation — only of what the player has already opened; v5.47: lvl — the price of another mark (the gift's fallback)
+  var l=Math.min(lvl===undefined?(G.driveLvl||0):Math.max(0,lvl),K.DRIVE_PRICE.metal.length-1), c={};
   if(isOpen(G,'metal')) c.metal=K.DRIVE_PRICE.metal[l];
   if(isOpen(G,'fuel')) c.fuel=K.DRIVE_PRICE.fuel[l];
   return c }
@@ -1449,6 +1451,7 @@ function startDrive(G){   // v5.44 (Nikita 19.11, p.17): the programme is the em
   if(dp.fuel&&G.earth.fuel<dp.fuel) return 'fuel';
   if(dp.metal){ G.earth.metal-=dp.metal; fl(G,'metal.drive',-dp.metal) }
   if(dp.fuel){ G.earth.fuel-=dp.fuel; fl(G,'fuel.drive',-dp.fuel) }
+  G.drivePaid={metal:dp.metal||0,fuel:dp.fuel||0};   // v5.47: what this launch really cost — the mark's gift gives it back (driveMark)
   G.drive=1; G.driveWork=G.driveBank||0; G.driveBank=0;   // v5.35: an engine core found on a world waits for the programme
   for(var wk in G.colonies){ if(planet(wk).kind==='works'){
     fl(G,'s.parts.drive',-(G.colonies[wk].store.parts||0)); G.driveWork+=(G.colonies[wk].store.parts||0); G.colonies[wk].store.parts=0 } }
@@ -1469,7 +1472,7 @@ function driveMark(G){
   /* v5.47 (Nikita 30.11, «resources and next gen ship»): the gift of a new generation. Here, not in driveDone: with the hack gate on the
      mark takes hold only at hackWin, so both paths give it once */
   var gh=[], mi, gs; for(mi=0;mi<K.MILE_GEN_HULLS;mi++){ gs=giveHull(G,'hauler')||giveHull(G,'courier'); if(gs) gh.push(gs) }
-  var mg=mileGift(G,K.MILE_GEN);
+  var mg=mileGift(G,G.drivePaid||drivePrice(G,G.driveLvl-1),K.MILE_GEN); G.drivePaid=null;   // an old save in mid-programme, or the debug button: the table price of this mark
   if(gh.length||mg.metal||mg.fuel) log(G,'gift_gen',{g:G.gen,c:gh.length?shipClass(gh[0]):'',n:gh.length?gh[0].id:0,k:gh.length,m:mg.metal,f:mg.fuel});
   if(G.arkMark!==null&&G.arkMark!==undefined&&G.driveLvl>=G.arkMark)
     log(G,'ark_drive',{g:G.driveLvl,w:Math.round(arkWake(G)*100),y:G.night});

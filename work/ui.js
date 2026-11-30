@@ -270,11 +270,13 @@ function giftFly(pid,g){ var ks=giftKeys(g); if(!ks.length||U.ff) return;
 var GIFT_MS=9000;
 function giftRes(d){ return ['metal','fuel'].filter(function(k){ return d[k==='metal'?'m':'f']>0 }).map(function(k){ return {k:k,n:d[k==='metal'?'m':'f']} }) }
 function giftWords(d){ var l=giftRes(d).map(function(r){ return num(r.n)+' '+T(r.k).toLowerCase() });
-  if(d.k>0&&d.c) l.unshift(fill(T('giftHullLog'),{c:T(d.c).toLowerCase(),n:d.n}));
+  if(d.k>0&&d.c) l.unshift(giftHullTxt(d,1));
   return l.join(', ') }
+function giftHullTxt(d,inLog){ var c=T(d.c).toLowerCase();   // v5.47: a mark gives K.MILE_GEN_HULLS ships — two and more are counted, one is named by its number
+  return d.k>1?fill(T(inLog?'giftHullsLog':'giftHulls'),{k:d.k,c:c}):fill(T(inLog?'giftHullLog':'giftHull'),{c:c,n:d.n}) }
 function giftHtml(g){ var d=g.d, ring=g.code==='gift_ring';
   return '<div class="mgp" data-gift="'+g.code+'"><b>'+HEXI+esc(ring?fill(T('giftRingTitle'),{s:d.s}):fill(T('giftGenTitle'),{g:roman(d.g)}))+'</b><div class="mgl">'+
-    (!ring&&d.k>0&&d.c?'<span class="mgs">'+shipIc(d.c,26)+esc(fill(T('giftHull'),{c:T(d.c).toLowerCase(),n:d.n}))+'</span>':'')+
+    (!ring&&d.k>0&&d.c?'<span class="mgs">'+shipIc(d.c,26)+esc(giftHullTxt(d))+'</span>':'')+
     giftRes(d).map(function(r){ return '<span data-g="'+r.k+'">'+resIc(r.k,15)+'+'+num(r.n)+'<small>'+esc(T(r.k))+'</small></span>' }).join('')+'</div></div>' }
 function giftFlush(){ var q=U.gifts; if(!q||!q.length||!G||G.over) return;
   if(bigKind()||U.pf||U.menu||hackOn()||(U.tut&&U.tut.msg)||Date.now()<(U.giftBusy||0)) return;   // a window or the helper first; one gift at a time

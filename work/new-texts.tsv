@@ -1210,3 +1210,5 @@ UI	giftHull	A free {c}, no. {n}, crew aboard, at Earth
 UI	giftHullLog	a free {c} (no. {n})	
 LOG	gift_ring	{s}: a gift for the new ring — {r}.	
 LOG	gift_gen	A gift for Generation {g}: {r}.	
+UI	giftHulls	{k} free ships, class {c}, crews aboard, at Earth	
+UI	giftHullsLog	{k} free ships ({c})	

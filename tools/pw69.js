@@ -137,7 +137,7 @@ const out=[]; const ok=(n,c,x)=>{ if(!BEFORE) out.push((c?'PASS ':'FAIL ')+n+(x!
       ok('4: the next mark ahead of the chart — the button is refused with driveahead, no warning box above it', d.why==='driveahead'&&!/ahead of the chart/i.test(d.a), JSON.stringify(d));
       await U.tap('.side [data-act="drive"]'); await p.waitForTimeout(250);
       const pl=await p.evaluate(()=>({t:(document.querySelector('#toasts .toast')||{}).innerText||'', go:!!document.querySelector('#toasts [data-act="gosurvey"]'), drive:!!LN.drive}));
-      ok('4: a press answers at once: survey that ring first, with the way to it', pl.t.indexOf(d.ring)>=0&&/survey ring/i.test(pl.t)&&pl.go&&!pl.drive, JSON.stringify(pl));
+      ok('4: a press answers at once: survey that ring first, with the way to it', pl.t.indexOf(d.ring)>=0&&/survey up to ring/i.test(pl.t)&&pl.go&&!pl.drive, JSON.stringify(pl));
       const d2=await p.evaluate(()=>{ LN.driveLvl=1; LN.gen=1; LNdraw(); return driveAhead(LN) });
       ok('4: the marks the packages open with (I, II) are never ahead', d2===0, d2);
       ok('4: no page errors', !p.errs.length, p.errs.join(' | ')) }
