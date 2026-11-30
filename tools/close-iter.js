@@ -1,14 +1,14 @@
 /* LAST BERTH — механическая часть закрытия итерации (CLAUDE.md, шаги 6–8). Notion сюда не входит — это руками, по чек-листу в конце вывода.
    node tools/close-iter.js check           что из ритуала не сделано (по умолчанию)
    node tools/close-iter.js bump 4.25       v:'..' в work/core.js
-   node tools/close-iter.js ship            work/page.html → play/LAST-BERTH-vX.YY.html (не затирает отличающийся файл без --force)
+   node tools/close-iter.js ship            work/page.html → play/V<мажор>/LAST-BERTH-vX.YY.html, напр. play/V5/ (Никита 30.11: не в корень play/; не затирает отличающийся файл без --force)
    Коммит и запись в Notion не делает. Файлы читает/пишет побайтно (CRLF не трогает). */
 const fs=require('fs'), path=require('path'), cp=require('child_process');
 const LB=path.resolve(__dirname,'..'), P=(...a)=>path.join(LB,...a);
 const [cmd='check',arg]=process.argv.slice(2).filter(a=>!a.startsWith('--')), FORCE=process.argv.includes('--force');
 const core=fs.readFileSync(P('work','core.js'),'utf8');
 const vm=core.match(/\bv:'(\d+\.\d+)'/); if(!vm){ console.log('FAIL: v:\'x.yy\' не найден в work/core.js'); process.exit(1) }
-const V=vm[1], playFile=P('play','LAST-BERTH-v'+V+'.html'), page=P('work','page.html');
+const V=vm[1], VDIR='V'+V.split('.')[0], playFile=P('play',VDIR,'LAST-BERTH-v'+V+'.html'), page=P('work','page.html');
 
 if(cmd==='bump'){
   if(!/^\d+\.\d+$/.test(arg||'')){ console.log('usage: bump 4.25'); process.exit(2) }
@@ -18,14 +18,14 @@ if(cmd==='bump'){
 if(cmd==='ship'){
   if(!fs.existsSync(page)){ console.log('FAIL: нет work/page.html — сначала сборка'); process.exit(1) }
   if(fs.existsSync(playFile)&&!fs.readFileSync(playFile).equals(fs.readFileSync(page))&&!FORCE){ console.log('FAIL: '+path.basename(playFile)+' уже есть и отличается — это выпущенная версия; бампни версию или --force'); process.exit(1) }
-  fs.copyFileSync(page,playFile); console.log('ok: '+path.relative(LB,playFile)); process.exit(0)
+  fs.mkdirSync(path.dirname(playFile),{recursive:true}); fs.copyFileSync(page,playFile); console.log('ok: '+path.relative(LB,playFile)); process.exit(0)
 }
 
 // check
 const res=[], ok=(c,m)=>res.push([c,m]);
 const mt=f=>fs.existsSync(f)?fs.statSync(f).mtimeMs:0;
 ok(mt(page)>=Math.max(mt(P('work','core.js')),mt(P('work','ui.js'))),'work/page.html собрана после последней правки core/ui (иначе: cd work && py -3 ../tools/build.py)');
-ok(fs.existsSync(playFile)&&fs.readFileSync(playFile).equals(fs.readFileSync(page)),'play/LAST-BERTH-v'+V+'.html есть и совпадает с work/page.html (ship)');
+ok(fs.existsSync(playFile)&&fs.readFileSync(playFile).equals(fs.readFileSync(page)),'play/'+VDIR+'/LAST-BERTH-v'+V+'.html есть и совпадает с work/page.html (ship)');
 const cl=fs.readFileSync(P('CHANGELOG.md'),'utf8');
 ok(new RegExp('^## v'+V.replace('.','\\.')+'\\b','m').test(cl),'CHANGELOG.md: есть раздел «## v'+V+' …»');
 const ho=fs.readFileSync(P('HANDOFF.md'),'utf8'), hl=ho.split(/\r?\n/).filter(l=>l.trim()).length;

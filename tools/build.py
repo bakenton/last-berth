@@ -176,17 +176,19 @@ patch('.pile-take{position:absolute;left:0;top:0;bottom:0;background:var(--red);
 m=re.search(r'(<script type="application/json" id="lb-texts" data-url="[^"]*">)(.*?)(</script>)',s,re.S)
 rows=json.loads(m.group(2)); byid={r[0]+'.'+r[1]:r for r in rows}
 ph=lambda t:sorted(re.findall(r'\{\w+\}',t))
-def tsv(p): return [l.rstrip('\n').split('\t')[:4] for l in open(p,encoding='utf-8',newline='') if l.strip()] if os.path.exists(p) else []
+# Nikita 30.11: «delete all russian lines / only eng in game» — a row may come without RU (3 cells, or an empty 4th): the RU cell
+# is then left empty and only the EN is checked. Old rows keep their RU; where a row has one, the placeholders must still match.
+def tsv(p): return [(l.rstrip('\r\n').split('\t')+[''])[:4] for l in open(p,encoding='utf-8',newline='') if l.strip()] if os.path.exists(p) else []
 added=skipped=changed=0
 for r in tsv('new-texts.tsv'):
-    assert len(r)==4,r; assert ph(r[2])==ph(r[3]),'placeholders differ: '+r[1]
+    assert len(r)==4,r; assert r[2],'empty EN: '+r[1]; assert not r[3] or ph(r[2])==ph(r[3]),'placeholders differ: '+r[1]
     k=r[0]+'.'+r[1]
     if k in byid:
         if byid[k][2:4]==r[2:4]: skipped+=1; continue
         raise SystemExit('already in build with different text (put it in changed-texts.tsv): '+k)
     rows.append(r); byid[k]=r; added+=1
 for c in tsv('changed-texts.tsv'):
-    assert ph(c[2])==ph(c[3]),'placeholders differ: '+c[1]
+    assert c[2],'empty EN: '+c[1]; assert not c[3] or ph(c[2])==ph(c[3]),'placeholders differ: '+c[1]
     k=c[0]+'.'+c[1]; assert k in byid,'no such row to change: '+k
     if byid[k][2:4]!=c[2:4]: byid[k][2]=c[2]; byid[k][3]=c[3]; changed+=1
 js=json.dumps(rows,ensure_ascii=False).replace('</','<\\/')

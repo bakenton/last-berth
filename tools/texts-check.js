@@ -21,8 +21,8 @@ for(const [t,k,en,ru] of rows){
   const id=t+'.'+k;
   if(!TABLES.has(t)) err.push('таблица '+id);
   if(seen.has(id)) err.push('дубль '+id); seen.add(id); byId[id]={en,ru};
-  if(!en||!ru) err.push('пусто '+id+(en?' (ru)':' (en)'));
-  else if(ph(en)!==ph(ru)) err.push('плейсхолдеры '+id+'  en['+ph(en)+'] ru['+ph(ru)+']');
+  if(!en) err.push('пусто '+id+' (en)');   // Никита 30.11: «only eng in game» — RU необязателен, пустой RU не ошибка
+  else if(ru&&ph(en)!==ph(ru)) err.push('плейсхолдеры '+id+'  en['+ph(en)+'] ru['+ph(ru)+']');
 }
 
 // 2. ключи в коде
