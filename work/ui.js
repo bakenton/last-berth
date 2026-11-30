@@ -1239,8 +1239,15 @@ function ordText(o){ var sx=o.s!==undefined?o.s:(o.k==='survey'?(o.at!==undefine
   return fill(T('ord_'+o.k),{n:num(o.n),r:o.r?T(o.r).toLowerCase():'',c:o.c?T(o.c).toLowerCase():'',s:sx!==null?secName(sx):''}) }
 function ordRw(o){ return '<i class="rwh">'+esc(T('ord_rw'))+'</i>'+rwIc(o.rw)+esc(ordRwT(o)) }
 function ordProg(o){ var done=Math.min(o.n,o.n-orderLeft(G,o)); return fill(T('ord_left'),{a:num(done),n:num(o.n),y:Math.max(0,o.due-G.day)}) }
-function ordLine(){ var o=G.orders&&G.orders.on; if(!o) return '';
-  return '<div class="sg ord"><i></i><div><b>'+esc(T('ord_head'))+' · '+esc(ordText(o))+'</b><small>'+esc(ordProg(o))+' · '+ordRw(o)+'</small></div></div>' }
+/* v5.47 (Nikita 30.11: «task for 60 years need redesign», both the look and the rules): the running order is a block of its own under the
+   objective — what to do, the time left as a number and a shrinking bar (K.ORDER_YEARS), done of needed as a bar, and the whole reward on as
+   many lines as it takes. A missed order costs nothing: no warning tone. A press opens the journal, as on the objective */
+function ordBlock(){ var o=G&&!G.over&&G.orders&&G.orders.on; if(!o) return '';
+  var done=Math.max(0,Math.min(o.n,o.n-orderLeft(G,o))), left=Math.max(0,o.due-G.day), tm=Math.min(1,left/Math.max(1,K.ORDER_YEARS));
+  return '<button class="ordb" type="button" data-act="tab" data-v="goals"><div class="hd"><span>'+HEXI+esc(T('ord_head'))+'</span><em>'+esc(fill(T('u_ordTime'),{y:left}))+'</em></div>'+
+    '<div class="tm"><u style="width:'+(tm*100).toFixed(1)+'%"></u></div><div class="what">'+esc(ordText(o))+'</div>'+
+    '<div class="pg"><div class="bar"><u style="width:'+Math.round(done/Math.max(1,o.n)*100)+'%"></u></div><b>'+esc(fill(T('u_ordDone'),{a:num(done),n:num(o.n)}))+'</b></div>'+
+    '<div class="rwf">'+ordRw(o)+'</div></button>' }
 function ordOffer(){ var O=G.orders; if(!O||O.on||!O.offer||!O.offer.length) return '';
   return '<div class="ordo">'+sec(esc(T('ord_offerH')),esc(fill(T('ord_offerSub'),{y:K.ORDER_YEARS})))+O.offer.map(function(o,j){
     return '<div class="orr"><div><b>'+esc(ordText(o))+'</b><small>'+ordRw(o)+'</small></div>'+btn(esc(T('ord_take')),'ordtake',{i:j},'pri')+'</div>' }).join('')+'</div>' }
@@ -1276,7 +1283,7 @@ function goalHas(kind,v){ return (U.goalT||[]).some(function(t){ return kind==='
 function objCard(){ if(!G||G.over) return ''; var O=U.objO||objectives(G), l=U.objL||objNow(O), o=l[0], s2=l[1], ft=objFoot(O);
   return '<button class="ocard" type="button" data-act="tab" data-v="goals"><div class="hd"><span>'+HEXI+esc(T('o_head'))+'</span>'+(l.length>2?'<em>'+esc(fill(T('o_also'),{n:l.length-2}))+'</em>':'')+'</div>'+
     '<div class="tt">'+esc(objT('o_',o))+'<small>'+esc(objSub(o))+'</small></div>'+
-    (s2?'<div class="sg"><i></i><div><b>'+esc(objT('o_',s2))+'</b><small>'+esc(objSub(s2))+'</small></div></div>':'')+ordLine()+(ft?'<div class="ft">'+ft+'</div>':'')+'</button>' }
+    (s2?'<div class="sg"><i></i><div><b>'+esc(objT('o_',s2))+'</b><small>'+esc(objSub(s2))+'</small></div></div>':'')+(ft?'<div class="ft">'+ft+'</div>':'')+'</button>' }
 function objDone(e){ var d=e.d||{}, g=e.code==='ark_drive'?(d.g||0):(d.n||1)-1;
   return fill(T('od_'+e.code),{w:d.p?pname(d.p):'',s:d.s||'',g:roman(g),y:d.y||'',l:d.l||'',n:d.n===undefined?'':num(d.n)}) }
 function winGoals(){ var O=objectives(G), l=objNow(O), D=O.drive, A=O.ark, h='';
@@ -1313,7 +1320,7 @@ function objGo(i){ var o=objNow(objectives(G))[i]; if(!o) return; var go=OBJ_GO[
 function building(){ return G.ships.filter(function(s){ return s.mode==='building' }).sort(function(a,b){ return a.t-b.t }) }
 function hullProgress(s){ var h=HULLS[s.hull], tot=Math.max(1,h?h.days:1); return Math.max(0,Math.min(1,1-(s.t||0)/tot)) }
 function forWorld(s){ return s.lineFor||(s.pend&&s.pend.from)||null }
-function drawCards(){ var b=can('yard')?building():[], h=objCard()+ordFlash()+ordCard(), hk=hackNext(G);   // v5.21: the objective is the first card
+function drawCards(){ var b=can('yard')?building():[], h=objCard()+ordBlock()+ordFlash()+ordCard(), hk=hackNext(G);   // v5.21: the objective is the first card
   if(hk&&!hackOn()) h+='<button class="bcard hk" type="button" data-act="hack"><b>'+esc(T('hk_card'))+'</b><span>'+esc(hackWho(hk))+'</span><i>'+esc(T('hk_cardGo'))+'</i></button>';   // v5.09 (Nikita 10.11): the hack never opens by itself — this card, the Tech tab or the Ark window start it
   /* v5.44 (Nikita 19.11: «в правой части экрана показывает какие суда сейчас строятся. Хочу, чтобы это было в отдельном блоке что-то вроде shipyard progress/building»):
      the yards' hulls are one block of their own under the objective's — BUILDING, the count, and a timer row for each (name, where to, years left, the bar), as the builder timers of Clash of Clans */

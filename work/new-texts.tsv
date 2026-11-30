@@ -1200,3 +1200,5 @@ UI	u_nightWhen	year {y} · {n} years left	{y} год · осталось лет:
 UI	u_nightFrom	The date is behind the door, past the last ring.	Дата — за дверью, после последнего кольца.
 UI	u_nightCame	The date came from behind the door, past the last ring.	Дата пришла из-за двери, после последнего кольца.
 UI	u_startHold	Hold to start the programme	Удерживайте, чтобы запустить программу
+UI	u_ordTime	{y} years left	осталось лет: {y}
+UI	u_ordDone	{a} of {n}	{a} из {n}

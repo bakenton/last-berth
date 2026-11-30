@@ -30,11 +30,11 @@ const out=[]; const ok=(n,c,x)=>out.push((c?'PASS ':'FAIL ')+n+(x!==undefined?' 
     ok('1'+tag+': v5.44 — the two orders pay in two different things, each of a known kind', s.offer.length===2&&rk(s.offer[0]).length===1&&rk(s.offer[1]).length===1&&rk(s.offer[0])[0]!==rk(s.offer[1])[0], JSON.stringify(s.offer));
     ok('1'+tag+': the orders are inside the screen', !!w&&w.inScr, JSON.stringify(w));
     await U.tap('#cards .ordc [data-act="ordtake"][data-i="0"]'); await p.waitForTimeout(300);
-    const t=await p.evaluate(()=>({on:LN.orders.on&&LN.orders.on.k, offer:LN.orders.offer.length, line:!!document.querySelector('#cards .ocard .sg.ord')&&!document.querySelector('#cards .ordc')}));
+    const t=await p.evaluate(()=>({on:LN.orders.on&&LN.orders.on.k, offer:LN.orders.offer.length, line:!!document.querySelector('#cards .ordb')&&!document.querySelector('#cards .ordc')}));
     await shot(p,'o2-shift-taken'+tag);
     ok('1'+tag+': «Take» with the mouse takes the first; the other is gone; the card now names the order taken', !!t.on&&t.offer===0&&t.line, JSON.stringify(t));
     await U.clear(); await p.evaluate(()=>LNdraw()); await p.waitForTimeout(200);
-    const c=await p.evaluate(()=>{ const e=document.querySelector('#cards .ocard .sg.ord'); return e?e.textContent:null });
+    const c=await p.evaluate(()=>{ const e=document.querySelector('#cards .ordb'); return e?e.textContent:null });
     await shot(p,'o3-card-order'+tag, tag?null:'#cards .ocard');
     ok('2'+tag+': the card carries the order: what, how far, the years left, the reward', !!c&&/order/i.test(c)&&/years left/i.test(c), c);
     if(!tag){
