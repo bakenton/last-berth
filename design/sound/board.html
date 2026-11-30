@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LAST BERTH — sound board, round 3</title>
+<style>
+:root{--bg:#0B0B0C;--pan:#141417;--pan2:#202024;--ln:#2E2E33;--ink:#F2F1EC;--mid:#9C9B95;--dim:#5E5D58;--red:#FF2A1A;--food:#3DDC84;--ppl:#FFD23F;--earth:#4FA3FF;
+  --h:'Jost',system-ui,-apple-system,'Segoe UI',sans-serif;--n:'Geist Mono',ui-monospace,Consolas,monospace}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--h);-webkit-text-size-adjust:100%}
+body{padding:20px 16px 110px}
+main{max-width:760px;margin:0 auto}
+h1{font-size:20px;font-weight:500;letter-spacing:.14em;margin:0 0 4px}
+h1 span{color:var(--dim)}
+.sub{color:var(--mid);font-size:14px;line-height:1.45;margin:0 0 18px}
+.sub b{color:var(--ink);font-weight:500}
+.lbl{font-family:var(--n);font-size:11px;letter-spacing:.12em;color:var(--dim);text-transform:uppercase;margin:0 0 8px}
+.top{border:1px solid var(--ln);background:var(--pan);padding:14px;margin-bottom:10px}
+button,select{font:inherit;color:inherit;background:none;border:1px solid var(--ln);cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;border-radius:0}
+button:focus-visible,select:focus-visible{outline:2px solid var(--ppl);outline-offset:2px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips + .lbl{margin-top:14px}
+.chips button{padding:8px 11px;font-family:var(--n);font-size:12px;letter-spacing:.06em;background:var(--pan2);color:var(--mid)}
+.chips button.on{border-color:var(--ink);color:var(--ink)}
+#mus button.on{border-color:var(--food);color:var(--food)}
+.note{font-size:12.5px;color:var(--mid);margin:8px 0 0;min-height:1em}
+/* my set */
+.slots{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.slot{display:flex;align-items:center;gap:8px;min-width:0;height:44px;padding:0 8px 0 10px;background:var(--pan2);border:1px solid var(--ln);text-align:left}
+.slot b{font-weight:500;font-size:13.5px;white-space:nowrap}
+.slot span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:var(--n);font-size:11px;color:var(--dim)}
+.slot.has{border-color:var(--ppl)} .slot.has span{color:var(--ppl)}
+.slot.live{background:#2a2a1c}
+#playSet{margin-top:10px;padding:10px 14px;font-family:var(--n);font-size:12px;letter-spacing:.1em;background:var(--pan2)}
+/* the list */
+#count{font-family:var(--n);font-size:11px;letter-spacing:.1em;color:var(--dim);margin:18px 0 6px}
+.r{display:grid;grid-template-columns:1fr 124px;gap:6px;margin-bottom:6px}
+.pl{min-width:0;height:48px;padding:0 10px;background:var(--pan);display:flex;align-items:center;gap:10px;text-align:left}
+.pl i{flex:none;width:0;height:0;border-left:8px solid var(--mid);border-top:5px solid transparent;border-bottom:5px solid transparent}
+.pl .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:var(--n);font-size:12.5px}
+.pl .nm small{display:block;font-family:var(--h);font-size:11px;color:var(--dim);margin-top:1px}
+.pl .sec{flex:none;font-family:var(--n);font-size:11px;color:var(--mid)}
+.pl .low{flex:none;width:34px;height:6px;background:var(--pan2);position:relative}
+.pl .low u{position:absolute;left:0;top:0;bottom:0;background:var(--earth)}
+.pl.hit{border-color:var(--ink);background:var(--pan2)} .pl.hit i{border-left-color:var(--ink)}
+.r select{height:48px;padding:0 6px;font-family:var(--n);font-size:11.5px;color:var(--mid);background:var(--pan);min-width:0}
+.r.has .pl{border-color:var(--ppl)} .r.has select{border-color:var(--ppl);color:#0B0B0C;background:var(--ppl);font-weight:600}
+.bar{position:fixed;left:0;right:0;bottom:0;background:rgba(11,11,12,.97);border-top:1px solid var(--ln);padding:10px 16px calc(10px + env(safe-area-inset-bottom))}
+.bar div{max-width:760px;margin:0 auto;display:flex;align-items:center;gap:10px}
+#cnt{font-family:var(--n);font-size:13px;color:var(--mid);white-space:nowrap}
+#out{flex:1;min-width:0;background:var(--pan);border:1px solid var(--ln);color:var(--ink);font-family:var(--n);font-size:11px;padding:9px 8px}
+#copy{padding:9px 14px;font-family:var(--n);font-size:12px;letter-spacing:.1em;background:var(--ppl);color:#0B0B0C;border-color:var(--ppl);font-weight:600;white-space:nowrap}
+.legend{font-size:12px;color:var(--dim);margin:0 0 8px}
+.legend u{display:inline-block;width:18px;height:6px;background:var(--earth);vertical-align:middle;text-decoration:none;margin:0 4px}
+@media (max-width:420px){ .r{grid-template-columns:1fr 104px} .pl .low{display:none} #out{display:none} #cnt{flex:1} .slots{grid-template-columns:1fr} }
+</style>
+</head>
+<body>
+<main>
+  <h1>SOUND BOARD <span>· ROUND 3 · STOCK</span></h1>
+  <p class="sub">Real recordings from four free packs (CC0). Tap a sound to hear it. If you like it, choose in <b>USE FOR</b> what it is for. The lowest sounds are first. Open this page on the PC, from the project folder.</p>
+
+  <div class="top">
+    <p class="lbl">My set</p>
+    <div class="slots" id="slots"></div>
+    <button id="playSet" type="button">▶ PLAY MY SET</button>
+  </div>
+
+  <div class="top">
+    <p class="lbl">Length</p>
+    <div class="chips" id="fLen"></div>
+    <p class="lbl">Pack</p>
+    <div class="chips" id="fPack"></div>
+    <p class="lbl">Game music under the sounds</p>
+    <div class="chips" id="mus"></div>
+    <p class="note" id="musNote"></p>
+  </div>
+
+  <p id="count"></p>
+  <p class="legend">The blue bar <u></u> shows how low the sound is.</p>
+  <div id="list"></div>
+</main>
+
+<div class="bar"><div>
+  <span id="cnt">0 / 11 picked</span>
+  <input id="out" readonly aria-label="Your picks">
+  <button id="copy" type="button">COPY</button>
+</div></div>
+
+<script src="stock/meta.js"></script>
+<script>
+/* LAST BERTH — sound board, round 3 (27.11.2026): stock recordings. Rounds 1–2 (sounds made by code, board-r1.html / board-r2.html) were
+   rejected by Nikita («Sounds like xelophone… more deep sound with low pitch… more industrial, more modern, more space», then «no. Maybe
+   download stocks?»). The files lie in stock/<pack>/ (all CC0, opengameart.org); stock/meta.js is made by measure.js. */
+(function(){
+'use strict';
+var S=(window.STOCK||[]).slice();
+var EVENTS=[['click','Button click'],['tab','Open or close'],['ok','Order accepted'],['deny','Button says no'],['info','Small note'],['warn','Something is lost'],
+  ['bad','Bad news'],['crit','The Night'],['voice','Someone speaks'],['evgood','Good event'],['evbad','Bad event']];
+var LEN=[['all','ALL'],['short','SHORT · under 0.3 s'],['medium','MEDIUM · to 1.2 s'],['long','LONG · to 5 s'],['loop','VERY LONG']];
+function band(s){ return s<0.3?'short':s<1.2?'medium':s<5?'long':'loop' }
+function $(id){ return document.getElementById(id) }
+function h(tag,cls,html){ var e=document.createElement(tag); if(cls) e.className=cls; if(html!=null) e.innerHTML=html; return e }
+function esc(s){ return String(s).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c] }) }
+
+S.sort(function(a,b){ return b.low-a.low||a.hz-b.hz });
+var byF={}; S.forEach(function(r){ byF[r.f]=r });
+var KEY='lb.soundboard.r3', picks={}; try{ picks=JSON.parse(localStorage.getItem(KEY)||'{}')||{} }catch(e){}
+Object.keys(picks).forEach(function(k){ if(!byF[picks[k]]) delete picks[k] });
+var fLen='all', fPack='all';
+
+/* ---------- playing: one sound at a time, levelled by its measured loudness, started where the sound really begins ---------- */
+var cur=null, curF=null;
+function stop(){ if(cur){ cur.pause(); cur=null } curF=null; document.querySelectorAll('.pl.hit').forEach(function(x){ x.classList.remove('hit') }) }
+function play(f,done){ var r=byF[f]; stop(); if(!r) return;
+  var a=new Audio('stock/'+encodeURI(f)); a.volume=Math.max(0.05,Math.min(1,0.09/(r.rms||0.09),0.7/(r.peak||1)));
+  if(r.t0>0.03) a.currentTime=r.t0;
+  a.addEventListener('ended',function(){ if(cur===a){ stop(); if(done) done() } });
+  a.addEventListener('error',function(){ $('count').textContent='Sound file not found — open this page from the project folder on the PC.' });
+  cur=a; curF=f; var p=a.play(); if(p&&p.catch) p.catch(function(){});
+  var b=document.querySelector('.pl[data-f="'+f.replace(/"/g,'\\"')+'"]'); if(b) b.classList.add('hit') }
+
+/* ---------- my set ---------- */
+var slots=$('slots');
+EVENTS.forEach(function(ev){ var b=h('button','slot','<b>'+ev[1]+'</b><span></span>'); b.type='button'; b.dataset.slot=ev[0]; slots.appendChild(b) });
+function line(){ return EVENTS.map(function(e){ return e[0]+'='+(picks[e[0]]||'?') }).join(' ') }
+function evOf(f){ for(var k in picks) if(picks[k]===f) return k; return '' }
+function paint(){ var n=0;
+  EVENTS.forEach(function(ev){ var b=slots.querySelector('[data-slot="'+ev[0]+'"]'), f=picks[ev[0]]; b.classList.toggle('has',!!f); b.querySelector('span').textContent=f?byF[f].n:'—'; if(f) n++ });
+  document.querySelectorAll('.r').forEach(function(row){ var e=evOf(row.dataset.f); row.classList.toggle('has',!!e); row.querySelector('select').value=e });
+  $('cnt').textContent=n+' / '+EVENTS.length+' picked'; $('out').value=line();
+  try{ localStorage.setItem(KEY,JSON.stringify(picks)) }catch(e){} }
+
+/* ---------- filters and the list ---------- */
+function chips(box,items,get,set){ items.forEach(function(it){ var b=h('button',get()===it[0]?'on':null,it[1]); b.type='button'; b.dataset.v=it[0]; box.appendChild(b) });
+  box.addEventListener('click',function(e){ var t=e.target.closest('button'); if(!t) return; set(t.dataset.v); box.querySelectorAll('button').forEach(function(x){ x.classList.toggle('on',x===t) }); draw() }) }
+var packs=[['all','ALL']]; S.forEach(function(r){ if(!packs.some(function(p){ return p[0]===r.p })) packs.push([r.p,r.p.toUpperCase()]) });
+chips($('fLen'),LEN,function(){ return fLen },function(v){ fLen=v });
+chips($('fPack'),packs,function(){ return fPack },function(v){ fPack=v });
+var OPT='<option value="">USE FOR…</option>'+EVENTS.map(function(e){ return '<option value="'+e[0]+'">'+e[1]+'</option>' }).join('');
+function draw(){ var list=$('list'), rows=S.filter(function(r){ return (fLen==='all'||band(r.sec)===fLen)&&(fPack==='all'||r.p===fPack) });
+  list.innerHTML=rows.map(function(r){ return '<div class="r" data-f="'+esc(r.f)+'"><button type="button" class="pl" data-f="'+esc(r.f)+'" aria-label="Play '+esc(r.n)+'"><i></i>'+
+    '<span class="nm">'+esc(r.n)+'<small>'+esc(r.p)+'</small></span><span class="low"><u style="width:'+Math.round(r.low*100)+'%"></u></span><span class="sec">'+(r.sec<10?r.sec.toFixed(1):Math.round(r.sec))+' s</span></button>'+
+    '<select aria-label="Use '+esc(r.n)+' for">'+OPT+'</select></div>' }).join('');
+  $('count').textContent=rows.length+' OF '+S.length+' SOUNDS'; paint(); if(curF){ var b=list.querySelector('.pl[data-f="'+curF+'"]'); if(b) b.classList.add('hit') } }
+
+document.addEventListener('click',function(e){ var t=e.target.closest('button'); if(!t) return;
+  if(t.classList.contains('pl')){ run++; if(curF===t.dataset.f) stop(); else play(t.dataset.f) }
+  else if(t.dataset.slot){ run++; var f=picks[t.dataset.slot]; if(f){ if(curF===f) stop(); else play(f) } }
+  else if(t.id==='playSet') playSet()
+  else if(t.id==='copy') copy() });
+document.addEventListener('change',function(e){ var s=e.target; if(s.tagName!=='SELECT') return; var f=s.closest('.r').dataset.f, old=evOf(f);
+  if(old) delete picks[old]; if(s.value) picks[s.value]=f; paint() });
+
+var run=0;
+function playSet(){ var my=++run, q=EVENTS.filter(function(e){ return picks[e[0]] }), i=0;
+  (function next(){ document.querySelectorAll('.slot.live').forEach(function(x){ x.classList.remove('live') }); if(my!==run||i>=q.length) return;
+    var k=q[i++][0], r=byF[picks[k]]; slots.querySelector('[data-slot="'+k+'"]').classList.add('live'); play(picks[k]);
+    setTimeout(function(){ if(my===run){ stop(); next() } },Math.min(4000,r.sec*1000+500)) })() }
+
+function copy(){ var s='Sound picks, round 3: '+line(), b=$('copy'); function done(){ b.textContent='COPIED'; setTimeout(function(){ b.textContent='COPY' },1400) }
+  function old(){ var a=document.createElement('textarea'); a.value=s; document.body.appendChild(a); a.select(); try{ document.execCommand('copy'); done() }catch(e){} document.body.removeChild(a) }
+  if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(s).then(done,old); else old() }
+
+/* the game's own tracks under the sounds (work/web/music) */
+var TR=['off','sleep','place','cobalt','meanwhile','fading'], au=null, mus=$('mus');
+TR.forEach(function(n){ var b=h('button',n==='off'?'on':null,n.toUpperCase()); b.type='button'; b.dataset.v=n; mus.appendChild(b) });
+mus.addEventListener('click',function(e){ var t=e.target.closest('button'); if(!t) return; mus.querySelectorAll('button').forEach(function(x){ x.classList.toggle('on',x===t) }); $('musNote').textContent='';
+  if(au){ au.pause(); au=null } if(t.dataset.v==='off') return;
+  au=new Audio('../../work/web/music/'+t.dataset.v+'.mp3'); au.loop=true; au.volume=0.3;
+  au.addEventListener('error',function(){ $('musNote').textContent='Music file not found. It plays only when this page is opened from the project folder on the PC.' });
+  var p=au.play(); if(p&&p.catch) p.catch(function(){}) });
+
+if(!S.length) $('count').textContent='No sounds found — stock/meta.js is missing. Open this page from the project folder on the PC.';
+draw();
+})();
+</script>
+</body>
+</html>

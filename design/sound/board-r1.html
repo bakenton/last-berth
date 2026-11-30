@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LAST BERTH — sound board</title>
+<style>
+:root{--bg:#0B0B0C;--pan:#141417;--pan2:#202024;--ln:#2E2E33;--ink:#F2F1EC;--mid:#9C9B95;--dim:#5E5D58;--red:#FF2A1A;--food:#3DDC84;--ppl:#FFD23F;
+  --h:'Jost',system-ui,-apple-system,'Segoe UI',sans-serif;--n:'Geist Mono',ui-monospace,Consolas,monospace}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--h);-webkit-text-size-adjust:100%}
+body{padding:20px 16px 120px}
+main{max-width:760px;margin:0 auto}
+h1{font-size:20px;font-weight:500;letter-spacing:.14em;margin:0 0 4px}
+.sub{color:var(--mid);font-size:14px;line-height:1.45;margin:0 0 18px}
+.lbl{font-family:var(--n);font-size:11px;letter-spacing:.12em;color:var(--dim);text-transform:uppercase;margin:0 0 8px}
+.top{border:1px solid var(--ln);background:var(--pan);padding:14px;margin-bottom:18px}
+.top + .top{margin-top:-8px}
+.row4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+button{font:inherit;color:inherit;background:none;border:1px solid var(--ln);cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button:focus-visible{outline:2px solid var(--ppl);outline-offset:2px}
+.set{padding:10px 4px;background:var(--pan2);text-align:center}
+.set b{display:block;font-family:var(--n);font-size:15px;font-weight:500;letter-spacing:.08em}
+.set span{display:block;font-size:12px;color:var(--mid);margin-top:2px}
+.set.on{border-color:var(--ink)}
+.mus{display:flex;flex-wrap:wrap;gap:6px}
+.mus button{padding:8px 12px;font-family:var(--n);font-size:12px;letter-spacing:.06em;background:var(--pan2);color:var(--mid)}
+.mus button.on{border-color:var(--food);color:var(--food)}
+.note{font-size:12.5px;color:var(--mid);margin:8px 0 0;min-height:1em}
+.ev{border-top:1px solid var(--ln);padding:14px 0 16px}
+.ev.live h3{color:var(--ppl)}
+.ev h3{font-size:16px;font-weight:500;margin:0;letter-spacing:.02em}
+.ev p{font-size:13px;color:var(--mid);margin:2px 0 10px}
+.v{display:flex;flex-direction:column;gap:6px;min-width:0}
+.pl{height:48px;background:var(--pan);font-family:var(--n);font-size:14px;letter-spacing:.08em;display:flex;align-items:center;justify-content:center;gap:7px}
+.pl i{width:0;height:0;border-left:8px solid var(--mid);border-top:5px solid transparent;border-bottom:5px solid transparent}
+.pl.hit{border-color:var(--ink);background:var(--pan2)}
+.pl.hit i{border-left-color:var(--ink)}
+.pk{height:30px;font-family:var(--n);font-size:10.5px;letter-spacing:.1em;color:var(--mid);border-color:transparent;border-bottom-color:var(--ln)}
+.pk.on{color:#0B0B0C;background:var(--ppl);border-color:var(--ppl);font-weight:600}
+.bar{position:fixed;left:0;right:0;bottom:0;background:rgba(11,11,12,.96);border-top:1px solid var(--ln);padding:10px 16px calc(10px + env(safe-area-inset-bottom))}
+.bar div{max-width:760px;margin:0 auto;display:flex;align-items:center;gap:10px}
+#cnt{font-family:var(--n);font-size:13px;color:var(--mid);white-space:nowrap}
+#out{flex:1;min-width:0;background:var(--pan);border:1px solid var(--ln);color:var(--ink);font-family:var(--n);font-size:11px;padding:9px 8px}
+#copy{padding:9px 14px;font-family:var(--n);font-size:12px;letter-spacing:.1em;background:var(--ppl);color:#0B0B0C;border-color:var(--ppl);font-weight:600;white-space:nowrap}
+.all{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+.all button{padding:7px 10px;font-family:var(--n);font-size:11px;letter-spacing:.08em;color:var(--mid)}
+@media (max-width:420px){ .pl{font-size:12.5px;gap:5px} #out{display:none} #cnt{flex:1} }
+</style>
+</head>
+<body>
+<main>
+  <h1>SOUND BOARD</h1>
+  <p class="sub">Tap a button to hear a sound. Tap <b>PICK</b> under the one you like. Send me the line at the bottom.</p>
+
+  <div class="top">
+    <p class="lbl">Hear a whole family in a row</p>
+    <div class="row4" id="sets"></div>
+    <div class="all" id="all"></div>
+  </div>
+
+  <div class="top">
+    <p class="lbl">Game music under the sounds</p>
+    <div class="mus" id="mus"></div>
+    <p class="note" id="musNote"></p>
+  </div>
+
+  <div id="list"></div>
+</main>
+
+<div class="bar"><div>
+  <span id="cnt">0 / 11 picked</span>
+  <input id="out" readonly aria-label="Your picks">
+  <button id="copy" type="button">COPY</button>
+</div></div>
+
+<script>
+/* LAST BERTH — sound board (26.11.2026). Every sound is made by code (Web Audio), no files.
+   NOW is a copy of SFX in work/ui.js (v5.45). A / B / C are three new families for Nikita to pick from. */
+(function(){
+'use strict';
+
+/* ---------- the engine: a bus with a short room echo; works live and offline (for the level check) ---------- */
+function impulse(c,sec){ var n=Math.floor(c.sampleRate*sec), b=c.createBuffer(2,n,c.sampleRate);
+  for(var ch=0;ch<2;ch++){ var d=b.getChannelData(ch), lp=0; for(var i=0;i<n;i++){ var x=(Math.random()*2-1)*Math.pow(1-i/n,3); lp+=0.35*(x-lp); d[i]=lp } }
+  return b }
+function makeBus(c){ var m=c.createGain(); m.gain.value=0.5; m.connect(c.destination);
+  var cv=c.createConvolver(); cv.buffer=impulse(c,1.6); var w=c.createGain(); w.gain.value=0.9; cv.connect(w); w.connect(m);
+  return {c:c,dry:m,rv:cv} }
+function out(B,node,rv){ node.connect(B.dry); if(rv){ var w=B.c.createGain(); w.gain.value=rv; node.connect(w); w.connect(B.rv) } }
+/* one voice: a wave with a soft start (a) and a fade (d); o = {to: glide to, glide: seconds, lp: low-pass, lpTo, rv: echo} */
+function osc(B,type,f,t,a,d,vol,o){ o=o||{}; var c=B.c, s=c.createOscillator(), g=c.createGain();
+  s.type=type; s.frequency.setValueAtTime(f,t); if(o.to) s.frequency.exponentialRampToValueAtTime(o.to,t+(o.glide||a+d));
+  g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(vol,t+a); g.gain.exponentialRampToValueAtTime(0.0001,t+a+d);
+  s.connect(g); var last=g;
+  if(o.lp){ var q=c.createBiquadFilter(); q.type='lowpass'; q.frequency.setValueAtTime(o.lp,t); if(o.lpTo) q.frequency.exponentialRampToValueAtTime(o.lpTo,t+a+d); g.connect(q); last=q }
+  out(B,last,o.rv); s.start(t); s.stop(t+a+d+0.05) }
+/* a breath of noise through a band filter */
+function tick(B,t,freq,q,a,d,vol,rv){ var c=B.c, n=Math.max(64,Math.floor(c.sampleRate*(a+d+0.02))), b=c.createBuffer(1,n,c.sampleRate), x=b.getChannelData(0);
+  for(var i=0;i<n;i++) x[i]=Math.random()*2-1;
+  var s=c.createBufferSource(); s.buffer=b; var f=c.createBiquadFilter(); f.type='bandpass'; f.frequency.value=freq; f.Q.value=q;
+  var g=c.createGain(); g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(vol,t+a); g.gain.exponentialRampToValueAtTime(0.0001,t+a+d);
+  s.connect(f); f.connect(g); out(B,g,rv); s.start(t) }
+function thump(B,t,f0,f1,d,vol){ osc(B,'sine',f0,t,0.004,d,vol,{to:f1,glide:d*0.6}) }
+function bell(B,f,t,d,vol,rv){ osc(B,'sine',f,t,0.004,d,vol,{rv:rv}); osc(B,'sine',f*2.76,t,0.003,d*0.4,vol*0.22,{rv:rv}); osc(B,'sine',f*5.4,t,0.002,d*0.15,vol*0.07,{rv:rv}) }
+function wood(B,f,t,vol,d){ d=d||0.22; osc(B,'sine',f,t,0.002,d,vol,{rv:0.12}); osc(B,'sine',f*4,t,0.001,0.05,vol*0.3,{rv:0.12}) }
+
+/* ---------- NOW: today's sounds, as in work/ui.js ---------- */
+function tone(B,f,t0,dur,type,vol,f2){ var c=B.c, o=c.createOscillator(), g=c.createGain();
+  o.type=type||'square'; o.frequency.setValueAtTime(f,t0); if(f2) o.frequency.exponentialRampToValueAtTime(f2,t0+dur);
+  g.gain.setValueAtTime(0.0001,t0); g.gain.exponentialRampToValueAtTime(vol||0.2,t0+0.006); g.gain.exponentialRampToValueAtTime(0.0001,t0+dur);
+  o.connect(g); g.connect(B.dry); o.start(t0); o.stop(t0+dur+0.02) }
+function noise(B,t0,dur,vol){ var c=B.c, n=Math.floor(c.sampleRate*dur), b=c.createBuffer(1,n,c.sampleRate), d=b.getChannelData(0);
+  for(var i=0;i<n;i++) d[i]=(Math.random()*2-1)*(1-i/n);
+  var src=c.createBufferSource(); src.buffer=b; var hp=c.createBiquadFilter(); hp.type='highpass'; hp.frequency.value=2500;
+  var g=c.createGain(); g.gain.value=vol||0.15; src.connect(hp); hp.connect(g); g.connect(B.dry); src.start(t0) }
+
+var C4=261.63,D4=293.66,E4=329.63,F4=349.23,G4=392,A4=440,C5=523.25,D5=587.33,Eb5=622.25,E5=659.25,G5=783.99,A5=880,B5=987.77,C6=1046.5,E6=1318.5,F6=1396.9,
+    A3=220,G3=196,D3=146.83,Eb4=311.13;
+
+var P={
+ now:{
+  click:function(B,t){ noise(B,t,0.018,0.14); tone(B,1900,t,0.025,'square',0.05) },
+  tab:  function(B,t){ tone(B,1000,t,0.035,'square',0.06) },
+  ok:   function(B,t){ tone(B,660,t,0.06,'square',0.11); tone(B,990,t+0.07,0.1,'square',0.11) },
+  deny: function(B,t){ tone(B,170,t,0.09,'square',0.15); tone(B,120,t+0.1,0.13,'square',0.13) },
+  info: function(B,t){ tone(B,880,t,0.09,'sine',0.14) },
+  warn: function(B,t){ tone(B,560,t,0.09,'square',0.13); tone(B,440,t+0.12,0.16,'square',0.13) },
+  bad:  function(B,t){ for(var i=0;i<3;i++) tone(B,220,t+i*0.17,0.11,'sawtooth',0.17) },
+  crit: function(B,t){ for(var i=0;i<4;i++) tone(B,360,t+i*0.24,0.16,'sawtooth',0.2,200) },
+  voice:function(B,t){ tone(B,1320,t,0.05,'sine',0.1); tone(B,1760,t+0.06,0.14,'sine',0.1) },
+  evgood:function(B,t){ tone(B,523,t,0.12,'triangle',0.15); tone(B,659,t+0.11,0.12,'triangle',0.15); tone(B,784,t+0.22,0.2,'triangle',0.15) },
+  evbad: function(B,t){ tone(B,330,t,0.2,'triangle',0.17); tone(B,247,t+0.22,0.28,'triangle',0.17,196) }
+ },
+ /* A — GLASS: clear pings with a long echo */
+ A:{
+  click:function(B,t){ tick(B,t,3200,1.2,0.001,0.012,0.4); osc(B,'sine',2093,t,0.002,0.03,0.08) },
+  tab:  function(B,t){ bell(B,E6,t,0.09,0.09,0.15) },
+  ok:   function(B,t){ bell(B,E5,t,0.18,0.17,0.3); bell(B,A5,t+0.09,0.32,0.17,0.35) },
+  deny: function(B,t){ tick(B,t,700,1,0.001,0.01,0.08); osc(B,'sine',A3,t,0.004,0.11,0.24,{lp:900}); osc(B,'sine',G3,t+0.12,0.004,0.17,0.22,{lp:900,rv:0.15}) },
+  info: function(B,t){ bell(B,A5,t,0.36,0.16,0.4) },
+  warn: function(B,t){ [0,0.22].forEach(function(x){ bell(B,D5,t+x,0.2,0.15,0.3); bell(B,Eb5,t+x,0.2,0.09,0.3) }) },
+  bad:  function(B,t){ thump(B,t,120,50,0.25,0.26); bell(B,A4,t,0.3,0.16,0.4); bell(B,F4,t+0.2,0.3,0.16,0.4); bell(B,D4,t+0.4,0.7,0.16,0.5) },
+  crit: function(B,t){ for(var i=0;i<3;i++){ var x=t+i*0.5; thump(B,x,110,45,0.3,0.3); bell(B,A4,x,0.45,0.14,0.5); bell(B,Eb5,x,0.45,0.11,0.5) } },
+  voice:function(B,t){ osc(B,'sine',B5,t,0.01,0.15,0.12,{to:E6,glide:0.09,rv:0.25}) },
+  evgood:function(B,t){ [C5,E5,G5,C6].forEach(function(f,i){ bell(B,f,t+i*0.1,i===3?0.9:0.35,0.14,0.45) }) },
+  evbad: function(B,t){ bell(B,A4,t,0.45,0.16,0.45); bell(B,E4,t+0.25,0.9,0.16,0.45); osc(B,'sine',110,t,0.05,0.9,0.16,{lp:400,rv:0.3}) }
+ },
+ /* B — DEEP: low soft hits, slow swells, a lot of air */
+ B:{
+  click:function(B,t){ thump(B,t,170,90,0.05,0.22); tick(B,t,1800,0.8,0.001,0.008,0.06) },
+  tab:  function(B,t){ tick(B,t,900,2,0.002,0.03,0.2); thump(B,t,220,160,0.04,0.08) },
+  ok:   function(B,t){ thump(B,t,130,65,0.14,0.24); osc(B,'triangle',E4,t,0.12,0.25,0.14,{lp:1400,rv:0.4}); osc(B,'triangle',E4*1.5,t+0.1,0.1,0.35,0.13,{lp:1600,rv:0.4}) },
+  deny: function(B,t){ thump(B,t,95,50,0.12,0.32); thump(B,t+0.14,80,42,0.16,0.3) },
+  info: function(B,t){ osc(B,'sine',A4,t,0.04,0.32,0.17,{rv:0.35}) },
+  warn: function(B,t){ [0,0.3].forEach(function(x){ osc(B,'sine',G4,t+x,0.16,0.1,0.18,{lp:1800,rv:0.4}); thump(B,t+x+0.16,100,55,0.12,0.18) }) },
+  bad:  function(B,t){ osc(B,'sine',110,t,0.05,0.9,0.24,{to:98,lp:500,rv:0.3}); osc(B,'sine',116.5,t,0.05,0.9,0.19,{to:103,lp:500,rv:0.3}) },
+  crit: function(B,t){ for(var i=0;i<4;i++){ var x=t+i*0.42; thump(B,x,90,40,0.22,0.34); thump(B,x+0.14,80,40,0.18,0.22) } osc(B,'sawtooth',55,t,1.6,0.2,0.1,{lp:300,lpTo:1200,rv:0.3}) },
+  voice:function(B,t){ tick(B,t,1500,1.5,0.06,0.14,0.1,0.3); osc(B,'sine',G5,t+0.05,0.03,0.16,0.09,{rv:0.3}) },
+  evgood:function(B,t){ [C4,G4,E5].forEach(function(f){ osc(B,'triangle',f,t,0.35,0.9,0.1,{lp:1800,rv:0.5}) }) },
+  evbad: function(B,t){ thump(B,t,100,45,0.3,0.22); [A3,C4,Eb4].forEach(function(f){ osc(B,'triangle',f,t,0.3,1.0,0.1,{lp:1500,lpTo:400,rv:0.5}) }) }
+ },
+ /* C — WOOD: short dry knocks and plucks */
+ C:{
+  click:function(B,t){ osc(B,'sine',900,t,0.001,0.03,0.2,{to:450,glide:0.02}); tick(B,t,2500,1,0.001,0.006,0.07) },
+  tab:  function(B,t){ osc(B,'sine',700,t,0.001,0.04,0.17,{to:520,glide:0.03}) },
+  ok:   function(B,t){ wood(B,G4,t,0.21); wood(B,C5,t+0.09,0.21) },
+  deny: function(B,t){ osc(B,'triangle',G3,t,0.002,0.06,0.28,{lp:700}); osc(B,'triangle',G3,t+0.1,0.002,0.07,0.28,{lp:700}) },
+  info: function(B,t){ wood(B,E5,t,0.2) },
+  warn: function(B,t){ wood(B,D5,t,0.2); wood(B,D5,t+0.13,0.2); wood(B,A4,t+0.26,0.2) },
+  bad:  function(B,t){ wood(B,A4,t,0.22); wood(B,F4,t+0.18,0.22); wood(B,D4,t+0.36,0.22,0.4); thump(B,t+0.36,110,50,0.2,0.2) },
+  crit: function(B,t){ for(var i=0;i<5;i++) osc(B,'triangle',E4,t+i*0.11,0.002,0.05,0.24,{lp:1200}); wood(B,D3,t+0.6,0.3,0.6) },
+  voice:function(B,t){ wood(B,C6,t,0.12,0.12); wood(B,F6,t+0.07,0.12,0.16) },
+  evgood:function(B,t){ [C5,E5,G5,C6].forEach(function(f,i){ wood(B,f,t+i*0.07,0.19,i===3?0.4:0.2) }) },
+  evbad: function(B,t){ [E4,C4,A3].forEach(function(f,i){ wood(B,f,t+i*0.2,0.22,i===2?0.5:0.25) }) }
+ }
+};
+
+var SETS=[['now','NOW','today'],['A','A','glass'],['B','B','deep'],['C','C','wood']];
+var EVENTS=[
+ ['click','Button click','any button, a world on the map'],
+ ['tab','Open or close','a tab, a window, the close cross'],
+ ['ok','Order accepted','a hull ordered, a line set, an order done'],
+ ['deny','Button says no','not enough metal, no free hull'],
+ ['info','Small note','a neutral message'],
+ ['warn','Something is lost','a hull lost, a colony failed'],
+ ['bad','Bad news','a hard alarm'],
+ ['crit','The Night','the Night gets a date, the Night comes'],
+ ['voice','Someone speaks','a line from the crew or the helper'],
+ ['evgood','Good event','space brings something good'],
+ ['evbad','Bad event','space brings something bad']
+];
+
+/* ---------- live playing ---------- */
+var ctx=null, live=null;
+function bus(){ if(!ctx){ var AC=window.AudioContext||window.webkitAudioContext; if(!AC) return null; ctx=new AC(); live=makeBus(ctx) }
+  if(ctx.state==='suspended') ctx.resume(); return live }
+function play(set,k){ var B=bus(); if(!B) return; P[set][k](B,ctx.currentTime+0.02) }
+
+/* ---------- the page ---------- */
+var picks={}; try{ picks=JSON.parse(localStorage.getItem('lb.soundboard')||'{}')||{} }catch(e){}
+function $(id){ return document.getElementById(id) }
+function h(tag,cls,html){ var e=document.createElement(tag); if(cls) e.className=cls; if(html!=null) e.innerHTML=html; return e }
+
+var list=$('list');
+EVENTS.forEach(function(ev){ var s=h('section','ev'); s.dataset.k=ev[0];
+  s.appendChild(h('h3',null,ev[1])); s.appendChild(h('p',null,ev[2]));
+  var row=h('div','row4');
+  SETS.forEach(function(st){ var v=h('div','v');
+    var b=h('button','pl','<i></i>'+st[1]); b.type='button'; b.dataset.s=st[0]; b.dataset.k=ev[0]; b.setAttribute('aria-label','Play '+ev[1]+', version '+st[1]);
+    var p=h('button','pk',st[0]==='now'?'KEEP':'PICK'); p.type='button'; p.dataset.s=st[0]; p.dataset.k=ev[0]; p.setAttribute('aria-label','Pick version '+st[1]+' for '+ev[1]);
+    v.appendChild(b); v.appendChild(p); row.appendChild(v) });
+  s.appendChild(row); list.appendChild(s) });
+
+var sets=$('sets'), all=$('all');
+SETS.forEach(function(st){ var b=h('button','set','<b>'+st[1]+'</b><span>'+st[2]+'</span>'); b.type='button'; b.dataset.set=st[0]; sets.appendChild(b);
+  var a=h('button',null,st[0]==='now'?'KEEP ALL':'PICK ALL '+st[1]); a.type='button'; a.dataset.all=st[0]; all.appendChild(a) });
+
+function line(){ return EVENTS.map(function(e){ return e[0]+'='+(picks[e[0]]||'?') }).join(' ') }
+function paint(){ var n=0;
+  document.querySelectorAll('.pk').forEach(function(p){ var on=picks[p.dataset.k]===p.dataset.s; p.classList.toggle('on',on); if(on) n++ });
+  $('cnt').textContent=n+' / '+EVENTS.length+' picked'; $('out').value=line();
+  try{ localStorage.setItem('lb.soundboard',JSON.stringify(picks)) }catch(e){} }
+function hit(b){ document.querySelectorAll('.pl.hit').forEach(function(x){ x.classList.remove('hit') }); b.classList.add('hit') }
+
+var run=0;
+function playSet(set,btn){ var my=++run; document.querySelectorAll('.set.on').forEach(function(x){ x.classList.remove('on') }); btn.classList.add('on');
+  var i=0; (function next(){ document.querySelectorAll('.ev.live').forEach(function(x){ x.classList.remove('live') });
+    if(my!==run||i>=EVENTS.length){ if(my===run) btn.classList.remove('on'); return }
+    var k=EVENTS[i][0], sec=document.querySelector('.ev[data-k="'+k+'"]'); sec.classList.add('live'); hit(sec.querySelector('.pl[data-s="'+set+'"]')); play(set,k);
+    i++; setTimeout(next,k==='crit'?2300:(k==='bad'||k==='evgood'||k==='evbad')?1700:1000) })() }
+
+document.addEventListener('click',function(e){ var t=e.target.closest('button'); if(!t) return;
+  if(t.classList.contains('pl')){ run++; hit(t); play(t.dataset.s,t.dataset.k) }
+  else if(t.classList.contains('pk')){ var k=t.dataset.k; if(picks[k]===t.dataset.s) delete picks[k]; else { picks[k]=t.dataset.s; play(t.dataset.s,k) } paint() }
+  else if(t.dataset.set){ if(t.classList.contains('on')){ run++; t.classList.remove('on'); document.querySelectorAll('.ev.live').forEach(function(x){ x.classList.remove('live') }) } else playSet(t.dataset.set,t) }
+  else if(t.dataset.all){ EVENTS.forEach(function(ev){ picks[ev[0]]=t.dataset.all }); paint() }
+  else if(t.dataset.mus!==undefined) music(t.dataset.mus,t)
+  else if(t.id==='copy') copy() });
+
+function copy(){ var s='Sound picks: '+line(), b=$('copy'); function done(){ b.textContent='COPIED'; setTimeout(function(){ b.textContent='COPY' },1400) }
+  function old(){ var a=document.createElement('textarea'); a.value=s; document.body.appendChild(a); a.select(); try{ document.execCommand('copy'); done() }catch(e){} document.body.removeChild(a) }
+  if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(s).then(done,old); else old() }
+
+/* the game's own tracks under the sounds: plain files next to the repository copy (work/web/music) */
+var TR=['sleep','place','cobalt','meanwhile','fading'], au=null, mus=$('mus');
+['off'].concat(TR).forEach(function(n){ var b=h('button',n==='off'?'on':null,n.toUpperCase()); b.type='button'; b.dataset.mus=n; mus.appendChild(b) });
+function music(n,btn){ mus.querySelectorAll('button').forEach(function(x){ x.classList.toggle('on',x===btn) }); $('musNote').textContent='';
+  if(au){ au.pause(); au=null } if(n==='off') return;
+  au=new Audio('../../work/web/music/'+n+'.mp3'); au.loop=true; au.volume=0.3;
+  au.addEventListener('error',function(){ $('musNote').textContent='Music file not found. It plays only when this page is opened from the project folder on the PC.' });
+  var p=au.play(); if(p&&p.catch) p.catch(function(){}) }
+
+paint();
+
+/* ---------- the level check (no ears needed): renders every sound offline and measures it ---------- */
+window.SBtest=function(){ var OC=window.OfflineAudioContext||window.webkitOfflineAudioContext, res={}, jobs=[];
+  SETS.forEach(function(st){ res[st[0]]={}; EVENTS.forEach(function(ev){
+    var c=new OC(1,44100*4,44100), B=makeBus(c); P[st[0]][ev[0]](B,0.02);
+    jobs.push(c.startRendering().then(function(buf){ var d=buf.getChannelData(0), pk=0, sq=0, lastI=0, i;
+      for(i=0;i<d.length;i++){ var a=Math.abs(d[i]); if(a>pk) pk=a; if(a>0.004) lastI=i }
+      var n=Math.max(1,lastI); for(i=0;i<n;i++) sq+=d[i]*d[i];
+      res[st[0]][ev[0]]={peak:+pk.toFixed(3),rms:+Math.sqrt(sq/n).toFixed(4),sec:+(lastI/44100).toFixed(2)} })) }) });
+  return Promise.all(jobs).then(function(){ return res }) };
+})();
+</script>
+</body>
+</html>
