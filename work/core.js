@@ -664,10 +664,15 @@ function driveReachFor(G){ return K.DRIVE_REACH+K.DRIVE_REACH_GROW*(G.driveLvl||
    и не сидел с носом, когда лететь некуда»; on the answer «предупреждение, а не запрет» — «Пойдет»): the next mark runs ahead of the
    chart when its number is above the rings charted less two (ring III — mark I, ring VIII — mark VI: what the bots of v5.33 hold at
    their peak). Not the marks the packages open with (KIT_GATE_DRIVE) nor those the ark wants (arkMark). 0 — not ahead; else the ring
-   (counted from 1) to chart first. A warning only: nothing is refused */
-function driveAhead(G){ var nx=(G.driveLvl||0)+1;
-  if(nx<=K.KIT_GATE_DRIVE||nx<=(G.arkMark||0)||nx<=SECTORS.length-2) return 0;
-  return nx+2 }
+   (counted from 1) to chart first.
+   v5.47 (Nikita 30.11: «also i want hold button for next gen and also next gen must with next ring like in one step. I dont wanna allow
+   to go farther then you could do because i could just click a lot and open new gen, but you dont have enough resources for next gen
+   ships»): no longer a warning — startDrive refuses ('driveahead') while this is not 0. Same threshold, same two exceptions.
+   v5.47, Claude's decision 30.11, awaiting Nikita's word: the ring asked for is never past RING_LAST — with the old threshold the top
+   mark asked for a ring that cannot be charted; now it needs the last ring charted and nothing more */
+function driveAhead(G){ var nx=(G.driveLvl||0)+1, ring=Math.min(nx+2,K.RING_LAST);
+  if(nx<=K.KIT_GATE_DRIVE||nx<=(G.arkMark||0)||SECTORS.length>=ring) return 0;
+  return ring }
 
 function newGame(seed){
   seed = seed||((Math.random()*1e9)|0);
@@ -1433,6 +1438,7 @@ function startDrive(G){   // v5.44 (Nikita 19.11, p.17): the programme is the em
   if(G.drive) return 'running';
   if((G.driveLvl||0)>=K.GEN_LAST) return 'genlast';   // v5.41: Generation VII is the last
   if(hackWait(G,'drive')) return 'hack';
+  if(driveAhead(G)) return 'driveahead';   // v5.47 (Nikita 30.11): chart first — the ring is driveAhead(G), counted from 1
   if(settledCount(G)<driveReachFor(G)) return 'settled';
   var hasW=false, hasPop=false;   // the rule stays: some works world stands with hands enough — which one is nobody's choice
   for(var wk0 in G.colonies){ if(planet(wk0).kind==='works'){ hasW=true; if(G.colonies[wk0].pop>=K.DRIVE_POP) hasPop=true } }
