@@ -59,7 +59,7 @@ const toasts=p=>p.evaluate(()=>[...document.querySelectorAll('#toasts .toast')].
   // 4 — pays
   await p.evaluate(()=>{ LN.earth.metal=5000; LN.earth.fuel=3000; LNU.notes=[]; LNdraw() }); await openTech(p,U);
   const b0=await p.evaluate(()=>({m:LN.earth.metal,f:LN.earth.fuel}));
-  await U.tap('#side [data-act="drive"]'); await p.waitForTimeout(300);
+  await U.hold('#side [data-act="drive"]'); await p.waitForTimeout(300);
   const b1=await p.evaluate(()=>({m:LN.earth.metal,f:LN.earth.fuel,drive:LN.drive}));
   ok('4: a click starts the programme and Earth pays the table metal and fuel', b1.drive===1&&b0.m-b1.m>=DM&&b0.m-b1.m<=DM+100&&b0.f-b1.f>=DF&&b0.f-b1.f<=DF+70, JSON.stringify({b0,b1}));
   // 5 — survey price

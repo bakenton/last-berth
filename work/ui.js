@@ -2315,8 +2315,8 @@ function sideTech(){ var g=G.gen||0, lvl=G.driveLvl||0, s=settledCount(G), need=
   o+='<div class="lab">'+esc(fill(T('u_step2'),{n:num(Math.min(have,work)),m:num(work)}))+'</div><div class="bar"><u style="width:'+Math.min(100,Math.round(have/work*100))+'%;background:'+C.parts+'"></u></div>';
   if(!ws.length) o+=hint(esc(T('u_noWorks')));
   var dA=G.drive?0:driveAhead(G); if(dA) o+=alertBox('ring',esc(fill(T('u_driveAhead'),{s:secName(dA-1)})),true);   // v5.34 (p.12): a warning, nothing refused
-  if(!G.drive){ var w=startDriveWhy(), lbl=(typeof w!=='string'&&w[0]==='needsettled')?fill(T('u_startMore'),{n:need-s}):T('u_start');
-    o+='<div class="prow">'+price(drivePrice(G),G.earth)+'</div>'+btn(esc(lbl),'drive',null,'pri full','tTech',offW(w)) }
+  if(!G.drive){ var w=startDriveWhy(), wc=typeof w==='string'?w:w[0], lbl=wc==='needsettled'?fill(T('u_startMore'),{n:need-s}):T(wc==='ok'?'u_startHold':'u_start');
+    o+='<div class="prow">'+price(drivePrice(G),G.earth)+'</div>'+holdBtn(esc(lbl),'drive','drive',DRIVE_HOLD,'pri full','tTech',offW(w)) }
   o+=techGains(g,lvl);
   o+=sec(esc(T('u_ringNextH')),esc(fill(T('u_charted'),{n:SECTORS.length})).toUpperCase())+ringRow();
   var lim=sectorLimit(g), beyond=freeWorlds().filter(function(p){ return p.sec>lim }).length;
@@ -2385,15 +2385,39 @@ function winDoor(){ var r=canDoor(G), last=SECTORS.length-1, L=K.DOOR_DARK, d=la
     h+=sec(esc(T('u_doorReady')))+ck(A.caps>=A.board&&A.caps>0,T('o_jPods'),fill(T('o_jPodsV'),{n:num(A.caps),k:num(A.board)}))+
        ck(A.convoy,T('o_jConvoy'),fill(T('os_convoy'),{n:A.have,k:A.all}))+
        ck(A.ready,T('o_jArkDrive'),fill(T('o_jArkDriveV'),{g:roman(A.mark),h:roman(A.lvl)})) }
-  h+='<p class="doorno">'+esc(T('u_doorB3'))+'</p><button type="button" class="b pri full doorhold" id="doorhold" data-act="doorhold" style="--hold:'+DOOR_HOLD+'ms">'+esc(T('u_doorHold'))+'</button>';
+  h+='<p class="doorno">'+esc(T('u_doorB3'))+'</p><button type="button" class="b pri full doorhold hbtn" id="doorhold" data-act="doorhold" data-hold="door" data-keys="off" data-ms="'+DOOR_HOLD+'">'+esc(T('u_doorHold'))+'</button>';
   return h+'</div></div>' }
-function doorHoldTick(now){ if(!U.doorHold) return; var e=el('doorhold'); if(!e||U.win!=='door'){ U.doorHold=null; return }
-  if(now-U.doorHold<DOOR_HOLD) return; U.doorHold=null; var r=openDoor(G); act(G,'door',{},r);
-  if(r==='ok'){ U.win=null; SFX.play('crit') } draw() }
-function doorHoldOn(ev){ var t=ev.target&&ev.target.closest&&ev.target.closest('#doorhold'); if(!t) return; U.doorHold=performance.now(); t.classList.add('hold') }
-function doorHoldOff(){ if(!U.doorHold) return; U.doorHold=null; var e=el('doorhold'); if(e) e.classList.remove('hold') }
-document.addEventListener('pointerdown',doorHoldOn,true);
-['pointerup','pointercancel','pointerleave','blur'].forEach(function(k){ (k==='blur'?window:document).addEventListener(k,doorHoldOff,true) });
+/* ---------- a button that acts only when held ---------- */
+/* v5.41 the door; v5.47 (Nikita 30.11: «also i want hold button for next gen … i could just click a lot and open new gen») the drive
+   programme too. <button class="b hbtn" data-hold="key" data-ms="…">: mouse, finger, or Enter / Space on the focused button; letting go early
+   (or sliding off) cancels with no effect; data-keys="off" keeps a button to mouse and finger (the door, as before). A button names its time
+   (data-ms) and its action (HOLD_ACT[key]) — nothing here knows any window. A refused one (aria-disabled) is an ordinary button and answers at once. The panel may be redrawn
+   under the finger (the Tech tab redraws every year): the hold is kept by key, the fill (--p) is set on every frame, the release is heard on
+   the document. HOLD_KEY — the key still down: its repeats and its release do nothing else (Space would pause the clock) */
+var HOLD=null, HOLD_KEY=null, DRIVE_HOLD=1000;
+var HOLD_ACT={
+  drive:function(b){ var r=b.getBoundingClientRect(), was=PRESS; PRESS=pressMark({clientX:r.left+r.width/2,clientY:r.top+r.height/2},b); try{ doAct(b.dataset.act,b) } finally{ PRESS=was } },
+  door:function(){ var r=openDoor(G); act(G,'door',{},r); if(r==='ok'){ U.win=null; SFX.play('crit') } draw() } };
+function holdBtn(label,act,key,ms,kind,icon,dis){ return btn(label,act,{hold:key,ms:ms},'hbtn'+(kind?' '+kind:''),icon,dis) }
+function holdEl(k){ var e=document.querySelector('[data-hold="'+k+'"]'); return e&&e.getClientRects().length&&e.getAttribute('aria-disabled')!=='true'?e:null }
+function holdStart(b,by){ if(HOLD||b.getAttribute('aria-disabled')==='true'||(U.tut&&U.tut.msg)) return false;
+  HOLD={k:b.dataset.hold, ms:+b.dataset.ms, t0:performance.now(), by:by}; SFX.play('click'); return true }
+function holdStop(){ if(!HOLD) return; var e=holdEl(HOLD.k); if(e) e.style.removeProperty('--p'); HOLD=null }
+function holdTick(){ if(!HOLD) return; var b=holdEl(HOLD.k); if(!b){ HOLD=null; return }
+  if(HOLD.by.key&&document.activeElement!==b) b.focus({preventScroll:true});   // a redraw drops the focus
+  var p=(performance.now()-HOLD.t0)/HOLD.ms; if(p<1){ b.style.setProperty('--p',p.toFixed(3)); return }
+  var k=HOLD.k; HOLD=null; b.style.removeProperty('--p'); HOLD_ACT[k](b) }
+document.addEventListener('pointerdown',function(e){ var b=e.target.closest&&e.target.closest('[data-hold]'); if(b&&e.button===0) holdStart(b,{id:e.pointerId}) },true);
+['pointerup','pointercancel'].forEach(function(k){ document.addEventListener(k,function(e){ if(HOLD&&HOLD.by.id===e.pointerId) holdStop() },true) });
+document.addEventListener('pointermove',function(e){ if(!HOLD||HOLD.by.id!==e.pointerId) return; var b=holdEl(HOLD.k), r=b&&b.getBoundingClientRect();
+  if(!r||e.clientX<r.left-8||e.clientX>r.right+8||e.clientY<r.top-8||e.clientY>r.bottom+8) holdStop() },true);
+window.addEventListener('blur',function(){ holdStop(); HOLD_KEY=null });
+document.addEventListener('contextmenu',function(e){ if(e.target.closest&&e.target.closest('[data-hold]')) e.preventDefault() });   // a long finger press
+document.addEventListener('keydown',function(e){ if(e.key!=='Enter'&&e.code!=='Space') return;
+  if(HOLD_KEY===e.code){ e.preventDefault(); e.stopPropagation(); return }
+  var b=e.target.closest&&e.target.closest('[data-hold]'); if(!b||b.dataset.keys==='off'||e.repeat||!holdStart(b,{key:e.code})) return;
+  HOLD_KEY=e.code; e.preventDefault(); e.stopPropagation() },true);
+document.addEventListener('keyup',function(e){ if(HOLD_KEY!==e.code) return; HOLD_KEY=null; e.preventDefault(); e.stopPropagation(); if(HOLD&&HOLD.by.key===e.code) holdStop() },true);
 function winArk(){
   if(!nightKnown(G)) return '<div class="win sm">'+head(esc(T('u_tabArk').toUpperCase()),esc(T('u_timePaused')),ic('ark',18,C.ark),null,'ark')+'<div class="bd"><div class="big mid">'+ic('night',22,C.mid)+esc(T('u_noDate'))+'</div>'+hint(esc(fill(T('u_noDateHint'),{n:K.NIGHT_TRIGGER_SECTORS,y:K.NIGHT_TRIGGER_YEAR})))+'</div></div>';
   var rg=arkRings(G), paid=arkPaid(G), ad=arkDriveTxt(), cv=arkConvoy(G), ab=arkSouls(G), wk=arkWakeN(G), sel=U.arkSel, card='';
@@ -2633,7 +2657,6 @@ function doAct(a,b){
   else if(a==='sfx'){ SFX.set(!SFX.isOn()); if(SFX.isOn()) SFX.play('ok') }
   else if(a==='mus'){ MUS.set(!MUS.isOn()) }
   else if(a==='doorwin'){ U.win='door'; U.tab=null; U.pop=null; SFX.play('tab') }
-  else if(a==='doorhold'){ }   // v5.41: a press alone does nothing — the hold (doorHoldTick) opens it
   else if(a==='uisize'){ uiScaleNext() }   // v5.03: the desk's size; the ≡ list stays open, its number follows
   else if(a==='help'){ if(U.tut.help) tutOff(); else tutOn() }
   else if(a==='save'){ U.pop=null; autosave(); saveFile() }
@@ -2662,6 +2685,7 @@ function pressed(ev,t){
   if(hitb&&hitb.getAttribute('aria-disabled')==='true'){
     var wp=null; try{ wp=hitb.dataset.whyp?JSON.parse(hitb.dataset.whyp):null }catch(e){}
     pressFx(ev.clientX,ev.clientY,'bad'); say(hitb.dataset.why||'off',wp); if(!hitb.closest('#exblk')) exHint(hitb.dataset.why,wp); hitb.classList.remove('shake'); void hitb.offsetWidth; hitb.classList.add('shake'); return }
+  if(hitb&&hitb.dataset.hold) return;   // v5.47: acts by being held (holdTick), a click alone does nothing
   if(hitb&&hitb.tagName==='BUTTON'){ if(!hitb.classList.contains('tab')) SFX.play('click'); pressFx(ev.clientX,ev.clientY) }
   var lb=t.closest('[data-lang]');
   if(lb){ U.lang='en'; U.langPicked=true; draw(); return }   // v5.05: English only — the start window has one button
@@ -2731,7 +2755,7 @@ function clockTick(dt){ var c=G&&G.clock; if(!c||G.over||document.hidden) return
 function m3frame(ts){ if(!G) return; if(M3D.moved){ M3D.moved=false; drawMap(); tutPlace(); noteSettle() } if(M3D.dirty||ts-M3D.last>50){ M3D.last=ts; M3D.dirty=false; try{ draw3d(ts) }catch(e){} } }
 function frame(ts){
   if(!U.last) U.last=ts;
-  var dt=ts-U.last; U.last=ts; clockTick(dt); hackCheck(); try{ MUS.tick(ts) }catch(e){} doorHoldTick(ts);
+  var dt=ts-U.last; U.last=ts; clockTick(dt); hackCheck(); try{ MUS.tick(ts) }catch(e){} holdTick();
   m3frame(ts);
   if(G&&!halted()&&!G.over){
     U.acc+=dt; var step=MS[U.speed]||600, did=false;

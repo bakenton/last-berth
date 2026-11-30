@@ -48,7 +48,7 @@ const cardText=p=>p.evaluate(()=>{ const s=document.querySelector('#cards'); ret
   await p.screenshot({path:SHOTS+'/card-before-1440.png',clip:await p.evaluate(()=>{ const e=document.querySelector('#cards'); const r=e.getBoundingClientRect(); return {x:Math.max(0,r.left-8),y:Math.max(0,r.top-8),width:Math.min(innerWidth-Math.max(0,r.left-8),r.width+16),height:Math.min(innerHeight-Math.max(0,r.top-8),r.height+16)} })});
   // start by a real click — no world is chosen
   const log0=await p.evaluate(()=>LN.log.length);
-  await U.tap('#side [data-act="drive"]'); await p.waitForTimeout(300);
+  await U.hold('#side [data-act="drive"]'); await p.waitForTimeout(300);   // v5.47: the programme starts by a held press
   const R=await p.evaluate(log0=>({drive:LN.drive, work:LN.driveWork, lvl:LN.driveLvl||0,
     ev:LN.log.slice(log0).filter(e=>e.code==='drive_started'||e.code==='drive_mark').map(e=>({code:e.code,d:e.d})),
     toast:[...document.querySelectorAll('#toasts .toast')].map(t=>t.textContent).join('|')}),log0);
@@ -70,7 +70,7 @@ const cardText=p=>p.evaluate(()=>{ const s=document.querySelector('#cards'); ret
   ok('3: the works world is evacuated and the programme is still running (no drive_lost)', ev.r==='ok'&&gone.gone&&(gone.drive===1||gone.lvl>0)&&!gone.lost, JSON.stringify({ev,gone}));
   // 3b — its ring goes dark
   const W2=await setup(p,U);
-  await openTech(p,U); await U.tap('#side [data-act="drive"]'); await p.waitForTimeout(250);
+  await openTech(p,U); await U.hold('#side [data-act="drive"]'); await p.waitForTimeout(250);
   const dk=await p.evaluate(W=>{ const sec=planet(W.works).sec; const before=LN.drive; LN.door={at:LN.day,dark:{},out:{}}; ringDark(LN,sec); tick(LN); return {before,after:LN.drive,gone:!LN.colonies[W.works],lost:LN.log.some(e=>e.code==='drive_lost')} },W2);
   ok('3: a ring gone dark takes the works world and not the programme', dk.before===1&&dk.after===1&&dk.gone&&!dk.lost, JSON.stringify(dk));
   // 4 — an old save
@@ -91,7 +91,7 @@ const cardText=p=>p.evaluate(()=>{ const s=document.querySelector('#cards'); ret
   await openTech(q,V);
   const ph0=await q.evaluate(()=>({sw:document.documentElement.scrollWidth,iw:innerWidth,t:document.querySelector('#side').innerText.replace(/\s+/g,' ')}));
   await q.screenshot({path:SHOTS+'/drive-before-390.png'});
-  await V.tap('#side [data-act="drive"]'); await q.waitForTimeout(300); await q.evaluate(()=>{ LNU.notes=[]; LNdraw() }); await openTech(q,V);
+  await V.hold('#side [data-act="drive"]'); await q.waitForTimeout(300); await q.evaluate(()=>{ LNU.notes=[]; LNdraw() }); await openTech(q,V);
   const ph1=await q.evaluate(()=>({sw:document.documentElement.scrollWidth,iw:innerWidth,t:document.querySelector('#side').innerText.replace(/\s+/g,' '),drive:LN.drive}));
   await q.screenshot({path:SHOTS+'/drive-running-390.png'});
   ok('6: 390 px, before — no horizontal scroll and no works world named', ph0.sw<=ph0.iw&&ph0.t.indexOf(W4.name)<0, JSON.stringify({sw:ph0.sw,iw:ph0.iw}));
