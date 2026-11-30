@@ -33,7 +33,7 @@ const out=[]; const ok=(n,c,x)=>out.push((c?'PASS ':'FAIL ')+n+(x!==undefined?' 
   ok('1: the two orders are on the objective card — what, the reward (its words on hover), TAKE', card&&card.rows===2&&card.take===2&&/SHIFT \d+ · PICK ONE/i.test(card.t)&&card.rw.every(t=>/people|hull/i.test(t)), JSON.stringify(card));
   const btnTop=await p.evaluate(()=>document.querySelector('#cards .ordc [data-act="ordtake"]').getBoundingClientRect().top);
   await U.tap('#cards .ordc [data-act="ordtake"]'); await p.waitForTimeout(300);
-  const tk=await p.evaluate(y=>{ const t=document.querySelector('#toasts .toast'); const r=t?t.getBoundingClientRect():null; return {on:!!LN.orders.on,card:!!document.querySelector('#cards .ordc'),line:!!document.querySelector('#cards .ocard .sg.ord'),n:document.querySelectorAll('#toasts .toast').length,gap:r?+(y-r.bottom).toFixed(2):null,in:!!r&&r.left>=0&&r.right<=innerWidth&&r.top>=0,toast:t?t.textContent:''} },btnTop);
+  const tk=await p.evaluate(y=>{ const t=document.querySelector('#toasts .toast'); const r=t?t.getBoundingClientRect():null; return {on:!!LN.orders.on,card:!!document.querySelector('#cards .ordc'),line:!!document.querySelector('#cards .ordb'),n:document.querySelectorAll('#toasts .toast').length,gap:r?+(y-r.bottom).toFixed(2):null,in:!!r&&r.left>=0&&r.right<=innerWidth&&r.top>=0,toast:t?t.textContent:''} },btnTop);
   await shot('g1-taken');
   ok('1: TAKE with the mouse — the order is on the card, the offer gone; the answer is one plate on the top edge of the pressed button', tk.on&&!tk.card&&tk.line&&tk.toast.length>0&&tk.n===1&&tk.gap!==null&&Math.abs(tk.gap)<1&&tk.in, JSON.stringify(tk));
   // 2: the tabs' badges

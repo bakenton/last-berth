@@ -288,10 +288,32 @@ function noteSig(e){ var d=e.dataset; return [e.tagName,e.id,d.act,d.v,d.p,d.s,d
 /* a very large target (a whole panel) or none: the plate stands at the pointer, with no frame */
 function pressMark(ev,t){ if(!el('app').contains(t)) return null;
   var S=noteSpace(), h=noteHit(t), r=h?noteBox(S,h):null, cx=ev.clientX, cy=ev.clientY;
+  var host=noteHost(t), from={host:host, view:noteView(host), about:noteAbout(h)};
   if(r&&(!r.w||r.w>=700||r.h>=160)) r=null;
-  if(!r){ if(!cx&&!cy) return null; return {r:{l:(cx-S.x)/S.z-1,t:(cy-S.y)/S.z-18,w:2,h:36},sig:null,x:cx,y:cy} }
+  if(!r){ if(!cx&&!cy) return null; return Object.assign(from,{r:{l:(cx-S.x)/S.z-1,t:(cy-S.y)/S.z-18,w:2,h:36},sig:null,x:cx,y:cy}) }
   if(!cx&&!cy){ cx=S.x+(r.l+r.w/2)*S.z; cy=S.y+(r.t+r.h/2)*S.z }   // pressed from the keyboard
-  return {r:r,sig:noteSig(h),x:cx,y:cy} }
+  return Object.assign(from,{r:r,sig:noteSig(h),x:cx,y:cy}) }
+/* v5.47 (Nikita 30.11: «i see them when i close tab where i clicked button with this notification»): where the press was made — the window,
+   the panel or the bar, and what it was showing — and the world it is about. A plate must not hang over the empty map: once its window
+   or tab is gone it goes to that world on the chart, else to the top of the chart, and stays there */
+var NOTE_HOSTS=['#ovl .win','#side','#pop','#cards','#top','#res','#tabs'];
+function noteHost(t){ for(var i=0;i<NOTE_HOSTS.length;i++) if(t.closest(NOTE_HOSTS[i])) return NOTE_HOSTS[i]; return null }
+function noteView(host){ return host==='#ovl .win'?U.win+'|'+(planet(U.win)?U.wtab:''):(host==='#side'?U.tab+'|'+(U.tab==='tech'?U.ttab:''):(host==='#pop'?String(U.pop):'')) }
+function noteAbout(h){ var d=h&&h.dataset; if(!d) return null;
+  var p=d.p||(d.act==='pickgo'?String(d.v).split(':')[2]:null)||(U.win&&planet(U.win)?U.win:null); return p&&planet(p)?p:null }
+/* the world's mark on the chart, when nothing lies over it */
+function noteWorld(S,pid){ var w=document.querySelector('#map .wd[data-p="'+pid+'"]'); if(!w) return null; var c=w.querySelector('circle')||w, b=c.getBoundingClientRect(); if(!b.width) return null;
+  var top=document.elementFromPoint(b.left+b.width/2,b.top+b.height/2); return top&&top.closest('#map')?noteBox(S,c):null }
+/* is the plate's button, or at least its window, still where the press was */
+function noteStays(p,on){ if(noteView(p.host)!==p.view) return false; if(on) return true;
+  return !!p.host&&document.elementsFromPoint(p.x,p.y).some(function(e){ return !!e.closest(p.host) }) }
+function noteAway(N,S){ var d=N.el, box=el('toasts'), w=N.p.about?noteWorld(S,N.p.about):null;
+  N.fr.style.display='none';
+  d.style.width=d.style.maxWidth=d.style.left=d.style.top=d.style.bottom='';
+  if(!w){ box.className=U.pop&&U.pop.indexOf('flow:')===0?'fl':''; return }   // the normal place at the top of the chart
+  box.className='at'; var mw=d.offsetWidth, h=d.offsetHeight;
+  d.style.left=Math.max(8,Math.min(S.w-8-mw,w.l+w.w/2-mw/2))+'px'; d.style.top=(w.t-h-14>=100?w.t-h-14:w.t+w.h+30)+'px' }   // over the world; under its name when the top bar is near
+function noteClear(){ var box=el('toasts'); box.innerHTML=''; box.className=''; NOTE=null; noteVis() }
 /* what a plate must not lie on: the helper, her voice, the thing she lights, a resource's breakdown — unless the press was there */
 function noteBlocks(S,p){ var l=[], px=(p.x-S.x)/S.z, py=(p.y-S.y)/S.z, add=function(e){ if(!e) return; var b=noteBox(S,e); if(b.w&&b.h&&!(px>=b.l&&px<=b.l+b.w&&py>=b.t&&py<=b.t+b.h)) l.push(b) };
   ['helper','voice'].forEach(function(id){ var e=el(id); if(e.classList.contains('on')) add(e) });
@@ -300,6 +322,10 @@ function noteBlocks(S,p){ var l=[], px=(p.x-S.x)/S.z, py=(p.y-S.y)/S.z, add=func
   return l }
 /* where the plate stands, and whether its button is still under it; run again after every redraw */
 function noteSettle(){ var N=NOTE; if(!N) return; var d=N.el, p=N.p, r=p.r, S=noteSpace(), wide=r.w>=260;
+  if(N.away){ noteAway(N,S); return }
+  var k=p.sig?noteHit(document.elementFromPoint(p.x,p.y)):null, q=k&&noteSig(k)===p.sig?noteBox(S,k):null,
+    on=!!q&&Math.abs(q.l-r.l)<4&&Math.abs(q.t-r.t)<2&&Math.abs(q.w-r.w)<2&&Math.abs(q.h-r.h)<2;   // 4 sideways: a refused button shakes
+  if(!noteStays(p,on)){ N.away=true; noteAway(N,S); return }
   d.style.maxWidth=Math.min(wide?r.w:380,S.w-16)+'px'; if(wide) d.style.width=Math.min(r.w,S.w-16)+'px';
   var w=d.offsetWidth, h=d.offsetHeight, x=Math.max(8,Math.min(S.w-8-w,wide?r.l:r.l+r.w/2-w/2)), bl=noteBlocks(S,p);
   var tries=[r.t-h,r.t+r.h].concat(bl.map(function(b){ return b.t-h-4 }),bl.map(function(b){ return b.t+b.h+4 }));
@@ -307,16 +333,18 @@ function noteSettle(){ var N=NOTE; if(!N) return; var d=N.el, p=N.p, r=p.r, S=no
   var y=tries.filter(free)[0]; if(y===undefined) y=Math.max(6,Math.min(S.h-6-h,r.t-h<6?r.t+r.h:r.t-h));
   d.style.left=x+'px';
   if(y===r.t-h){ d.style.top='auto'; d.style.bottom=(S.h-r.t)+'px' } else { d.style.bottom='auto'; d.style.top=y+'px' }   // from the bottom: the edge lies on the button's, whatever the plate's height rounds to
-  var k=p.sig?noteHit(document.elementFromPoint(p.x,p.y)):null, q=k&&noteSig(k)===p.sig?noteBox(S,k):null,
-    on=!!q&&Math.abs(q.l-r.l)<4&&Math.abs(q.t-r.t)<2&&Math.abs(q.w-r.w)<2&&Math.abs(q.h-r.h)<2;   // 4 sideways: a refused button shakes
   N.fr.style.display=on?'block':'none';
   if(on){ N.fr.style.left=r.l+'px'; N.fr.style.top=r.t+'px'; N.fr.style.width=r.w+'px'; N.fr.style.height=r.h+'px' } }
 /* the notes at the top of the chart wait while she speaks; the answer to a press is shown, clear of her */
 function noteVis(){ var box=el('toasts'); if(box) box.style.visibility=U.tut&&U.tut.msg&&!NOTE?'hidden':'' }
 var GOOD_CODES={ok:1,lineSet:1,policySet:1,copied:1,saved:1,textsOk:1,queued:1};
-function say(code,p){ var good=GOOD_CODES[code]||/^ok_/.test(code);
-  toast(esc(whyText(code,p)), good?'good':(code==='halted'?'':'bad'), good?3200:4200, false, PRESS);
-  SFX.play(good?'ok':(code==='halted'?'info':'deny')) }
+/* v5.47: a refusal only the next drive mark lifts (the hub limit, a ring no hull reaches), pressed while the programme can start:
+   the plate says the generation is needed and carries the way to Tech */
+var GEN_WHY={hubCap:'hubCapGo',needgen:'needgen'};
+function say(code,p,snd){ var good=GOOD_CODES[code]||/^ok_/.test(code), go=!!GEN_WHY[code]&&driveAfford();
+  toast(esc(whyText(go?GEN_WHY[code]:code,p))+(go?'<button type="button" class="tgo" data-act="gotech">'+ic('tTech',14)+esc(T('u_toTech'))+'</button>':''),
+    good?'good':(code==='halted'?'':'bad'), go?9000:(good?3200:4200), false, PRESS);
+  SFX.play(snd||(good?'ok':(code==='halted'?'info':'deny'))) }
 function logText(e){ var tpl=LOG[U.lang][logKey(e)]; if(!tpl) return '';
   var d={}; for(var q in e.d) d[q]=e.d[q]; if(d.p&&planet(d.p)) d.p=pname(d.p); if(typeof d.h==='string'&&planet(d.h)) d.h=pname(d.h); if(e.code==='drive_mark'&&typeof d.n==='number') d.n=roman(d.n-1);
   ['s','b','w','h'].forEach(function(k){ if(typeof d[k]==='number'&&Math.abs(d[k])>=1000) d[k]=num(d[k]) });   // v4.42: head counts as on the end window («4 151», not «4151»); years stay as they are
@@ -653,6 +681,20 @@ function lineLeave(pid){ var y=0;
   G.ships.forEach(function(s){ if(s.mode==='dead'||s.mode==='missing'||s.from!==pid||!s.to||!s.moveTo||s.moveTo===pid) return;
     y+=s.cap/Math.max(1,legDays(G,s.from,s.to,s)*2) });
   return y }
+/* v5.47 (Nikita 30.11: «when line brings bar is 100 or more i wanna see any nice look notification and sound»). The planned figure of the
+   line — the hulls on it and the ones coming (lineFit), as the works' «Line brings» counts it: true — covered, false — short, null —
+   nothing to carry (no world yet, a dead seam without a hub). now: by the hulls already flying alone. Asked only around the player's own
+   order (doAct): lines cross 100% all the time, a background event would be noise */
+var COVER=0.995;   // the share the screen rounds to 100%
+function lineCovered(pid,now){ var c=G.colonies[pid]; if(!c||(isDry(pid)&&!c.hub)) return null; var f=lineFit(G,pid); if(!f||f.need<=0.001) return null;
+  return f.carries-(now?lineSoon(pid):0)>=f.need*COVER }
+/* v5.47 (Nikita 30.11: «suggestion from the game like assign or build this ship … light weight and not like a solid tip or rule»): one quiet
+   mark on one hull — the advisor's own choice (core lineHelp): a free hull at Earth, else a spare one off another line, else the smallest
+   new one that can be ordered now. fit: it closes the gap alone. Nothing is selected for the player */
+function lineSug(pid){ if(lineCovered(pid)!==false) return null;
+  var h=lineHelp(G,pid,{noMove:!can('fleet'),cls:function(k){ return can('order')&&clsSeen(k)&&orderCheck(G,pid,k,orderHull(G,k,pid))==='ok' }});
+  if(h) h.fit=h.add>=h.gap*COVER; return h }
+function sugTag(h){ return '<em class="sugm">'+esc(T(h.fit?'u_sugFit':'u_sugMost'))+'</em>' }
 function leaveTag(v){ return v>0.005?'<span class="soon leave" title="'+attr(T('u_lineLeave'))+'"><i></i>−'+dec(v)+'</span>':'' }
 function soonTag(v){ return v>0.005?'<span class="soon" title="'+attr(T('u_lineSoon'))+'"><i></i>+'+dec(v)+'</span>':'' }
 function wst(pid){ var c=G.colonies[pid];
@@ -1197,8 +1239,15 @@ function ordText(o){ var sx=o.s!==undefined?o.s:(o.k==='survey'?(o.at!==undefine
   return fill(T('ord_'+o.k),{n:num(o.n),r:o.r?T(o.r).toLowerCase():'',c:o.c?T(o.c).toLowerCase():'',s:sx!==null?secName(sx):''}) }
 function ordRw(o){ return '<i class="rwh">'+esc(T('ord_rw'))+'</i>'+rwIc(o.rw)+esc(ordRwT(o)) }
 function ordProg(o){ var done=Math.min(o.n,o.n-orderLeft(G,o)); return fill(T('ord_left'),{a:num(done),n:num(o.n),y:Math.max(0,o.due-G.day)}) }
-function ordLine(){ var o=G.orders&&G.orders.on; if(!o) return '';
-  return '<div class="sg ord"><i></i><div><b>'+esc(T('ord_head'))+' · '+esc(ordText(o))+'</b><small>'+esc(ordProg(o))+' · '+ordRw(o)+'</small></div></div>' }
+/* v5.47 (Nikita 30.11: «task for 60 years need redesign», both the look and the rules): the running order is a block of its own under the
+   objective — what to do, the time left as a number and a shrinking bar (K.ORDER_YEARS), done of needed as a bar, and the whole reward on as
+   many lines as it takes. A missed order costs nothing: no warning tone. A press opens the journal, as on the objective */
+function ordBlock(){ var o=G&&!G.over&&G.orders&&G.orders.on; if(!o) return '';
+  var done=Math.max(0,Math.min(o.n,o.n-orderLeft(G,o))), left=Math.max(0,o.due-G.day), tm=Math.min(1,left/Math.max(1,K.ORDER_YEARS));
+  return '<button class="ordb" type="button" data-act="tab" data-v="goals"><div class="hd"><span>'+HEXI+esc(T('ord_head'))+'</span><em>'+esc(fill(T('u_ordTime'),{y:left}))+'</em></div>'+
+    '<div class="tm"><u style="width:'+(tm*100).toFixed(1)+'%"></u></div><div class="what">'+esc(ordText(o))+'</div>'+
+    '<div class="pg"><div class="bar"><u style="width:'+Math.round(done/Math.max(1,o.n)*100)+'%"></u></div><b>'+esc(fill(T('u_ordDone'),{a:num(done),n:num(o.n)}))+'</b></div>'+
+    '<div class="rwf">'+ordRw(o)+'</div></button>' }
 function ordOffer(){ var O=G.orders; if(!O||O.on||!O.offer||!O.offer.length) return '';
   return '<div class="ordo">'+sec(esc(T('ord_offerH')),esc(fill(T('ord_offerSub'),{y:K.ORDER_YEARS})))+O.offer.map(function(o,j){
     return '<div class="orr"><div><b>'+esc(ordText(o))+'</b><small>'+ordRw(o)+'</small></div>'+btn(esc(T('ord_take')),'ordtake',{i:j},'pri')+'</div>' }).join('')+'</div>' }
@@ -1234,7 +1283,7 @@ function goalHas(kind,v){ return (U.goalT||[]).some(function(t){ return kind==='
 function objCard(){ if(!G||G.over) return ''; var O=U.objO||objectives(G), l=U.objL||objNow(O), o=l[0], s2=l[1], ft=objFoot(O);
   return '<button class="ocard" type="button" data-act="tab" data-v="goals"><div class="hd"><span>'+HEXI+esc(T('o_head'))+'</span>'+(l.length>2?'<em>'+esc(fill(T('o_also'),{n:l.length-2}))+'</em>':'')+'</div>'+
     '<div class="tt">'+esc(objT('o_',o))+'<small>'+esc(objSub(o))+'</small></div>'+
-    (s2?'<div class="sg"><i></i><div><b>'+esc(objT('o_',s2))+'</b><small>'+esc(objSub(s2))+'</small></div></div>':'')+ordLine()+(ft?'<div class="ft">'+ft+'</div>':'')+'</button>' }
+    (s2?'<div class="sg"><i></i><div><b>'+esc(objT('o_',s2))+'</b><small>'+esc(objSub(s2))+'</small></div></div>':'')+(ft?'<div class="ft">'+ft+'</div>':'')+'</button>' }
 function objDone(e){ var d=e.d||{}, g=e.code==='ark_drive'?(d.g||0):(d.n||1)-1;
   return fill(T('od_'+e.code),{w:d.p?pname(d.p):'',s:d.s||'',g:roman(g),y:d.y||'',l:d.l||'',n:d.n===undefined?'':num(d.n)}) }
 function winGoals(){ var O=objectives(G), l=objNow(O), D=O.drive, A=O.ark, h='';
@@ -1271,7 +1320,7 @@ function objGo(i){ var o=objNow(objectives(G))[i]; if(!o) return; var go=OBJ_GO[
 function building(){ return G.ships.filter(function(s){ return s.mode==='building' }).sort(function(a,b){ return a.t-b.t }) }
 function hullProgress(s){ var h=HULLS[s.hull], tot=Math.max(1,h?h.days:1); return Math.max(0,Math.min(1,1-(s.t||0)/tot)) }
 function forWorld(s){ return s.lineFor||(s.pend&&s.pend.from)||null }
-function drawCards(){ var b=can('yard')?building():[], h=objCard()+ordFlash()+ordCard(), hk=hackNext(G);   // v5.21: the objective is the first card
+function drawCards(){ var b=can('yard')?building():[], h=objCard()+ordBlock()+ordFlash()+ordCard(), hk=hackNext(G);   // v5.21: the objective is the first card
   if(hk&&!hackOn()) h+='<button class="bcard hk" type="button" data-act="hack"><b>'+esc(T('hk_card'))+'</b><span>'+esc(hackWho(hk))+'</span><i>'+esc(T('hk_cardGo'))+'</i></button>';   // v5.09 (Nikita 10.11): the hack never opens by itself — this card, the Tech tab or the Ark window start it
   /* v5.44 (Nikita 19.11: «в правой части экрана показывает какие суда сейчас строятся. Хочу, чтобы это было в отдельном блоке что-то вроде shipyard progress/building»):
      the yards' hulls are one block of their own under the objective's — BUILDING, the count, and a timer row for each (name, where to, years left, the bar), as the builder timers of Clash of Clans */
@@ -1320,8 +1369,10 @@ function drawTop(){
   /* v5.26 (Nikita 13.11: «если сразу будет ночь, то это хороший хук, но когда — пока неизвестно»; a live player left at year 405
      without ever seeing what the game is about): the Night stands up here from year 0, with or without the helper — no year
      until revealNight dates it (.nd), then the year and the years left, as before */
-  h+=G.night?'<div class="yr night"><small>'+ic('night',11,C.red)+esc(T('u_night'))+'</small><b>'+G.night+'</b><span>'+esc(fill(T('u_yearsN'),{n:nightLeft(G)}))+'</span></div>'
-    :'<div class="yr night nd"><small>'+ic('night',11,C.red)+esc(T('u_night'))+'</small><b>'+esc(T('u_nightQ'))+'</b><span>'+esc(T('u_nightNo'))+'</span></div>';
+  /* v5.47 (Nikita 30.11: «i wanna have opportunity to click night and little understand what is it»): the tile is a button, a small card under it */
+  var nb=function(cls){ return '<button type="button" class="yr night'+cls+(U.pop==='night'?' on':'')+'" data-act="pop" data-v="night" aria-label="'+attr(T('u_night'))+'">' };
+  h+=G.night?nb('')+'<small>'+ic('night',11,C.red)+esc(T('u_night'))+'</small><b>'+G.night+'</b><span>'+esc(fill(T('u_yearsN'),{n:nightLeft(G)}))+'</span></button>'
+    :nb(' nd')+'<small>'+ic('night',11,C.red)+esc(T('u_night'))+'</small><b>'+esc(T('u_nightQ'))+'</b><span>'+esc(T('u_nightNo'))+'</span></button>';
   if(can('ark')&&nightKnown(G)){ var twk=arkWakeN(G), tab_=arkSouls(G); h+='<div class="yr wso" id="topwake"><small>'+esc(T('u_topWake'))+'</small><b style="color:'+C.food+'">'+num(twk)+'</b><span>·</span><b style="color:'+C.ark+'">'+num(Math.max(0,tab_-twk))+'</b></div>' }
   if(can('advisor')){ var n=advRows().filter(function(r){ return r[0]!==C.mid }).length; h+='<button class="adv'+(U.pop==='adv'?' on':'')+(n?'':' calm')+'" type="button" data-act="pop" data-v="adv">'+ic('warn',15)+'<span>'+esc(T('u_needs'))+'</span><b>'+n+'</b></button>' }
   var hz=halted();
@@ -1387,9 +1438,12 @@ function flags(){ var F={}, E=G.earth, nd=G.need||earthNeed(G);
     else if(nightLeft(G)<=K.NIGHT_NEAR*2) F.ark=[fill(T('u_flConvoy'),{n:cv.have,k:cv.all}),C.ark] }   // v5.10: the convoy is a share of the fleet — flagged when the end is near
   if(can('ark')&&arkAfford()&&!(G.night&&!arkConvoy(G).ok&&nightLeft(G)<=K.NIGHT_NEAR*2)) F.ark=[fill(T('u_flArkRing'),{n:roman(arkPaid(G))}),C.food];   // v5.34 (p.11)
   if(can('parts')&&hubAfford()) F.worlds=[T('u_flHub'),C.food];
-  if(canSurvey(G)==='ok') F.tech=[fill(T('u_flSurvey'),{n:SECTORS.length+1}),C.food];
-  else if(driveAfford()) F.tech=[T('u_flDrive'),C.food];
-  var hkF=hackNext(G); if(hkF&&!hackOn()) F[hkF.k==='drive'?'tech':'ark']=[T('u_flHack'),C.people];   // v5.09: a waiting hack flags its tab
+  /* v5.47 (Nikita 30.11: «Game just say you can but i dont need them. So when i need i forgot»): the drive has no window — its mark
+     stays on Tech as long as the programme can start. Several things there are counted on the one badge, none hides another */
+  var tf=[]; if(canSurvey(G)==='ok') tf.push([fill(T('u_flSurvey'),{n:SECTORS.length+1}),C.food]);
+  if(driveAfford()) tf.push([T('u_flDrive'),C.food]);
+  var hkF=hackNext(G); if(hkF&&!hackOn()){ if(hkF.k==='drive') tf.push([T('u_flHack'),C.people]); else F.ark=[T('u_flHack'),C.people] }   // v5.09: a waiting hack flags its tab
+  if(tf.length) F.tech=tf.length>1?[tf.map(function(x){ return x[0] }).join(' · '),tf[0][1],tf.length]:tf[0];
   return F }
 function drawTabs(){ var F=flags(), h='';
   TABS.forEach(function(t){ var k=t[0];
@@ -1564,18 +1618,17 @@ function watchRings(){
   /* v5.34 (Nikita's run 16.11, p.11: «Хочу чтобы хватило ресурсов на первый хаб игра это сказала сразу. Ну и в принципе когда хватает
      ресурсов на важные вещи - капсулы, кольцо, поколение, чтобы игра сигнализировала»): the first time Earth can pay for a hub, an ark
      ring, the next generation — one note each, once a run (G.sig keeps it across a save); after that the tab's flag says it while it lasts.
-     The ring has its note above, every ring */
+     The ring has its note above, every ring. v5.47: the generation has no note any more — only the mark on Tech (flags) */
   if(U.ff) return; var S=G.sig=G.sig||{};
   if(!S.hub&&can('parts')&&hubAfford()){ S.hub=1; note({k:T('noteSig'),title:T('sigHubTitle'),body:T('u_sigHubBody'),cls:'good',snd:'evgood',go:'worlds',goL:T('u_toWorlds')}) }
   else if(!S.ark&&can('ark')&&arkAfford()){ S.ark=1; note({k:T('noteSig'),title:fill(T('sigArkTitle'),{n:roman(arkPaid(G))}),body:T('u_sigArkBody'),cls:'good',snd:'evgood',go:'ark',goL:T('u_toArk')}) }
-  else if(!S.drive&&driveAfford()){ S.drive=1; note({k:T('noteSig'),title:fill(T('sigDriveTitle'),{g:roman((G.gen||0)+1)}),body:T('u_sigDriveBody'),cls:'good',snd:'evgood',go:'tech',goL:T('u_toTech')}) }
 }
 /* what Earth can pay for now — the flags and the notes above */
 function hubAfford(){ if(hubCount(G)>=hubCap(G)) return false; var k=hubCost(G); if(G.earth.metal<k.metal||G.earth.parts<k.parts) return false;
   for(var pid in G.colonies) if(!G.colonies[pid].evacQ&&hubBuildCheck(G,pid)==='ok') return true; return false }
 function arkAfford(){ if(!nightKnown(G)) return false; var k=arkPaid(G)+1; if(arkCheck(G,k)!=='ok') return false;
   var o=arkOwed(G,k); return ARK_PAY.every(function(r){ return G.earth[r]>=(o[r]||0) }) }
-function driveAfford(){ return can('tech')&&!G.drive&&!driveAhead(G)&&startDriveWhy()==='ok' }
+function driveAfford(){ return can('tech')&&!G.drive&&!hackWait(G,'drive')&&!driveAhead(G)&&startDriveWhy()==='ok' }
 /* ---------- the tutorial and the story (v4.36; design/ui-v7.html, BRIEF «Обучение» and «Нарратив в макете») ----------
    A step opens by the state of the run, never by a timer, and a later step that is ready pulls the earlier ones with it —
    nobody gets stuck. While Alexandra speaks a rule, time stops, the screen dims and only the lit thing is bright: 'do' — only
@@ -1865,10 +1918,19 @@ function drawSide(){ var t=U.tab, h='';
 function drawWin(){ var w=U.win, h='';
   if(w==='earth') h=winEarth(); else if(w==='yard') h=winYard(); else if(w==='ark') h=winArk(); else if(w==='door') h=winDoor(); else if(w==='goals') h=winGoals(); else if(w&&planet(w)) h=winWorld(w);
   setHTML('ovl',h,w); el('ovl').className=h?'on':'' }
+/* v5.47: what the Night is in two lines (the Helm's words, not the whole story), what is known, where the date comes from (v5.41: behind the door) */
+function popNight(){ var known=!!G.night;
+  return '<div class="nightc">'+sec(ic('night',13,C.red)+esc(T('u_night')),xb('x','pop'))+'<p>'+esc(T('u_nightWhat1'))+'<br>'+esc(T('u_nightWhat2'))+'</p>'+
+    row(esc(T('u_nightKnows')),esc(known?fill(T('u_nightWhen'),{y:G.night,n:nightLeft(G)}):T('u_nightNo')),known?C.red:C.mid,'nightknown')+
+    '<p class="nfrom">'+esc(T(known?'u_nightCame':'u_nightFrom'))+'</p></div>' }
 function drawPop(){ var p=U.pop, h='', cls='';
-  if(p==='adv'){ h=popAdv(); cls='p-adv' } else if(p==='menu'){ h=popMenu(); cls='p-menu' } else if(p&&p.indexOf('pick:')===0){ h=picker(); cls='p-center' } else if(p==='letters'&&G.letters&&G.letters.length){ h=popLetters(); cls='p-letters' } else if(p==='loss'&&losses().length){ h=popLoss(); cls='p-letters' } else if(p&&p.indexOf('flow:')===0&&can(p.slice(5))&&RES.indexOf(p.slice(5))>=0){ h=popFlow(p.slice(5)); cls='p-flow f'+RES.indexOf(p.slice(5)) }
+  if(p==='night'){ h=popNight(); cls='p-night' } else if(p==='adv'){ h=popAdv(); cls='p-adv' } else if(p==='menu'){ h=popMenu(); cls='p-menu' } else if(p&&p.indexOf('pick:')===0){ h=picker(); cls='p-center' } else if(p==='letters'&&G.letters&&G.letters.length){ h=popLetters(); cls='p-letters' } else if(p==='loss'&&losses().length){ h=popLoss(); cls='p-letters' } else if(p&&p.indexOf('flow:')===0&&can(p.slice(5))&&RES.indexOf(p.slice(5))>=0){ h=popFlow(p.slice(5)); cls='p-flow f'+RES.indexOf(p.slice(5)) }
   if(!h) U.pop=null;
-  if(setHTML('pop',h,p)&&p==='letters') paintLetters(el('pop')); el('pop').className=h?'on '+cls:'' }
+  if(setHTML('pop',h,p)&&p==='letters') paintLetters(el('pop')); el('pop').className=h?'on '+cls:''
+  var nt=p==='night'&&document.querySelector('#top .yr.night'); el('pop').style.left=nt?nt.offsetLeft+'px':'' }   // v5.47: the Night's card hangs under its tile
+/* v5.47: the covered line's bar flashes once; a redraw in the middle picks the flash up where it was */
+function flashFix(){ var F=U.flash; if(!F) return; var gone=Date.now()-F.t; if(gone>1400){ U.flash=null; return } if(U.win!==F.p) return;
+  var e=document.querySelector('#ovl .fed .bar,#ovl .bar.flow'); if(e&&!e.classList.contains('covflash')){ e.style.animationDelay=-gone+'ms'; e.classList.add('covflash') } }
 function focusFix(){ var now=Date.now();
   if(U.focus){ U.focusK=U.focus; U.focusT=now; U.focus=null; var e0=document.querySelector(U.focusK); if(e0) e0.scrollIntoView({block:'nearest'}) }
   if(!U.focusK) return; if(now-U.focusT>3000){ U.focusK=null; return }
@@ -1882,7 +1944,7 @@ function drawNightFx(){ var e=el('mapbox'); if(!e) return; var left=G.night&&can
 function draw(){
   if(!G) return;
   voiceWatch(); watchRings(); tutTick();
-  goalSync(); drawTop(); drawRes(); drawTabs(); drawMap(); drawNightFx(); drawEvBar(); drawCards(); drawSide(); drawWin(); drawPop(); drawBig(); drawPF(); focusFix(); tutPlace(); noteSettle();
+  goalSync(); drawTop(); drawRes(); drawTabs(); drawMap(); drawNightFx(); drawEvBar(); drawCards(); drawSide(); drawWin(); drawPop(); drawBig(); drawPF(); focusFix(); flashFix(); tutPlace(); noteSettle();
   var m=el('map'); if(m.pauseAnimations){ if(halted()) m.pauseAnimations(); else m.unpauseAnimations() }
 }
 
@@ -2028,6 +2090,7 @@ function ghostHub(p){ var pid=p.id; if(p.kind==='works'||!can('parts')||hubCap(G
   var party=who?foundParty(G,who,pid):0, k=hubCost(G), pr={metal:k.metal,parts:k.parts,fuel:sendFuel(p),people:party};
   var w=!who?(can('yard')?'nofreeYard':'nofree'):canHubFound(G,who.id,pid);
   if(w==='ok'&&party<K.MIN_FOUND) w=['fewhands',{n:K.MIN_FOUND-party}];
+  if(w==='hubCap') w=['hubCap',hubCapP()];
   var h=sec(esc(T('u_hub')),esc(fill(T('u_hubN'),{n:hubCount(G),m:hubCap(G)})))+hint(esc(T('u_ghostHubHint')),'c');
   if(hs.length) h+='<div class="lab">'+esc(T('u_whoGoes'))+'</div>'+hs.map(function(s){ return '<button type="button" class="radio'+(who===s?' on':'')+'" data-act="who" data-p="'+pid+'" data-s="'+s.id+'"><i></i>'+shipIc(shipClass(s),26)+genB(hullGen(s))+'<b>'+esc(fill(T('hullNo'),{n:s.id}))+'</b><span>'+esc(fill(T('u_whoLine'),{c:num(s.cap),n:legDays(G,'earth',pid,s)}))+'</span></button>' }).join('');
   return h+'<div class="prow"><span class="lab">'+esc(T('u_price'))+'</span>'+price(pr,G.earth)+'</div>'+btn(esc(T('u_ghostHub')),'hubfound',{p:pid},'pri full','hub',offW(w)) }
@@ -2054,6 +2117,7 @@ function winWorld(pid){
     else L0+='<div class="why">'+esc(freeAtPier().filter(function(s){ return !s.mutiny&&!s.crewWait }).length?fill(T('u_noneReach'),{n:p.sec+1}):T('u_noFree'))+'</div>'+
       (can('yard')?'<div id="toyard">'+btn(esc(T('u_buildInYard')),'tab',{v:'yard'},'full','tYard')+'</div>':'');
     var w=!who?(can('yard')?'nofreeYard':'nofree'):(party<K.MIN_FOUND?['fewhands',{n:K.MIN_FOUND-party}]:shortWhy({fuel:fuel,people:party},G.earth));
+    if(!who&&p.sec>sectorLimit(G.gen||0)&&driveAfford()) w=['needgen',{n:p.sec+1,g:roman((G.gen||0)+1)}];   // v5.47: building will not help — only the next mark
     if(enRoute(G,pid)) w='enroute';
     L0+='<div class="prow"><span class="lab">'+esc(T('u_price'))+'</span>'+price({fuel:fuel,people:party},G.earth)+'</div>'+btn(esc(T('u_sendSettlers')),'send',{p:pid},'pri full','send',offW(w==='ok'||(w[0]==='ok')?'ok':w));
     return '<div class="win sm">'+head(esc(pname(pid)),wsub(p,T('u_free')),wmark(p.kind,false,16),null,'free')+'<div class="bd">'+L0+'</div>'+nav+'</div>' }
@@ -2102,10 +2166,13 @@ function winWorld(pid){
   R+=on.length?on.map(function(s){ return hullRow(s,(can('fleet')&&s.mode!=='building'&&s.mode!=='missing'?btn(esc(T('u_move')),'pick',{v:'move:'+s.id},'','move'):'')+btn(esc(T('u_takeOff')),'unroute',{s:s.id},'','takeoff'),'hr-'+s.id,true) }).join(''):'<div class="why">'+esc(T('u_noHulls'))+'</div>';
   var free=freeAtPier().filter(function(s){ return !s.mutiny&&!s.crewWait&&!s.job }), other=G.ships.filter(function(s){ return s.mode!=='dead'&&s.mode!=='missing'&&!s.mutiny&&((s.from&&s.to&&s.from!==pid)||(s.pend&&s.pend.from!==pid))&&s.mode!=='building'&&s.moveTo!==pid });
   var tab=U.addTab==='other'&&can('fleet')?'other':'free', pool=tab==='free'?free:other;
-  R+='<div id="addblk"><div class="sec"><span>'+esc(T('u_addHull'))+'</span><span class="seg"><button type="button" data-act="addtab" data-v="free" class="'+(tab==='free'?'on':'')+'">'+esc(fill(T('u_segFree'),{n:free.length}))+'</button>'+(can('fleet')?'<button type="button" data-act="addtab" data-v="other" class="'+(tab==='other'?'on':'')+'">'+esc(fill(T('u_segOther'),{n:other.length}))+'</button>':'')+'</span></div><div class="lst">';
+  var sg=lineSug(pid);
+  if(lineCovered(pid)===true&&lineCovered(pid,true)===false) R+='<div class="why dim" id="linecoming">'+esc(T('u_lineComing'))+'</div>';   // v5.47: the gap is closed by what is coming — no mark, one line
+  R+='<div id="addblk"><div class="sec"><span>'+esc(T('u_addHull'))+'</span><span class="seg"><button type="button" data-act="addtab" data-v="free" class="'+(tab==='free'?'on':'')+'">'+esc(fill(T('u_segFree'),{n:free.length}))+'</button>'+(can('fleet')?'<button type="button" data-act="addtab" data-v="other" class="'+(tab==='other'?'on':'')+(sg&&sg.kind==='move'?' sugt':'')+'">'+esc(fill(T('u_segOther'),{n:other.length}))+'</button>':'')+'</span></div><div class="lst">';
   R+=pool.length?pool.sort(function(a,b){ return hullGen(b)-hullGen(a)||b.cap-a.cap }).map(function(s){ var lw=lineRefuse(G,s,pid), ok=lw==='ok', wl=s.from||(s.pend&&s.pend.from);
-    return '<div class="hr'+(ok?'':' dis')+'" id="ah-'+s.id+'">'+shipIc(shipClass(s),30)+genB(hullGen(s),hullGen(s)<(G.gen||0)-1)+'<span class="hn">'+esc(T(shipClass(s))+' '+fill(T('hullNo'),{n:s.id}))+'</span><span class="hs">'+
-      (ok?'<span class="hst">'+ic('hold',15,C.mid)+num(s.cap)+gainTag(pid,s)+'</span>'+(tab==='other'?'<span class="hst">'+esc(fill(T('u_fromLine'),{p:pname(wl)}))+'</span>':(s.reserve?'<span class="hst" style="color:'+C.ark+'">'+esc(T('u_stReserve'))+'</span>':''))
+    var mk=ok&&sg&&sg.sid===s.id&&sg.kind===(tab==='free'?'free':'move');
+    return '<div class="hr'+(ok?'':' dis')+(mk?' sug':'')+'" id="ah-'+s.id+'">'+shipIc(shipClass(s),30)+genB(hullGen(s),hullGen(s)<(G.gen||0)-1)+'<span class="hn">'+esc(T(shipClass(s))+' '+fill(T('hullNo'),{n:s.id}))+'</span><span class="hs">'+
+      (ok?'<span class="hst">'+ic('hold',15,C.mid)+num(s.cap)+gainTag(pid,s)+'</span>'+(tab==='other'?'<span class="hst">'+esc(fill(T('u_fromLine'),{p:pname(wl)}))+'</span>':(s.reserve?'<span class="hst" style="color:'+C.ark+'">'+esc(T('u_stReserve'))+'</span>':''))+(mk?sugTag(sg):'')
          :'<span class="hst" style="color:'+C.red+'">'+ic('range',15,C.red)+esc(lw==='range'?fill(T('u_tooShort'),{n:shipRange(s)+1}):lineWhyShort(lw))+'</span>')+
       '</span><span class="ha">'+(ok?btn(esc(T(tab==='free'?'u_assign':'u_moveHere')),tab==='free'?'assign':'move',{s:s.id,p:pid},'pri','assign'):'')+'</span></div>' }).join('')
     :'<div class="why dim">'+esc(T(tab==='free'?'u_noFreePier':'u_noOther'))+'</div>';
@@ -2116,7 +2183,8 @@ function winWorld(pid){
       if(reach(G)<h.reach){ R+='<div class="oc dis">'+shipIc(cls,40)+'<b>'+esc(T(cls)+' '+roman(h.gen))+'</b><div class="why dim">'+esc(fill(T('u_needLive'),{n:h.reach}))+'</div></div>'; return }
       var w=orderCheck(G,pid,cls,hi); if(w==='cost'||w==='crew') w=shortWhy(hullCost(h),G.earth); if(w==='range') w=lineRefuse(G,{hull:hi},pid); var lwo=(w==='courierLine'||w==='hubCourier'||w==='hubHop');
       var okb=(typeof w==='string'?w:w[0])==='ok';
-      R+='<div class="oc'+(okb?'':' dis')+'" id="oc-'+cls+'">'+shipIc(cls,40)+'<b>'+esc(T(cls)+' '+roman(h.gen))+'</b>'+genSeg(cls,gp)+
+      var mkb=okb&&sg&&sg.kind==='build'&&sg.cls===cls&&sg.hull===hi;
+      R+='<div class="oc'+(okb?'':' dis')+(mkb?' sug':'')+'" id="oc-'+cls+'">'+shipIc(cls,40)+'<b>'+esc(T(cls)+' '+roman(h.gen))+'</b>'+(mkb?sugTag(sg):'')+genSeg(cls,gp)+
         '<div class="oh">'+ic('hold',14,C.mid)+num(h.cap)+'</div>'+(w==='range'||lwo?'':'<div class="oy">'+gainTag(pid,{hull:hi})+'</div>')+'<div class="prow">'+price(hullCost(h),G.earth,12)+'</div>'+
         (w==='range'?'<div class="why">'+esc(fill(T('u_tooShort'),{n:hullRange(h)+1}))+'</div>':lwo?'<div class="why">'+esc(lineWhyShort(w))+'</div>':btn(esc(fill(T('u_buildYrs'),{n:h.days})),'order',{p:pid,c:cls,h:hi},'pri','build',offW(w)))+olderWhy(cls,hi)+'</div>' });
     R+='</div></div>' }
@@ -2237,6 +2305,10 @@ function techGains(g,lvl){ var d0=driveSpeed(G), d1=driveSpeed({driveLvl:lvl+1})
   h+=row('tYard',C.ink,fill(T('u_gHulls'),{g:roman(g+1)}),fill(T('u_gHullsSub'),{c:pctUp(1,K.GEN_CAP),s:pctUp(1,K.GEN_SPEED)}),'');
   if(can('ark')&&G.arkMark===g+1) h+=row('ark',C.ark,T('u_gArk'),fill(T('u_gArkSub'),{g:roman(g+1)}),'✓','ark');
   return '<div class="gains"><div class="gt">'+esc(fill(T('u_genGives'),{g:roman(g+1)}))+'</div>'+h+'</div>' }
+/* v5.47 (Nikita 30.11: «you dont have enough resources for next gen ships»): what a hull of each class of the next generation costs, before
+   the start — numbers and icons, only the resources the player has met (price) */
+function nextHulls(g){ return '<div class="nxp" id="nxprice"><div class="lab">'+esc(fill(T('u_gHulls'),{g:roman(g+1)}))+'</div>'+CLASSES.map(function(cls,j){
+  return '<div class="nx" data-c="'+cls+'">'+shipIc(cls,26)+'<b>'+esc(T(cls))+'</b><span>'+price(hullCost(genHull(g+1,j)),null,12)+'</span></div>' }).join('')+'</div>' }
 function sideTech(){ var g=G.gen||0, lvl=G.driveLvl||0, s=settledCount(G), need=driveReachFor(G), work=driveWorkFor(G);
   var ws=worksList(), have=G.drive?G.driveWork:G.earth.parts+ws.reduce(function(a,k){ return a+(G.colonies[k].store.parts||0) },0);
   var sn=K.SURVEY_REACH*SECTORS.length, sc=surveyCost(SECTORS.length), sv=canSurvey(G);
@@ -2254,8 +2326,9 @@ function sideTech(){ var g=G.gen||0, lvl=G.driveLvl||0, s=settledCount(G), need=
   o+='<div class="lab">'+esc(fill(T('u_step2'),{n:num(Math.min(have,work)),m:num(work)}))+'</div><div class="bar"><u style="width:'+Math.min(100,Math.round(have/work*100))+'%;background:'+C.parts+'"></u></div>';
   if(!ws.length) o+=hint(esc(T('u_noWorks')));
   var dA=G.drive?0:driveAhead(G); if(dA) o+=alertBox('ring',esc(fill(T('u_driveAhead'),{s:secName(dA-1)})),true);   // v5.34 (p.12): a warning, nothing refused
-  if(!G.drive){ var w=startDriveWhy(), lbl=(typeof w!=='string'&&w[0]==='needsettled')?fill(T('u_startMore'),{n:need-s}):T('u_start');
-    o+='<div class="prow">'+price(drivePrice(G),G.earth)+'</div>'+btn(esc(lbl),'drive',null,'pri full','tTech',offW(w)) }
+  if(!G.drive){ var w=startDriveWhy(), wc=typeof w==='string'?w:w[0], lbl=wc==='needsettled'?fill(T('u_startMore'),{n:need-s}):T(wc==='ok'?'u_startHold':'u_start');
+    if(lvl<K.GEN_LAST) o+=nextHulls(g);
+    o+='<div class="prow"><span class="lab">'+esc(T('u_price'))+'</span>'+price(drivePrice(G),G.earth)+'</div>'+holdBtn(esc(lbl),'drive','drive',DRIVE_HOLD,'pri full','tTech',offW(w)) }
   o+=techGains(g,lvl);
   o+=sec(esc(T('u_ringNextH')),esc(fill(T('u_charted'),{n:SECTORS.length})).toUpperCase())+ringRow();
   var lim=sectorLimit(g), beyond=freeWorlds().filter(function(p){ return p.sec>lim }).length;
@@ -2324,15 +2397,39 @@ function winDoor(){ var r=canDoor(G), last=SECTORS.length-1, L=K.DOOR_DARK, d=la
     h+=sec(esc(T('u_doorReady')))+ck(A.caps>=A.board&&A.caps>0,T('o_jPods'),fill(T('o_jPodsV'),{n:num(A.caps),k:num(A.board)}))+
        ck(A.convoy,T('o_jConvoy'),fill(T('os_convoy'),{n:A.have,k:A.all}))+
        ck(A.ready,T('o_jArkDrive'),fill(T('o_jArkDriveV'),{g:roman(A.mark),h:roman(A.lvl)})) }
-  h+='<p class="doorno">'+esc(T('u_doorB3'))+'</p><button type="button" class="b pri full doorhold" id="doorhold" data-act="doorhold" style="--hold:'+DOOR_HOLD+'ms">'+esc(T('u_doorHold'))+'</button>';
+  h+='<p class="doorno">'+esc(T('u_doorB3'))+'</p><button type="button" class="b pri full doorhold hbtn" id="doorhold" data-act="doorhold" data-hold="door" data-keys="off" data-ms="'+DOOR_HOLD+'">'+esc(T('u_doorHold'))+'</button>';
   return h+'</div></div>' }
-function doorHoldTick(now){ if(!U.doorHold) return; var e=el('doorhold'); if(!e||U.win!=='door'){ U.doorHold=null; return }
-  if(now-U.doorHold<DOOR_HOLD) return; U.doorHold=null; var r=openDoor(G); act(G,'door',{},r);
-  if(r==='ok'){ U.win=null; SFX.play('crit') } draw() }
-function doorHoldOn(ev){ var t=ev.target&&ev.target.closest&&ev.target.closest('#doorhold'); if(!t) return; U.doorHold=performance.now(); t.classList.add('hold') }
-function doorHoldOff(){ if(!U.doorHold) return; U.doorHold=null; var e=el('doorhold'); if(e) e.classList.remove('hold') }
-document.addEventListener('pointerdown',doorHoldOn,true);
-['pointerup','pointercancel','pointerleave','blur'].forEach(function(k){ (k==='blur'?window:document).addEventListener(k,doorHoldOff,true) });
+/* ---------- a button that acts only when held ---------- */
+/* v5.41 the door; v5.47 (Nikita 30.11: «also i want hold button for next gen … i could just click a lot and open new gen») the drive
+   programme too. <button class="b hbtn" data-hold="key" data-ms="…">: mouse, finger, or Enter / Space on the focused button; letting go early
+   (or sliding off) cancels with no effect; data-keys="off" keeps a button to mouse and finger (the door, as before). A button names its time
+   (data-ms) and its action (HOLD_ACT[key]) — nothing here knows any window. A refused one (aria-disabled) is an ordinary button and answers at once. The panel may be redrawn
+   under the finger (the Tech tab redraws every year): the hold is kept by key, the fill (--p) is set on every frame, the release is heard on
+   the document. HOLD_KEY — the key still down: its repeats and its release do nothing else (Space would pause the clock) */
+var HOLD=null, HOLD_KEY=null, DRIVE_HOLD=1000;
+var HOLD_ACT={
+  drive:function(b){ var r=b.getBoundingClientRect(), was=PRESS; PRESS=pressMark({clientX:r.left+r.width/2,clientY:r.top+r.height/2},b); try{ doAct(b.dataset.act,b) } finally{ PRESS=was } },
+  door:function(){ var r=openDoor(G); act(G,'door',{},r); if(r==='ok'){ U.win=null; SFX.play('crit') } draw() } };
+function holdBtn(label,act,key,ms,kind,icon,dis){ return btn(label,act,{hold:key,ms:ms},'hbtn'+(kind?' '+kind:''),icon,dis) }
+function holdEl(k){ var e=document.querySelector('[data-hold="'+k+'"]'); return e&&e.getClientRects().length&&e.getAttribute('aria-disabled')!=='true'?e:null }
+function holdStart(b,by){ if(HOLD||b.getAttribute('aria-disabled')==='true'||(U.tut&&U.tut.msg)) return false;
+  HOLD={k:b.dataset.hold, ms:+b.dataset.ms, t0:performance.now(), by:by}; SFX.play('click'); return true }
+function holdStop(){ if(!HOLD) return; var e=holdEl(HOLD.k); if(e) e.style.removeProperty('--p'); HOLD=null }
+function holdTick(){ if(!HOLD) return; var b=holdEl(HOLD.k); if(!b){ HOLD=null; return }
+  if(HOLD.by.key&&document.activeElement!==b) b.focus({preventScroll:true});   // a redraw drops the focus
+  var p=(performance.now()-HOLD.t0)/HOLD.ms; if(p<1){ b.style.setProperty('--p',p.toFixed(3)); return }
+  var k=HOLD.k; HOLD=null; b.style.removeProperty('--p'); HOLD_ACT[k](b) }
+document.addEventListener('pointerdown',function(e){ var b=e.target.closest&&e.target.closest('[data-hold]'); if(b&&e.button===0) holdStart(b,{id:e.pointerId}) },true);
+['pointerup','pointercancel'].forEach(function(k){ document.addEventListener(k,function(e){ if(HOLD&&HOLD.by.id===e.pointerId) holdStop() },true) });
+document.addEventListener('pointermove',function(e){ if(!HOLD||HOLD.by.id!==e.pointerId) return; var b=holdEl(HOLD.k), r=b&&b.getBoundingClientRect();
+  if(!r||e.clientX<r.left-8||e.clientX>r.right+8||e.clientY<r.top-8||e.clientY>r.bottom+8) holdStop() },true);
+window.addEventListener('blur',function(){ holdStop(); HOLD_KEY=null });
+document.addEventListener('contextmenu',function(e){ if(e.target.closest&&e.target.closest('[data-hold]')) e.preventDefault() });   // a long finger press
+document.addEventListener('keydown',function(e){ if(e.key!=='Enter'&&e.code!=='Space') return;
+  if(HOLD_KEY===e.code){ e.preventDefault(); e.stopPropagation(); return }
+  var b=e.target.closest&&e.target.closest('[data-hold]'); if(!b||b.dataset.keys==='off'||e.repeat||!holdStart(b,{key:e.code})) return;
+  HOLD_KEY=e.code; e.preventDefault(); e.stopPropagation() },true);
+document.addEventListener('keyup',function(e){ if(HOLD_KEY!==e.code) return; HOLD_KEY=null; e.preventDefault(); e.stopPropagation(); if(HOLD&&HOLD.by.key===e.code) holdStop() },true);
 function winArk(){
   if(!nightKnown(G)) return '<div class="win sm">'+head(esc(T('u_tabArk').toUpperCase()),esc(T('u_timePaused')),ic('ark',18,C.ark),null,'ark')+'<div class="bd"><div class="big mid">'+ic('night',22,C.mid)+esc(T('u_noDate'))+'</div>'+hint(esc(fill(T('u_noDateHint'),{n:K.NIGHT_TRIGGER_SECTORS,y:K.NIGHT_TRIGGER_YEAR})))+'</div></div>';
   var rg=arkRings(G), paid=arkPaid(G), ad=arkDriveTxt(), cv=arkConvoy(G), ab=arkSouls(G), wk=arkWakeN(G), sel=U.arkSel, card='';
@@ -2499,6 +2596,7 @@ function lineWait(sid){ return lineWhy[sid]?whyText(lineWhy[sid]):'' }
 function resLeft(sid){ toast(esc(fill(T('u_resLeft'),{n:sid})),'warn',6000,false) }
 function doAct(a,b){
   var d=b.dataset, res=null, okc=null, okp=null, v=d.v;
+  var cvp=(a==='assign'||a==='move'||a==='order')?d.p:(a==='pickgo'?v.split(':')[2]:null), cv0=cvp?lineCovered(cvp):null;   // v5.47: was the line short before this order
   if(a!=='allhome') U.homeArm=false;
   if(a==='whelp'){ U.help=U.help===v?null:v; SFX.play('tab') }
   else if(a==='x'){ U.scrapArm=null; U.help=null; if(v==='pop') U.pop=null; else if(v==='tab'){ U.tab=null; U.pop=null } else { U.win=null; U.pop=null } SFX.play('tab') }
@@ -2559,6 +2657,7 @@ function doAct(a,b){
   else if(a==='search'){ var m=shipById(G,+d.m), hs=m?bestSearch(m):null; res=hs?search(G,hs.id,+d.m):'nofree'; act(G,'search',{m:+d.m},res); okc='ok_search'; okp={n:+d.m} }
   else if(a==='nightok'){ G.nightSeen=true }
   else if(a==='noteok') U.notes.shift();
+  else if(a==='gotech'){ goalPress('tab','tech'); noteClear(); U.win=null; U.pop=null; U.help=null; U.tab='tech'; U.ttab='over'; U.paused=true; SFX.play('tab') }   // v5.47: from the refusal plate; pinned like notego
   else if(a==='notego'){ U.notes.shift(); U.win=null; U.tab=v||null; if(U.tab) U.paused=true }   // v4.50 (Claude's playtest 04.11): a side tab does not hold the clock — the note's way there pins the pause (~80 years lost at 4×)
   else if(a==='pfok') U.pf=null;
   else if(a==='ltr'){ var lid=+v, lt=letterById(lid); if(lt){ lt.read=true; if(U.ltOpen===lid){ U.ltOpen=null; U.strips=(U.strips||[]).filter(function(s){ return s.id!==lid }) } else U.ltOpen=lid } }
@@ -2570,7 +2669,6 @@ function doAct(a,b){
   else if(a==='sfx'){ SFX.set(!SFX.isOn()); if(SFX.isOn()) SFX.play('ok') }
   else if(a==='mus'){ MUS.set(!MUS.isOn()) }
   else if(a==='doorwin'){ U.win='door'; U.tab=null; U.pop=null; SFX.play('tab') }
-  else if(a==='doorhold'){ }   // v5.41: a press alone does nothing — the hold (doorHoldTick) opens it
   else if(a==='uisize'){ uiScaleNext() }   // v5.03: the desk's size; the ≡ list stays open, its number follows
   else if(a==='help'){ if(U.tut.help) tutOff(); else tutOn() }
   else if(a==='save'){ U.pop=null; autosave(); saveFile() }
@@ -2581,7 +2679,12 @@ function doAct(a,b){
   if(res==='range'){ var rp=d.p, rs=null, rh=null;   // nodes-1.01: 'range' from lineOk may be the courier limit or a hub — say which
     if(a==='pickgo'){ var pk2=v.split(':'); rp=pk2[2]; rs=shipById(G,+pk2[1]) } else if(a==='order') rh={hull:d.h!==undefined?+d.h:currentHull(G,d.c)}; else if(d.s) rs=shipById(G,+d.s);
     var rr=(rs||rh)&&rp?lineRefuse(G,rs||rh,rp):'range'; if(rr!=='ok') res=rr }
-  if(res) say(res==='ok'?(okc||'ok'):(res==='queued'?'queued':res), res==='ok'?okp:lineWhyP(res));
+  /* v5.47: the order took the line from short to covered — the answer says so, with a good sound, and the bar flashes once. A hull kept at
+     the pier (ok_assignWait) keeps its own words: she is not carrying yet */
+  if(cv0===false&&(res==='ok'||res==='queued')&&okc!=='ok_assignWait'&&lineCovered(cvp)===true){
+    var cn=lineCovered(cvp,true), cp={p:pname(cvp)}; if(a==='order'&&okp){ cp.c=okp.c; cp.y=okp.y }
+    U.flash={p:cvp,t:Date.now()}; say(cn?'ok_covered':(a==='order'?'ok_coveredOrder':'ok_coveredSoon'),cp,'evgood') }
+  else if(res) say(res==='ok'?(okc||'ok'):(res==='queued'?'queued':res), res==='ok'?okp:lineWhyP(res));
   tutAct(a,v,res); draw() }
 document.addEventListener('click',function(ev){
   if(MAPDRAGGED){ MAPDRAGGED=false; return }
@@ -2594,6 +2697,7 @@ function pressed(ev,t){
   if(hitb&&hitb.getAttribute('aria-disabled')==='true'){
     var wp=null; try{ wp=hitb.dataset.whyp?JSON.parse(hitb.dataset.whyp):null }catch(e){}
     pressFx(ev.clientX,ev.clientY,'bad'); say(hitb.dataset.why||'off',wp); if(!hitb.closest('#exblk')) exHint(hitb.dataset.why,wp); hitb.classList.remove('shake'); void hitb.offsetWidth; hitb.classList.add('shake'); return }
+  if(hitb&&hitb.dataset.hold) return;   // v5.47: acts by being held (holdTick), a click alone does nothing
   if(hitb&&hitb.tagName==='BUTTON'){ if(!hitb.classList.contains('tab')) SFX.play('click'); pressFx(ev.clientX,ev.clientY) }
   var lb=t.closest('[data-lang]');
   if(lb){ U.lang='en'; U.langPicked=true; draw(); return }   // v5.05: English only — the start window has one button
@@ -2601,7 +2705,7 @@ function pressed(ev,t){
   var b=t.closest('[data-act]');
   if(b&&b.dataset.act!=='pop'&&U.pop&&!b.closest('#pop')&&b.dataset.act!=='tab'&&b.dataset.act!=='world'){ U.pop=null }
   if(!b){
-    if(U.pop&&!t.closest('#pop .advl,#pop .menu,#pop .pick,#pop .ltrs,#pop .flw')){ U.pop=null; U.scrapArm=null; draw(); return }
+    if(U.pop&&!t.closest('#pop .advl,#pop .menu,#pop .pick,#pop .ltrs,#pop .flw,#pop .nightc')){ U.pop=null; U.scrapArm=null; draw(); return }
     if(t.id==='ovl'&&winLight()){ U.win=null; U.scrapArm=null; draw(); return }
     if(U.scrapArm&&!t.closest('.pc')){ U.scrapArm=null; draw() }
     return }
@@ -2649,7 +2753,7 @@ function uiScaleNext(){ var i=UI_STEPS.indexOf(uiScale()); U.uiScale=UI_STEPS[(i
 function fit(){ var a=el('app'), w=window.innerWidth, h=window.innerHeight, zmax=Math.min(w/1180,h/700),
   auto=Math.max(Math.min(1,zmax),Math.min(w/1440,h/860)), z=Math.max(0.3,Math.min(zmax,auto*uiScale()));
   a.dataset.z=z; a.style.transform=z!==1?'scale('+z+')':''; a.style.width=(w/z)+'px'; a.style.height=(h/z)+'px'; a.style.setProperty('--ah',(h/z)+'px') }
-window.addEventListener('resize',function(){ fit(); if(G){ drawMap(); tutPlace() } });
+window.addEventListener('resize',function(){ fit(); if(G){ drawMap(); tutPlace(); noteSettle() } });
 
 /* ---------- loop ---------- */
 /* v4.31 (Nikita, 13.10, F-45: '4x too fast'): 1x 1.5 s, 2x 1.0 s, 4x 0.6 s, 10x 0.2 s a year */
@@ -2660,10 +2764,10 @@ function clockOn(from){ if(G) G.clock={from:from,at:new Date().toISOString(),ms:
 function clockTick(dt){ var c=G&&G.clock; if(!c||G.over||document.hidden) return; dt=Math.min(dt,1000); c.ms+=dt;
   if(!halted()){ c.run+=dt; c.sp[U.speed]=(c.sp[U.speed]||0)+dt } }
 /* v5.05: the 3D chart turns its spheres and sends its wave between the years, 20 a second; v5.07: at once when the camera or the chart moved */
-function m3frame(ts){ if(!G) return; if(M3D.moved){ M3D.moved=false; drawMap(); tutPlace() } if(M3D.dirty||ts-M3D.last>50){ M3D.last=ts; M3D.dirty=false; try{ draw3d(ts) }catch(e){} } }
+function m3frame(ts){ if(!G) return; if(M3D.moved){ M3D.moved=false; drawMap(); tutPlace(); noteSettle() } if(M3D.dirty||ts-M3D.last>50){ M3D.last=ts; M3D.dirty=false; try{ draw3d(ts) }catch(e){} } }
 function frame(ts){
   if(!U.last) U.last=ts;
-  var dt=ts-U.last; U.last=ts; clockTick(dt); hackCheck(); try{ MUS.tick(ts) }catch(e){} doorHoldTick(ts);
+  var dt=ts-U.last; U.last=ts; clockTick(dt); hackCheck(); try{ MUS.tick(ts) }catch(e){} holdTick();
   m3frame(ts);
   if(G&&!halted()&&!G.over){
     U.acc+=dt; var step=MS[U.speed]||600, did=false;

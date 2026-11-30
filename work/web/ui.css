@@ -475,8 +475,6 @@ svg.gi{fill:currentColor}
 @keyframes ordf{0%{background:rgba(61,220,132,.6);transform:scale(1.03)}12%{transform:scale(1)}30%{background:rgba(61,220,132,.2)}85%{opacity:1}100%{background:rgba(20,20,23,.94);opacity:0}}
 .ordf.no{animation-name:ordfno}@keyframes ordfno{0%{background:rgba(255,42,26,.45)}30%{background:rgba(255,42,26,.14)}85%{opacity:1}100%{background:rgba(20,20,23,.94);opacity:0}}
 @media (prefers-reduced-motion:reduce){.ordf{animation:none}}
-.ocard .sg.ord>i{border-color:#FFD23F}
-.ocard .sg.ord small{display:flex;gap:5px;align-items:center}
 .ogv svg{vertical-align:middle}
 .rwh{font:500 10px var(--h);font-style:normal;letter-spacing:.12em;text-transform:uppercase;color:var(--mid);margin-right:2px}
 
@@ -487,9 +485,10 @@ svg.gi{fill:currentColor}
 .b.door:hover{filter:brightness(1.12)}
 .win.door p{margin:6px 0 8px;line-height:1.45}
 .win.door .doorno{color:var(--red);font-weight:600;margin-top:12px}
-.b.doorhold{position:relative;overflow:hidden;background:var(--red);border-color:var(--red);color:#0B0B0C;touch-action:none;user-select:none;-webkit-user-select:none}
-.b.doorhold::after{content:'';position:absolute;left:0;top:0;bottom:0;width:0;background:rgba(11,11,12,.38);pointer-events:none}
-.b.doorhold.hold::after{width:100%;transition:width var(--hold,1800ms) linear}
+.b.doorhold{background:var(--red);border-color:var(--red);color:#0B0B0C}
+/* v5.47: a button that acts when held — the fill is --p, set by holdTick on every frame (not an animation: it shows with reduced motion too) */
+.b.hbtn{position:relative;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.b.hbtn::after{content:'';position:absolute;left:0;top:0;bottom:0;width:calc(var(--p,0)*100%);background:rgba(11,11,12,.38);pointer-events:none}
 #tip .tq{color:var(--red);font-style:normal}   /* v5.42: the ring is failing */
 /* v5.44 (p.12): the press on a tile of the strip — where the stock comes from and goes, a year; under the tile, numbers and one-word labels */
 .rc[data-act]{cursor:pointer}.rc[data-act]:hover,.rc.on{background:rgba(255,255,255,.04)}
@@ -499,3 +498,42 @@ svg.gi{fill:currentColor}
 .flw .fh{margin-top:4px;font:600 10px var(--h);letter-spacing:.18em;text-transform:uppercase;color:var(--mid);background:var(--bg)}.flw .fh b{font:600 13px var(--n);letter-spacing:0}
 .flw .fh.net{margin-top:6px;border-top:1px solid var(--ppl)}.flw .fh.net b small{font-size:10px;margin-left:3px;color:var(--mid)}
 #pop.on.p-flow~#toasts:not(.fl){visibility:hidden}   /* a toast does not cover the breakdown; the answer to a press made while it is open (.fl) is shown beside it (noteBlocks) */
+/* v5.47: the Night tile is pressable; its card */
+button.yr{background:none;border:1px solid transparent;border-radius:0;padding:0 6px;margin:0 -7px;color:inherit;font:inherit;text-align:left;cursor:pointer}
+button.yr:hover,button.yr.on{border-color:var(--ln);background:var(--pan)}
+#pop.p-night{top:50px;width:320px}
+.nightc{background:var(--pan);border:1px solid var(--red);padding:10px 12px;font-size:13px;line-height:1.5}
+.nightc .sec>span:first-child{display:flex;align-items:center;gap:6px;color:var(--red)}
+.nightc p{margin:8px 0}.nightc .nfrom{color:var(--mid);margin-bottom:2px}
+/* v5.47: the way to Tech on a refusal plate */
+.toast .tgo{pointer-events:auto;flex:none;display:inline-flex;align-items:center;gap:6px;border:0;background:#0B0B0C;color:var(--ink);font:700 13px var(--h);letter-spacing:.06em;text-transform:uppercase;padding:7px 10px;cursor:pointer;white-space:nowrap}
+.toast.gone .tgo{pointer-events:none}
+/* v5.47: the quiet mark on the hull that would do the line best — a thin accent and two words */
+.sugm{font-style:normal;font-weight:600;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--food);white-space:nowrap}
+.sugm::before{content:'\25C7';margin-right:4px}
+.hr.sug{box-shadow:inset 2px 0 0 var(--food);padding-left:7px}.hr.sug .sugm{margin-left:8px}
+.oc.sug{box-shadow:inset 0 2px 0 var(--food)}
+.seg button.sugt::after{content:'\25C7';margin-left:5px;color:var(--food)}
+.seg button.on.sugt::after{color:inherit}
+#linecoming{margin:6px 0 0}
+/* v5.47: the covered line's bar flashes once */
+.bar.covflash{animation:covflash 1.2s ease-out 1}
+@keyframes covflash{0%{box-shadow:0 0 0 0 var(--food);filter:brightness(1)}20%{box-shadow:0 0 0 4px var(--food),0 0 18px 4px var(--food);filter:brightness(1.9)}100%{box-shadow:0 0 0 0 transparent;filter:brightness(1)}}
+/* v5.47: what the next generation's hulls cost, on the programme card */
+.nxp{border:1px solid var(--ln);background:var(--bg);padding:6px 10px 4px;margin:8px 0 2px}
+.nxp .lab{margin:0 0 2px}
+.nx{display:grid;grid-template-columns:30px 90px 1fr;gap:8px;align-items:center;padding:3px 0;border-top:1px solid var(--pan2)}
+.nx b{font:600 10.5px var(--h);letter-spacing:.1em;text-transform:uppercase}
+.nx span{display:flex;flex-wrap:wrap;gap:4px 12px;justify-content:flex-end}
+/* v5.47: the running order, a block of its own under the objective */
+.ordb{display:block;width:100%;padding:0;text-align:left;background:rgba(20,20,23,.94);border:1px solid var(--ppl)}
+.ordb:hover{background:var(--pan)}
+.ordb .hd{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 10px;font:600 10px var(--h);letter-spacing:.18em;text-transform:uppercase;color:var(--ppl)}
+.ordb .hd span{display:flex;gap:7px;align-items:center}
+.ordb .hd em{font:600 13px var(--n);font-style:normal;letter-spacing:0;text-transform:none;color:var(--ink);white-space:nowrap}
+.ordb .tm{height:3px;background:var(--pan2)}.ordb .tm u{display:block;height:100%;background:var(--ink)}
+.ordb .what{padding:9px 10px 0;font:600 13px var(--h);letter-spacing:.06em;text-transform:uppercase;line-height:1.25}
+.ordb .pg{display:flex;align-items:center;gap:10px;padding:0 10px}.ordb .pg .bar{flex:1;height:7px;margin:8px 0}.ordb .pg .bar u{background:var(--ppl)}.ordb .pg b{font:600 12px var(--n);white-space:nowrap}
+.ordb .rwf{display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center;padding:7px 10px 9px;border-top:1px solid var(--ln);font:500 12.5px var(--h);line-height:1.35;color:var(--food)}
+.ordb .rwf .rwh{font:600 9px var(--h);font-style:normal;letter-spacing:.18em;text-transform:uppercase;color:var(--mid)}
+.ordb .rwf svg{flex:none}
