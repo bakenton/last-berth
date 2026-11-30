@@ -26,7 +26,10 @@ const out=[]; const ok=(n,c,x)=>out.push((c?'PASS ':'FAIL ')+n+(x!==undefined?' 
   await p.screenshot({path:'x1-night.png'});
   await p.U.tap('[data-act="nightok"]'); await p.waitForTimeout(150);
   let f=await p.pf();
-  ok('A physicist speaks on the date, with the forecast year', !!f&&/Helm physicist/.test(f)&&/Generation (IV|V|VI)/.test(f)&&/year \d{3,4}|year —/.test(f), f);
+  // v5.47: the ring and drive gifts move the in-test bot further, and the works may not stand ready for the ark mark yet — the
+  // physicist's {fy} is then «never ready: …» instead of a year. The check follows the core's own forecast
+  const fcSt=await p.evaluate(()=>driveForecast(window.LN,window.LN.arkMark).st);
+  ok('A physicist speaks on the date, with the forecast (a year, or why there is none)', !!f&&/Helm physicist/.test(f)&&/Generation (IV|V|VI)/.test(f)&&(fcSt==='ok'?/year \d{3,4}|year —/.test(f):/never ready/.test(f)), f);
   await p.screenshot({path:'x2-physicist.png'});
   await p.U.clear();
   // first shift after the date -> chronicle 'dated' + a quiet chief line, no window

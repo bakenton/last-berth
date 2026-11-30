@@ -54,7 +54,11 @@ const out=[]; const ok=(n,c,x)=>out.push((c?'PASS ':'FAIL ')+n+(x!==undefined?' 
   ok('pressing the closed button says why, in settled worlds (not reach)', /settled worlds/.test(msg)&&/need/i.test(msg)&&!/Reach grows/.test(msg), msg);
 
   // drive gate: level 0 -> 1 needs 4 settled; with 6 settled and 3 alive the forecast must not say "settled" blocked
-  const drv=await p.evaluate(()=>{ var G=LN; G.driveLvl=2; var f=driveForecast(G,3); return {need:driveReachFor(G), have:settledCount(G), live:reach(G), st:f.st, n:f.n, r:f.r, start:startDrive(G)} });
+  // v5.47 (30.11): mark III with the chart behind is refused first ('driveahead', ring V); the ark's own mark is the exception, so the
+  // settled gate is read with arkMark set to it, then put back
+  const drv=await p.evaluate(()=>{ var G=LN; G.driveLvl=2; var f=driveForecast(G,3), ring=driveAhead(G), gated=startDrive(G), a0=G.arkMark; G.arkMark=3; var start=startDrive(G); G.arkMark=a0;
+    return {need:driveReachFor(G), have:settledCount(G), live:reach(G), st:f.st, n:f.n, r:f.r, ring:ring, gated:gated, start:start} });
+  ok('drive step 2->3 with the chart behind is refused and names ring V', drv.gated==='driveahead'&&drv.ring===5, JSON.stringify(drv));
   ok('drive step 2->3 needs 12 settled and reports it as settled (not reach)', drv.need===12&&(drv.st==='settled')&&drv.start==='settled', JSON.stringify(drv));
 
   // hull classes still gate on LIVE reach (decision: hulls untouched)

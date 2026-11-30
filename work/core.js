@@ -109,6 +109,8 @@ function survey(G){
   var i=openSector(G);
   G.pauseNow=true;
   log(G,'surveyed',{s:secName(i)});
+  var mg=mileGift(G,K.MILE_RING);   // v5.47 (Nikita 30.11): the gift for the ring, after its price is paid
+  if(mg.metal||mg.fuel) log(G,'gift_ring',{s:secName(i),m:mg.metal,f:mg.fuel});
   if(i===5) log(G,'old_night',{});
   return 'ok';
 }
@@ -353,7 +355,7 @@ var K={
      inherited. Lifted worlds get an epitaph, the ark and the famine get a last entry.
      No characters, no dialogue — the log is the story. */
   SHIFT_YEARS:80,
-  ORDER_YEARS:60, ORDER_DELIVER:1.25, ORDER_PEOPLE:0.5, ORDER_RW_MIN:{metal:100,fuel:50,parts:30},   // v5.44 (Nikita 19.11, p.8): a pile of a resource as a reward — what a hauler of the yards' generation costs in it, but not less than this; v5.37 (p.13): an order of the shift is done in this many years; a delivery asks this much over what came the shift before; people as a reward — this share of the next ring's survey party
+  ORDER_YEARS:100, ORDER_DELIVER:1.5,   /* v5.47 (Nikita 30.11: «60 years seems short», then «100 years»): was 60; now longer than a shift (SHIFT_YEARS 80), so an order still running at the next shift gets no new offer there */ /* v5.47 (Nikita 30.11: «deliver target yes»): ORDER_DELIVER was 1.25 — over 100 years that is exactly the pace of the 80-year shift before, so the order was done with no effort; 1.5 asks about 20% more */ORDER_PEOPLE:0.5, ORDER_RW_MIN:{metal:100,fuel:50,parts:30},   // v5.44 (Nikita 19.11, p.8): a pile of a resource as a reward — what a hauler of the yards' generation costs in it, but not less than this; v5.37 (p.13): an order of the shift is done in this many years; a delivery asks this much over what came the shift before; people as a reward — this share of the next ring's survey party
   /* v5.10 (design/ARK.md 2g, Nikita 10.11): the ark is a hive of waking capsules, bought ring by ring. Ring k holds ARK_RING*k
      capsules (600, 1 200, 1 800...). v5.44 (Nikita 19.11: «5 кольцо ковчега чот гига супер мега дорого», then «Цены понизить. Потолок 50 тысяч
      любого ресурса, считай», «Сделай прогрессию плавнее»): the price is set per RING, not per capsule — ARK_PRICE.food / .metal, ring I first;
@@ -412,6 +414,9 @@ var K={
   RARE_CHANCE:0.6, RARE_FOLK:0.6, RARE_CORE:0.25,   // v5.35 (p.17): a ring holds a second rare find with this chance; survivors — this share of the next ring's survey party; an engine core — this share of the next drive mark's work
   GIFT_SHARE:0.8,      // v5.27 (Nikita 13.11: «Да, 80%»): a world settled for the first time gives Earth this share of what charting the NEXT ring costs, in parts and in fuel (giftFor)
   GIFT_FUEL_RINGS:2,   // ...fuel only from the worlds of the first rings (I–II): further out Earth's stock outgrows it, parts stay short the whole run (bots 13.11, design/START.md)
+  MILE_RING:1,         // v5.47 (Nikita 30.11: «i wanna receive anything when i reach new ring, new engine gen and etc… there are duty without sweet thing», «resources and next gen ship»): a ring charted gives Earth the metal and fuel of this many haulers of the yards' generation (mileGift)
+  MILE_GEN:1,          // v5.47 (Nikita 30.11): a drive mark gives the same pile, counted at the NEW generation's hauler
+  MILE_GEN_HULLS:1,    // v5.47 (Nikita 30.11): ...and this many free haulers of the new generation, with crews, idle at Earth
   DEAD_DAYS:260,       // days of famine before the home world is finished
   DRIVE_STEP:1.55,     // each drive mark cuts crossing times again
   /* v4.2 (Nikita's run 820909096: "13k for a freighter is unreachable"): metal cost used to grow x3.2 a
@@ -659,10 +664,15 @@ function driveReachFor(G){ return K.DRIVE_REACH+K.DRIVE_REACH_GROW*(G.driveLvl||
    и не сидел с носом, когда лететь некуда»; on the answer «предупреждение, а не запрет» — «Пойдет»): the next mark runs ahead of the
    chart when its number is above the rings charted less two (ring III — mark I, ring VIII — mark VI: what the bots of v5.33 hold at
    their peak). Not the marks the packages open with (KIT_GATE_DRIVE) nor those the ark wants (arkMark). 0 — not ahead; else the ring
-   (counted from 1) to chart first. A warning only: nothing is refused */
-function driveAhead(G){ var nx=(G.driveLvl||0)+1;
-  if(nx<=K.KIT_GATE_DRIVE||nx<=(G.arkMark||0)||nx<=SECTORS.length-2) return 0;
-  return nx+2 }
+   (counted from 1) to chart first.
+   v5.47 (Nikita 30.11: «also i want hold button for next gen and also next gen must with next ring like in one step. I dont wanna allow
+   to go farther then you could do because i could just click a lot and open new gen, but you dont have enough resources for next gen
+   ships»): no longer a warning — startDrive refuses ('driveahead') while this is not 0. Same threshold, same two exceptions.
+   v5.47, Claude's decision 30.11, awaiting Nikita's word: the ring asked for is never past RING_LAST — with the old threshold the top
+   mark asked for a ring that cannot be charted; now it needs the last ring charted and nothing more */
+function driveAhead(G){ var nx=(G.driveLvl||0)+1, ring=Math.min(nx+2,K.RING_LAST);
+  if(nx<=K.KIT_GATE_DRIVE||nx<=(G.arkMark||0)||SECTORS.length>=ring) return 0;
+  return ring }
 
 function newGame(seed){
   seed = seed||((Math.random()*1e9)|0);
@@ -732,6 +742,15 @@ function giftFor(G,pid){
   if(isOpen(G,'parts')){ g.parts=Math.round(K.GIFT_SHARE*c.parts); n++ }
   if(p.sec<K.GIFT_FUEL_RINGS&&isOpen(G,'fuel')){ g.fuel=Math.round(K.GIFT_SHARE*c.fuel); n++ }
   return n?g:null }
+/* v5.47 (Nikita 30.11: «i wanna receive anything when i reach new ring, new engine gen and etc. Need gifts for doing this… there are duty
+   without sweet thing»; «resources and next gen ship»): the gift of a milestone — the metal and fuel of mult haulers of the yards'
+   generation (the courier's price if there is no hauler), straight into Earth's stores. Like giftFor it never gives a resource the player
+   has not met, and it opens nothing. Booked as the '.gift' article. Returns {metal, fuel} — what really came */
+function mileHull(G){ var hi=currentHull(G,'hauler'); return hi===null?currentHull(G,'courier'):hi }
+function mileGift(G,mult){ var hi=mileHull(G), h=hi===null?null:HULLS[hi], got={metal:0,fuel:0};
+  ['metal','fuel'].forEach(function(r){ if(!h||!isOpen(G,r)) return; var n=Math.round(mult*(h[r]||0)); if(!(n>0)) return;
+    G.earth[r]+=n; fl(G,r+'.gift',n); got[r]=n });
+  return got }
 function settledCount(G){ var seen=G.settled||{}, n=0, k; for(k in seen) n++; for(k in G.colonies) if(!seen[k]) n++; return n }
 function sectorOpen(G,s){return s<SECTORS.length}
 function travelDays(G,dist,ship){
@@ -1419,6 +1438,7 @@ function startDrive(G){   // v5.44 (Nikita 19.11, p.17): the programme is the em
   if(G.drive) return 'running';
   if((G.driveLvl||0)>=K.GEN_LAST) return 'genlast';   // v5.41: Generation VII is the last
   if(hackWait(G,'drive')) return 'hack';
+  if(driveAhead(G)) return 'driveahead';   // v5.47 (Nikita 30.11): chart first — the ring is driveAhead(G), counted from 1
   if(settledCount(G)<driveReachFor(G)) return 'settled';
   var hasW=false, hasPop=false;   // the rule stays: some works world stands with hands enough — which one is nobody's choice
   for(var wk0 in G.colonies){ if(planet(wk0).kind==='works'){ hasW=true; if(G.colonies[wk0].pop>=K.DRIVE_POP) hasPop=true } }
@@ -1446,6 +1466,11 @@ function driveMark(G){
   G.driveLvl=(G.driveLvl||0)+1;
   G.gen=G.driveLvl; ensureGen(G.gen);
   G.pauseNow=true; log(G,'drive_mark',{n:G.driveLvl+1,s:sectorLimit(G.gen)});
+  /* v5.47 (Nikita 30.11, «resources and next gen ship»): the gift of a new generation. Here, not in driveDone: with the hack gate on the
+     mark takes hold only at hackWin, so both paths give it once */
+  var gh=[], mi, gs; for(mi=0;mi<K.MILE_GEN_HULLS;mi++){ gs=giveHull(G,'hauler')||giveHull(G,'courier'); if(gs) gh.push(gs) }
+  var mg=mileGift(G,K.MILE_GEN);
+  if(gh.length||mg.metal||mg.fuel) log(G,'gift_gen',{g:G.gen,c:gh.length?shipClass(gh[0]):'',n:gh.length?gh[0].id:0,k:gh.length,m:mg.metal,f:mg.fuel});
   if(G.arkMark!==null&&G.arkMark!==undefined&&G.driveLvl>=G.arkMark)
     log(G,'ark_drive',{g:G.driveLvl,w:Math.round(arkWake(G)*100),y:G.night});
 }
