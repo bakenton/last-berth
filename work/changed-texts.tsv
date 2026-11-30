@@ -397,3 +397,5 @@ UI	u_stEvacOut	to evacuate {p} · {t} {yrt}	за людьми на {p} · {t} {y
 UI	h_tech_f	Settle worlds — both need them. Then hold START.	Заселяйте миры — они нужны для обоих. Потом удерживайте START.
 UI	fl_gift	Gifts	
 UI	h_tech_3	Parts for the programme — the second gate: hold START and a works makes them.	
+UI	u_sigArkBody	Earth can pay for the next ring of capsules.	Земля может оплатить следующее кольцо капсул. Приказ — во вкладке «Ковчег».
+UI	u_nightDrive	No drive we have can outrun the collapse. The ark needs a <b>Generation {g}</b> drive.	Ни один наш двигатель не уйдёт от схлопывания. Ковчегу нужен двигатель <b>поколения {g}</b> — счёт ведёт вкладка «Ковчег».

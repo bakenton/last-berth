@@ -28,8 +28,8 @@ const out=[]; const ok=(n,c,x)=>out.push((c?'PASS ':'FAIL ')+n+(x!==undefined?' 
   let j=await p.evaluate(()=>({secs:[...document.querySelectorAll('#goals .sec')].map(e=>e.innerText.replace(/\s+/g,' ').trim()),ock:[...document.querySelectorAll('#goals .ock')].map(e=>e.className+' · '+e.innerText.replace(/\s+/g,' ').trim())}));
   ok('journal: «The Night — date unknown» and the way to the date (v5.41: behind the door past the last ring)', j.secs.some(s=>/^the night date unknown$/i.test(s))&&j.ock.length===1&&/yet/.test(j.ock[0])&&/Date behind the door past/i.test(j.ock[0]), JSON.stringify(j));
   await shot('A2-journal'); await p.keyboard.press('Escape');
-  await U.tab('ark');
-  ok('Ark window before the date: no hive, «no date yet»', /The Night has no date yet/i.test(await p.innerText('#ovl'))&&!(await p.isVisible('#ovl .hold')));
+  await U.tab('path');   // v5.47: the ark window is reached from the PATH screen, and only once the ship is opened
+  ok('PATH before the ship is opened: no ship column, no way to her window', await p.isVisible('#ovl .win.path')&&!(await p.isVisible('#ovl .pa-ship'))&&!(await p.isVisible('#ovl [data-act="toship"]')));
   await p.keyboard.press('Escape');
   // the way there, by the game's own rule: six worlds ever settled and the price of the survey — then the button in Tech, by the mouse
   await p.evaluate(()=>{ LN.settled=LN.settled||{}; PLANETS.filter(q=>q.sec<=1).slice(0,6).forEach(q=>{ LN.settled[q.id]=1 });
@@ -78,15 +78,17 @@ const out=[]; const ok=(n,c,x)=>out.push((c?'PASS ':'FAIL ')+n+(x!==undefined?' 
   ok('helper on: a new game from the menu, the first rule waits', mn.gone&&await q.evaluate(()=>LNI.tut().lock&&LNI.tut().msg==='m0'), JSON.stringify(mn));
   t=await top(q);
   ok('helper, year 0: the Night is in the top bar, no date', !!t&&t.nd&&t.seen&&t.b==='????'&&/^date unknown$/i.test(t.span)&&!t.wake, JSON.stringify(t));
-  const sil=await q.evaluate(()=>{ const e=document.querySelector('#tabs .tab.sil'); if(!e) return null; const r=e.getBoundingClientRect();
-    return {tag:e.tagName,svg:!!e.querySelector('svg'),text:e.innerText.trim(),act:e.getAttribute('data-act'),last:e===document.querySelector('#tabs').lastElementChild,x:r.left+r.width/2,y:r.top+r.height/2,tabs:document.querySelectorAll('#tabs [data-act="tab"]').length,blank:document.querySelectorAll('#tabs .tab.tlk:not(.sil)').length} });
-  ok('helper, year 0: the ark tab is a shut outline — a sign, no word, not a button; the other tabs are still blank', !!sil&&sil.tag==='DIV'&&sil.svg&&sil.text===''&&!sil.act&&sil.last&&sil.tabs===0&&sil.blank===5, JSON.stringify(sil));
+  const sil=await q.evaluate(()=>{ const e=document.querySelector('#tabs').lastElementChild; const r=e.getBoundingClientRect();
+    return {tag:e.tagName,v:e.getAttribute('data-v'),text:e.innerText.trim(),x:r.left+r.width/2,y:r.top+r.height/2,tabs:document.querySelectorAll('#tabs [data-act="tab"]').length,blank:document.querySelectorAll('#tabs .tab.tlk').length} });
+  ok('helper, year 0: the last tab is PATH, a button; the other tabs are still blank', sil.tag==='BUTTON'&&sil.v==='path'&&/^path$/i.test(sil.text)&&sil.tabs===1&&sil.blank===5, JSON.stringify(sil));
   await shot('B1-helper-year0',q);
-  // the helper's first word is taken off the screen through the hook (it waits for a press on a farm), then a press on the outline: nothing opens
+  // the helper's first word is taken off the screen through the hook (it waits for a press on a farm), then a press on PATH: the screen, no ship, Tech still shut
   await q.evaluate(()=>{ LNU.tut.msg=null; LNU.tut.q=[]; LNdraw() });
   await shot('B1b-helper-year0-clear',q);
-  if(sil){ await q.mouse.click(sil.x,sil.y); await q.waitForTimeout(150) }
-  ok('a press on the outline opens nothing', await q.evaluate(()=>!LNU.win&&!LNU.tab));
+  await q.mouse.click(sil.x,sil.y); await q.waitForTimeout(150);
+  ok('helper, year 0: PATH opens with no ship, TO TECH is shut with its reason', await q.evaluate(()=>{ const g=[...document.querySelectorAll('#ovl [data-act="totech"]')]; return LNU.win==='path'&&!document.querySelector('#ovl .pa-ship')&&g.length===2&&g.every(e=>e.getAttribute('aria-disabled')==='true'&&e.dataset.why==='path_notech') }));
+  await shot('B1c-helper-path',q);
+  await q.keyboard.press('Escape'); await q.waitForTimeout(100);
   // the date comes: the notice, then the Night step — the rule about the cell (m18) speaks of a year that is there now
   // (the steps before it open by their years: the run is moved to year 700 with a full larder)
   await q.evaluate(()=>{ LNU.shiftStop=false; LN.earth.food=1e6; LN.day=700; LNU.tut.q=[]; revealNight(LN); LN.pauseNow=false; LNdraw() });
@@ -98,7 +100,7 @@ const out=[]; const ok=(n,c,x)=>out.push((c?'PASS ':'FAIL ')+n+(x!==undefined?' 
     if(s.big||await q.evaluate(()=>!!LNU.pf)) await Q.clear(); else if(s.msg){ await q.waitForTimeout(330); await Q.tap('#helper [data-act="tutok"]').catch(()=>{}) } else if(s.nar) await Q.tap('#voice').catch(()=>{}); else await q.waitForTimeout(150) }
   ok('helper: m18 points at the cell — v5.41: its year waits behind the door', /behind the door/i.test(m18||''), (m18||'')+' · '+seenB.join(' ')+' · '+JSON.stringify(await q.evaluate(()=>Object.assign({day:LN.day,big:LNI.big(),pf:!!LNU.pf},LNI.tut()))).slice(0,220));
   await shot('B2-helper-m18',q);
-  ok('helper: after the Night step the ark is a real tab', await q.evaluate(()=>!!document.querySelector('#tabs [data-act="tab"][data-v="ark"]')&&!document.querySelector('#tabs .tab.sil')));
+  ok('helper: after the Night step the last tab is HYPERION', await q.evaluate(()=>{ const t=document.querySelector('#tabs [data-act="tab"][data-v="path"]'); return !!t&&/^hyperion$/i.test(t.querySelector('span').innerText.trim()) }));
   ok('no page errors (helper)', q.errs.length===0, q.errs.join(' | '));
 
   // ---------- C. the terminal: the Night is named before the first question ----------

@@ -16,14 +16,14 @@ const out=[]; const ok=(n,c,x)=>out.push((c?'PASS ':'FAIL ')+n+(x!==undefined?' 
   ok('New game: the dive, then the terminal of HELM', mn.term&&/^\*\* helm \d+\.\d+ · cold start \*\*$/.test(mn.first)&&mn.halted, JSON.stringify(mn));
   ok('SKIP in the terminal: the map and the first rule', mn.gone&&await p.evaluate(()=>LNI.tut().msg==='m0'), JSON.stringify(mn));
   ok('at the start only rations and people are seen', await p.evaluate(()=>[...document.querySelectorAll('#res .rc[data-r]')].map(e=>e.dataset.r).join()==='food,people'));
-  ok('at the start no tab is open', await p.evaluate(()=>document.querySelectorAll('#tabs [data-act="tab"]').length===0));
+  ok('at the start no tab is open but PATH', await p.evaluate(()=>{ const t=[...document.querySelectorAll('#tabs [data-act="tab"]')]; return t.length===1&&t[0].dataset.v==='path'&&!t[0].classList.contains('on') }));
   // v5.26: the Night is in the top bar from year 0 with no date, the ark is a shut outline among the blank tabs
-  ok('at the start the Night is seen without a date, the ark as a shut outline', await p.evaluate(()=>{ const e=document.querySelector('#top .yr.night.nd'); return !!e&&!/\d/.test(e.textContent)&&document.querySelectorAll('#tabs .tab.sil svg').length===1&&!document.getElementById('topwake') }));
+  ok('at the start the Night is seen without a date, the last tab reads PATH', await p.evaluate(()=>{ const e=document.querySelector('#top .yr.night.nd'), t=document.querySelector('#tabs').lastElementChild; return !!e&&!/\d/.test(e.textContent)&&t.dataset.v==='path'&&/^path$/i.test(t.innerText.trim())&&!document.getElementById('topwake') }));
   // v5.10: the Night step grew (m28 «WAKE · SLEEP ON» between m18 and m19, the Ark window's m27/m20) — more steps, more time
   const r=await TUT.drive(p,U,{cap:260,deadline:T0+200000,shots:process.env.LB_SHOTS?'pw41':null});
   const S=r.seen, M=r.marks, F=M.final;
   ok('all 12 steps open, to the Night and the ark', F.step===11, 'step '+F.step+' day '+F.day+' over '+M.over+' · '+S.join(' '));
-  const want=['m0','m1','m2','m3','N02','m4','m8','mM','m9','m10','m14','m15','N07','m17','N08','m16','N09','m18','m19'];   // m12 waits for the first parts at home
+  const want=['m0','m1','m2','m3','N02','m4','m8','mM','m9','m10','m14','mPath','m15','N07','m17','N08','m16','N09','m18','m19'];   // m12 waits for the first parts at home; v5.47: mPath — the PATH screen, told after the drive
   const miss=want.filter(x=>!S.includes(x)); ok('every rule and story block of the steps was shown', !miss.length, 'missing '+miss.join(' ')+' · '+S.join(' '));
   // v4.40: the events story (N07, m17) waits for the first event in the sky — a soft step opened early has no sector to name
   const order=want.filter(x=>S.includes(x)&&x!=='N07'&&x!=='m17').map(x=>S.indexOf(x)); ok('in the order of the steps', order.every((v,i)=>!i||v>order[i-1]), S.join(' '));

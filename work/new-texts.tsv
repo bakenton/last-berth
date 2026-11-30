@@ -1212,3 +1212,67 @@ LOG	gift_ring	{s}: a gift for the new ring — {r}.
 LOG	gift_gen	A gift for Generation {g}: {r}.	
 UI	giftHulls	{k} free ships, class {c}, crews aboard, at Earth	
 UI	giftHullsLog	{k} free ships ({c})	
+UI	u_tabPath	Path	
+UI	u_tabShip	Hyperion	
+UI	u_flShip	The expansion ship is open	
+MSG	path_notech	Tech opens later.	
+UI	pa_stage1	Build colonies	
+UI	pa_stage2	Build the expansion ship	
+UI	pa_sumRings	rings I–{r} charted · drive {g}	
+UI	pa_sumShip	ship rings {n}	
+UI	pa_goals	Goals	
+UI	pa_either	either one first	
+UI	pa_oneLeft	one done, one to go	
+UI	pa_ringFirst	ring {r} first, then the generation	
+UI	pa_newRing	New ring	
+UI	pa_nextGen	Next gen	
+UI	pa_first	First	
+UI	pa_chart	Chart ring {r}	
+UI	pa_ringDone	Ring {r} charted	
+UI	pa_allRings	All rings charted	
+UI	pa_gen	Generation {g}	
+UI	pa_genDone	Generation {g} reached	
+UI	pa_after	After ring {r}	
+UI	pa_worlds	worlds settled	
+UI	pa_host	works world people	
+UI	pa_gives	gives	
+UI	pa_gave	gave	
+UI	pa_toTech	To Tech	
+UI	pa_hauler1	{n} free hauler	
+UI	pa_haulers	{n} free haulers	
+UI	pa_hull1	free hauler	
+UI	pa_hulls	free haulers	
+UI	pa_stSurvey	Ready to survey	
+UI	pa_stStart	Ready to start	
+UI	pa_stBuild	Ready to build	
+UI	pa_stRunning	Programme running	
+UI	pa_stHack	Waiting for the hack	
+UI	pa_stWorlds	More worlds first	
+UI	pa_stGrow	Grow a works world first	
+UI	pa_stWorks	Settle a works world first	
+UI	pa_stShort	Not enough {r}	
+UI	pa_stShortAny	Not enough yet	
+UI	pa_develop	Develop your empire	
+UI	pa_stepGives	What this step gives	
+UI	pa_follow	New goals follow	
+UI	pa_soFar	So far	
+UI	pa_start	Start	
+UI	pa_startSub	rings I–II · generation I	
+UI	pa_trPair	Ring {r} · Generation {g}	
+UI	pa_ring	Ring {r}	
+UI	pa_aheadRing	ahead of its ring	
+UI	pa_aheadGen	ahead of its generation	
+UI	pa_shipKind	The expansion ship	
+UI	pa_helm	HELM	
+UI	pa_msgTitle	The empire is big enough	
+UI	pa_msgRings	Three rings charted. The Helm opens a new programme — an expansion ship, to carry our people on and see what is out there. Her name is Hyperion. Build her ring by ring. There is no hurry.	
+UI	pa_msgYears	The Helm opens a new programme — an expansion ship, to carry our people on and see what is out there. Her name is Hyperion. Build her ring by ring. There is no hurry.	
+UI	pa_toShip	To the ship	
+UI	pa_sum	rings {n} · berths {b} · convoy {a} / {c}	
+UI	pa_buildRing	Build ship ring {r}	
+UI	pa_berths	+{n} berths	
+UI	pa_courier	free courier	
+UI	pa_back	Back	
+UI	pa_noteShip	Hyperion: the expansion ship is open	
+UI	tut_mPath	Your two goals are here: a new ring and a new generation.	
+UI	pa_allDone	Every ring is charted and every generation reached.	

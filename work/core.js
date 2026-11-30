@@ -749,10 +749,17 @@ function giftFor(G,pid){
 /* v5.47, later the same day (Nikita 30.11: «I want that reward for new ring and next gen must be big like a sum what you paid for or more»;
    to «the metal and fuel you paid come back, not the food» — «okay. Need to test»): the pile is no longer a hauler's price — it is the
    metal and fuel just PAID for the milestone (paid: the survey's cost, the programme's launch), times mult */
-function mileGift(G,paid,mult){ var got={metal:0,fuel:0};
-  ['metal','fuel'].forEach(function(r){ if(!paid||!isOpen(G,r)) return; var n=Math.round(mult*(paid[r]||0)); if(!(n>0)) return;
-    G.earth[r]+=n; fl(G,r+'.gift',n); got[r]=n });
+function mileDue(G,paid,mult){ var got={metal:0,fuel:0};   // what a milestone would pay for this price — reads only
+  ['metal','fuel'].forEach(function(r){ if(!paid||!isOpen(G,r)) return; var n=Math.round(mult*(paid[r]||0)); if(n>0) got[r]=n });
   return got }
+function mileGift(G,paid,mult){ var got=mileDue(G,paid,mult);
+  ['metal','fuel'].forEach(function(r){ if(got[r]){ G.earth[r]+=got[r]; fl(G,r+'.gift',got[r]) } });
+  return got }
+/* the PATH screen (Nikita 30.11, «With numbers»): the gifts shown ahead of time, by the same rules that pay them. Read only.
+   mileRingDue — charting when n rings are open. mileGenDue — the mark that takes the drive from level l to l+1 (a programme already
+   paid gives back what it really cost, G.drivePaid, as driveMark does); its ships are K.MILE_GEN_HULLS */
+function mileRingDue(G,n){ return mileDue(G,surveyCost(n),K.MILE_RING) }
+function mileGenDue(G,l){ var paid=(l===(G.driveLvl||0)&&G.drivePaid)||drivePrice(G,l); return mileDue(G,paid,K.MILE_GEN) }
 function settledCount(G){ var seen=G.settled||{}, n=0, k; for(k in seen) n++; for(k in G.colonies) if(!seen[k]) n++; return n }
 function sectorOpen(G,s){return s<SECTORS.length}
 function travelDays(G,dist,ship){
