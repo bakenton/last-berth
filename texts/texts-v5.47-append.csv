@@ -1,0 +1,96 @@
+MSG,hubCapGo,One more hub needs Generation {g}. It can start now.,,"v5.47 path, gifts, orders",live,new
+MSG,needgen,Ring {n} is out of reach: it needs Generation {g}. It can start now.,,"v5.47 path, gifts, orders",live,new
+MSG,ok_covered,{p}: the line is covered.,,"v5.47 path, gifts, orders",live,new
+MSG,ok_coveredSoon,{p}: the line is covered once the hulls arrive.,,"v5.47 path, gifts, orders",live,new
+MSG,ok_coveredOrder,{p}: line covered. The {c} is ready in about {y} years.,,"v5.47 path, gifts, orders",live,new
+UI,u_sugFit,good fit,,"v5.47 path, gifts, orders",live,new
+UI,u_sugMost,helps most,,"v5.47 path, gifts, orders",live,new
+UI,u_lineComing,The hulls on the way will cover this line.,,"v5.47 path, gifts, orders",live,new
+UI,u_nightWhat1,The Helm warns that this sky will end.,,"v5.47 path, gifts, orders",live,new
+UI,u_nightWhat2,Only the ark can leave before it does.,,"v5.47 path, gifts, orders",live,new
+UI,u_nightKnows,Known now,,"v5.47 path, gifts, orders",live,new
+UI,u_nightWhen,year {y} · {n} years left,,"v5.47 path, gifts, orders",live,new
+UI,u_nightFrom,"The date is behind the door, past the last ring.",,"v5.47 path, gifts, orders",live,new
+UI,u_nightCame,"The date came from behind the door, past the last ring.",,"v5.47 path, gifts, orders",live,new
+UI,u_startHold,Hold to start the programme,,"v5.47 path, gifts, orders",live,new
+UI,u_ordTime,{y} years left,,"v5.47 path, gifts, orders",live,new
+UI,u_ordDone,{a} of {n},,"v5.47 path, gifts, orders",live,new
+MSG,driveahead,"Survey up to ring {s} first, then the next generation.",,"v5.47 path, gifts, orders",live,new
+UI,u_toSurvey,To survey,,"v5.47 path, gifts, orders",live,new
+UI,giftRingTitle,Gift for ring {s},,"v5.47 path, gifts, orders",live,new
+UI,giftGenTitle,Gift for Generation {g},,"v5.47 path, gifts, orders",live,new
+UI,giftHull,"A free {c}, no. {n}, crew aboard, at Earth",,"v5.47 path, gifts, orders",live,new
+UI,giftHullLog,a free {c} (no. {n}),,"v5.47 path, gifts, orders",live,new
+LOG,gift_ring,{s}: a gift for the new ring — {r}.,,"v5.47 path, gifts, orders",live,new
+LOG,gift_gen,A gift for Generation {g}: {r}.,,"v5.47 path, gifts, orders",live,new
+UI,giftHulls,"{k} free ships, class {c}, crews aboard, at Earth",,"v5.47 path, gifts, orders",live,new
+UI,giftHullsLog,{k} free ships ({c}),,"v5.47 path, gifts, orders",live,new
+UI,u_tabPath,Path,,"v5.47 path, gifts, orders",live,new
+UI,u_tabShip,Hyperion,,"v5.47 path, gifts, orders",live,new
+UI,u_flShip,The expansion ship is open,,"v5.47 path, gifts, orders",live,new
+MSG,path_notech,Tech opens later.,,"v5.47 path, gifts, orders",live,new
+UI,pa_stage1,Build colonies,,"v5.47 path, gifts, orders",live,new
+UI,pa_stage2,Build the expansion ship,,"v5.47 path, gifts, orders",live,new
+UI,pa_sumRings,rings I–{r} charted · drive {g},,"v5.47 path, gifts, orders",live,new
+UI,pa_sumShip,ship rings {n},,"v5.47 path, gifts, orders",live,new
+UI,pa_goals,Goals,,"v5.47 path, gifts, orders",live,new
+UI,pa_either,either one first,,"v5.47 path, gifts, orders",live,new
+UI,pa_oneLeft,"one done, one to go",,"v5.47 path, gifts, orders",live,new
+UI,pa_ringFirst,"ring {r} first, then the generation",,"v5.47 path, gifts, orders",live,new
+UI,pa_newRing,New ring,,"v5.47 path, gifts, orders",live,new
+UI,pa_nextGen,Next gen,,"v5.47 path, gifts, orders",live,new
+UI,pa_first,First,,"v5.47 path, gifts, orders",live,new
+UI,pa_chart,Chart ring {r},,"v5.47 path, gifts, orders",live,new
+UI,pa_ringDone,Ring {r} charted,,"v5.47 path, gifts, orders",live,new
+UI,pa_allRings,All rings charted,,"v5.47 path, gifts, orders",live,new
+UI,pa_gen,Generation {g},,"v5.47 path, gifts, orders",live,new
+UI,pa_genDone,Generation {g} reached,,"v5.47 path, gifts, orders",live,new
+UI,pa_after,After ring {r},,"v5.47 path, gifts, orders",live,new
+UI,pa_worlds,worlds settled,,"v5.47 path, gifts, orders",live,new
+UI,pa_host,works world people,,"v5.47 path, gifts, orders",live,new
+UI,pa_gives,gives,,"v5.47 path, gifts, orders",live,new
+UI,pa_gave,gave,,"v5.47 path, gifts, orders",live,new
+UI,pa_toTech,To Tech,,"v5.47 path, gifts, orders",live,new
+UI,pa_hauler1,{n} free hauler,,"v5.47 path, gifts, orders",live,new
+UI,pa_haulers,{n} free haulers,,"v5.47 path, gifts, orders",live,new
+UI,pa_hull1,free hauler,,"v5.47 path, gifts, orders",live,new
+UI,pa_hulls,free haulers,,"v5.47 path, gifts, orders",live,new
+UI,pa_stSurvey,Ready to survey,,"v5.47 path, gifts, orders",live,new
+UI,pa_stStart,Ready to start,,"v5.47 path, gifts, orders",live,new
+UI,pa_stBuild,Ready to build,,"v5.47 path, gifts, orders",live,new
+UI,pa_stRunning,Programme running,,"v5.47 path, gifts, orders",live,new
+UI,pa_stHack,Waiting for the hack,,"v5.47 path, gifts, orders",live,new
+UI,pa_stWorlds,More worlds first,,"v5.47 path, gifts, orders",live,new
+UI,pa_stGrow,Grow a works world first,,"v5.47 path, gifts, orders",live,new
+UI,pa_stWorks,Settle a works world first,,"v5.47 path, gifts, orders",live,new
+UI,pa_stShort,Not enough {r},,"v5.47 path, gifts, orders",live,new
+UI,pa_stShortAny,Not enough yet,,"v5.47 path, gifts, orders",live,new
+UI,pa_develop,Develop your empire,,"v5.47 path, gifts, orders",live,new
+UI,pa_stepGives,What this step gives,,"v5.47 path, gifts, orders",live,new
+UI,pa_follow,New goals follow,,"v5.47 path, gifts, orders",live,new
+UI,pa_soFar,So far,,"v5.47 path, gifts, orders",live,new
+UI,pa_start,Start,,"v5.47 path, gifts, orders",live,new
+UI,pa_startSub,rings I–II · generation I,,"v5.47 path, gifts, orders",live,new
+UI,pa_trPair,Ring {r} · Generation {g},,"v5.47 path, gifts, orders",live,new
+UI,pa_ring,Ring {r},,"v5.47 path, gifts, orders",live,new
+UI,pa_aheadRing,ahead of its ring,,"v5.47 path, gifts, orders",live,new
+UI,pa_aheadGen,ahead of its generation,,"v5.47 path, gifts, orders",live,new
+UI,pa_shipKind,The expansion ship,,"v5.47 path, gifts, orders",live,new
+UI,pa_helm,HELM,,"v5.47 path, gifts, orders",live,new
+UI,pa_msgTitle,The empire is big enough,,"v5.47 path, gifts, orders",live,new
+UI,pa_msgRings,"Three rings charted. The Helm opens a new programme — an expansion ship, to carry our people on and see what is out there. Her name is Hyperion. Build her ring by ring. There is no hurry.",,"v5.47 path, gifts, orders",live,new
+UI,pa_msgYears,"The Helm opens a new programme — an expansion ship, to carry our people on and see what is out there. Her name is Hyperion. Build her ring by ring. There is no hurry.",,"v5.47 path, gifts, orders",live,new
+UI,pa_toShip,To the ship,,"v5.47 path, gifts, orders",live,new
+UI,pa_sum,rings {n} · berths {b} · convoy {a} / {c},,"v5.47 path, gifts, orders",live,new
+UI,pa_buildRing,Build ship ring {r},,"v5.47 path, gifts, orders",live,new
+UI,pa_berths,+{n} berths,,"v5.47 path, gifts, orders",live,new
+UI,pa_courier,free courier,,"v5.47 path, gifts, orders",live,new
+UI,pa_back,Back,,"v5.47 path, gifts, orders",live,new
+UI,pa_noteShip,Hyperion: the expansion ship is open,,"v5.47 path, gifts, orders",live,new
+UI,tut_mPath,Your two goals are here: a new ring and a new generation.,,"v5.47 path, gifts, orders",live,new
+UI,pa_allDone,Every ring is charted and every generation reached.,,"v5.47 path, gifts, orders",live,new
+UI,h_tech_f,Settle worlds — both need them. Then hold START.,Заселяйте миры — они нужны для обоих. Потом удерживайте START.,"v5.47 path, gifts, orders",live,changed
+UI,fl_gift,Gifts,,"v5.47 path, gifts, orders",live,changed
+UI,h_tech_3,Parts for the programme — the second gate: hold START and a works makes them.,,"v5.47 path, gifts, orders",live,changed
+UI,u_sigArkBody,Earth can pay for the next ring of capsules.,Земля может оплатить следующее кольцо капсул. Приказ — во вкладке «Ковчег».,"v5.47 path, gifts, orders",live,changed
+UI,u_nightDrive,No drive we have can outrun the collapse. The ark needs a <b>Generation {g}</b> drive.,Ни один наш двигатель не уйдёт от схлопывания. Ковчегу нужен двигатель <b>поколения {g}</b> — счёт ведёт вкладка «Ковчег».,"v5.47 path, gifts, orders",live,changed
