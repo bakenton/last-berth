@@ -81,7 +81,11 @@ const SER=STYLE==='serial', RUSH=STYLE==='rush';
       if(!hit.ok){ await p.waitForTimeout(120); bb=await box(sel); if(!bb) return 'missing'; hit=await aim() }   // the page redraws every tick: measure again before blaming the layout
       if(!hit.ok&&!opt.nd&&hit.big&&attempt<2){ if(await dismiss()) continue }   // a window popped up in the middle of the task: the player closes it and goes on
       if(!hit.ok){ if(!opt.soft) addIssue('warn','click-covered',sel+' перекрыт '+hit.top,await shot('covered')); rec('tap-covered',{sel,top:hit.top}); return 'covered' }
-      const info=await p.evaluate(sel=>{ const e=document.querySelector(sel); return e?{d:e.getAttribute('aria-disabled')==='true',why:e.dataset.why||null,txt:(e.textContent||'').trim().replace(/\s+/g,' ').slice(0,50),act:e.dataset.act||null}:null },sel).catch(()=>null);
+      const info=await p.evaluate(sel=>{ const e=document.querySelector(sel); return e?{hold:e.dataset.hold==='drive'?+e.dataset.ms:0,d:e.getAttribute('aria-disabled')==='true',why:e.dataset.why||null,txt:(e.textContent||'').trim().replace(/\s+/g,' ').slice(0,50),act:e.dataset.act||null}:null },sel).catch(()=>null);
+      if(info&&info.hold&&!info.d){   // v5.47: the drive programme starts by a held press (data-ms), a click does nothing; a refused button is clicked as the others
+        const n0=await p.evaluate(()=>LN.actions.length);
+        await p.mouse.move(hit.x,hit.y); await p.mouse.down(); await p.waitForTimeout(info.hold+400); await p.mouse.up(); await p.waitForTimeout(opt.wait||60);
+        return (await p.evaluate(n=>LN.actions.slice(n).some(a=>a.k==='drive'),n0))?'ok':'lost' }
       const nT=await p.evaluate(()=>{ window.__ck=null; return window.__toasts.length }).catch(()=>0);
       await p.mouse.click(hit.x,hit.y); await p.waitForTimeout(opt.wait||60);
       const ck=await p.evaluate(()=>window.__ck).catch(()=>null);

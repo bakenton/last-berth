@@ -51,10 +51,13 @@ const KIND={colonize:'colonize',setLine:'line',orderFor:'order',clearLine:'relea
       const L=p.locator(sel).first(); if(!(await L.count())) return {res:'missing'};
       try{ await L.scrollIntoViewIfNeeded({timeout:1000}) }catch(e){}
       const info=await p.evaluate(sel=>{ const e=document.querySelector(sel); if(!e) return null; const r=e.getBoundingClientRect(), x=r.left+r.width/2, y=r.top+r.height/2, t=document.elementFromPoint(x,y);
-        return {x,y,w:r.width,hit:!!(t&&(e.contains(t)||t.contains(e))),top:t?(t.id?'#'+t.id:t.tagName):null,dis:e.getAttribute('aria-disabled')==='true',why:e.dataset.why||null,txt:(e.textContent||'').trim().replace(/\s+/g,' ').slice(0,60)} },sel).catch(()=>null);
+        return {x,y,w:r.width,hit:!!(t&&(e.contains(t)||t.contains(e))),top:t?(t.id?'#'+t.id:t.tagName):null,hold:e.dataset.hold==='drive'?+e.dataset.ms:0,dis:e.getAttribute('aria-disabled')==='true',why:e.dataset.why||null,txt:(e.textContent||'').trim().replace(/\s+/g,' ').slice(0,60)} },sel).catch(()=>null);
       if(!info||!info.w) return {res:'missing'};
       if(!info.hit){ if(attempt<2&&!opt.nd){ await dismiss(); await p.evaluate(sel=>{ const e=document.querySelector(sel); if(e) e.scrollIntoView({block:'center'}) },sel).catch(()=>{}); await wait(150); continue }   // строка в прокручиваемом списке: игрок крутит колесо
         clicks.covered++; return {res:'covered',top:info.top} }
+      if(info.hold&&!info.dis){   // v5.47: the drive programme starts by a held press (data-ms), a click does nothing; press() reads the game's log as for any button
+        await p.mouse.move(info.x,info.y); await p.mouse.down(); clicks.n++; await wait(info.hold+400); await p.mouse.up(); await wait(opt.wait||80);
+        return {res:'ok',txt:info.txt} }
       const nT=await p.evaluate(()=>{ window.__ck=null; return window.__toasts.length });
       await p.mouse.move(info.x,info.y); await p.mouse.click(info.x,info.y); clicks.n++; await wait(opt.wait||80);
       const ck=await p.evaluate(()=>window.__ck).catch(()=>null);
