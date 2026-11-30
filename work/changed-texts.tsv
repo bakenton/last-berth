@@ -395,3 +395,4 @@ MSG	depleted	The seam there is worked out. Nothing to carry.	Залежь там
 MSG	needsettled	Needs {n} settled worlds — you have {r}. Every world you have ever settled counts, even a worked-out one.	Нужно заселённых миров: {n} — у тебя {r}. Считаются все миры, которые ты когда-либо заселял, даже выработанные.
 UI	u_stEvacOut	to evacuate {p} · {t} {yrt}	за людьми на {p} · {t} {yrt}
 UI	h_tech_f	Settle worlds — both need them. Then hold START.	Заселяйте миры — они нужны для обоих. Потом удерживайте START.
+UI	fl_gift	Gifts	
