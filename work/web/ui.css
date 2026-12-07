@@ -649,3 +649,5 @@ button.yr:hover,button.yr.on{border-color:var(--ln);background:var(--pan)}
 .pa-back{margin-right:4px;padding:4px 9px;border:1px solid var(--mid);font:700 12px var(--h);letter-spacing:.14em;text-transform:uppercase;white-space:nowrap}
 .pa-back:hover{background:var(--ink);color:#000}
 .pa-note{display:flex;align-items:center;gap:9px}.pa-note b{font:700 13px var(--h);letter-spacing:.06em}
+.ah-leave{display:flex;justify-content:space-between;align-items:center;gap:16px;border:1px solid var(--ln);padding:9px 16px;margin-top:8px;font:normal 12.5px var(--h);color:var(--mid)}.ah-leave>div{display:flex;flex-direction:column;gap:3px}.ah-leave .lw{color:var(--red)}.ah-leave .b{white-space:nowrap}
+.fsw{margin:6px 0 4px}.fsw button{min-width:44px}

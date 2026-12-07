@@ -1654,7 +1654,7 @@ function hDot(col){ return '<i class="hdot" style="background:'+col+'"></i>' }
 function hWm(kind){ return '<span style="color:'+KCOL[kind]+'">'+wmark(kind,true,14)+'</span>' }
 function hDep(){ var p=planet(U.win); return resIc(p&&p.kind!=='works'?p.dep:'metal',15) }
 var HELP={
-  earth:function(){ return [resIc('people',15),resIc('food',15),ic('night',15,C.red),resIc('metal',15),resIc('parts',15)] },
+  earth:function(){ var a=[resIc('people',15),resIc('food',15),ic('night',15,C.red),resIc('metal',15),resIc('parts',15)]; if(foundryShown()) a.push([resIc('parts',15),T('h_earth_6')]); return a },   // v5.48: the foundry's line only when its block is there
   yard:function(){ return [ic('hold',15,C.mid),ic('speed',15,C.mid),ic('range',15,C.mid),resIc('metal',15),genB(G.gen||0),shipIc('courier',26),ic('pier',15,C.people)] },
   ark:function(){ return [hHex(C.ark,true),hHex(C.mid,false),hHex(CLSCOL.courier,true),hDot(C.food),hDot(C.ark),ic('drive',15,C.ark)] },
   worlds:function(){ return [hWm('mine'),hWm('farm'),hWm('well'),hWm('works'),ic('range',15,C.mid),'<b class="htx">%</b>'] },
@@ -1695,6 +1695,23 @@ function exBlock(){ var rs=exOpen(); if(rs.length<3) return '';
   h+='<div class="seg wide exs" id="exn" style="padding:2px 0 6px">'+ns.map(function(x){ return segB('exn',x,x===n,'+'+num(x)) }).join('')+'</div>';
   h+='<div class="prow"><span class="lab">'+esc(T('u_price'))+'</span>'+price(c,G.earth)+'</div>';
   return h+btn(resIc(get,13)+' +'+num(n),'exgo',{r:get,a:ab[0],b:ab[1],n:n},'pri full',null,offW(w)) }
+/* v5.48 (Nikita 07.12, «pay big amount of metal for mega factory… extra parts output»): the Earth foundry — idle metal into parts.
+   Hidden until parts are open to the player (and no level is built); at level 1+ a switch; the next level is bought by a plain button */
+function foundryShown(){ var F=foundryOf(G); return F.lvl>=1||canFoundry(G)!=='foundryShut' }
+function foundryBlock(){ if(!foundryShown()) return '';
+  var F=foundryOf(G), why=canFoundry(G), c=foundryCost(G), h=sec(esc(T('u_foundry')),F.lvl?esc(roman(F.lvl-1)):'');
+  if(F.lvl>=1){ var fr=foundryRate(G), full=F.lvl*K.FOUNDRY_OUT, lim=F.on&&fr.parts<full-0.05;
+    h+=row(esc(T('u_foundryMakes')),F.on?esc(fill(T('u_foundryNow'),{m:dec(fr.metal),p:dec(fr.parts)})):esc(T('u_swOff')),lim?C.people:null);
+    if(lim) h+=hint(esc(fill(T('u_foundryLim'),{p:dec(full)})));
+    h+=hint(esc(fill(T('u_foundryKeep'),{n:num(K.FOUNDRY_KEEP)})));
+    h+='<div class="seg fsw" id="foundrysw"><button type="button" data-act="foundryset" data-v="1" class="'+(F.on?'on':'')+'">'+esc(T('u_swOn'))+'</button><button type="button" data-act="foundryset" data-v="0" class="'+(F.on?'':'on')+'">'+esc(T('u_swOff'))+'</button></div>' }
+  else h+=hint(esc(T('u_foundryAbout')));
+  if(c===null) h+=hint(esc(T('u_foundryTopL')));
+  else { var w=why==='ok'?'':(why==='metal'?offW(shortWhy({metal:c},G.earth)):off(why));
+    h+=hint(esc(fill(T('u_foundryNext'),{p:K.FOUNDRY_OUT,m:K.FOUNDRY_OUT*K.FOUNDRY_METAL})))+
+      '<div class="prow"><span class="lab">'+esc(T('u_price'))+'</span>'+price({metal:c},G.earth)+'</div>'+
+      btn(esc(fill(T('u_foundryBuy'),{l:roman(F.lvl)})),'foundry',null,'pri full',null,w) }
+  return '<div id="foundryblk">'+h+'</div>' }
 function winEarth(){ var E=G.earth, nd=G.need||earthNeed(G), t=peopleRate(), h='';
   h+=sec(esc(T('u_home')))+'<div class="hero" style="color:'+C.people+'">'+num(E.people)+'<span>'+esc(T('u_peopleW'))+(t!==null?' · '+(t>=0?'+':'−')+Math.abs(t).toFixed(1)+esc(T('u_perYr')):'')+'</span></div>';
   var bx=birthX(); h+=row(resIc('people',13)+esc(T('u_births')),birthTxt(bx),birthCol(bx))+hint(esc(fill(T('u_birthsHint'),{lo:birthTxt(K.FED_MIN),hi:birthTxt(K.FED_MAX),n:K.FED_YEARS,y:Math.floor(E.food/Math.max(0.1,nd.food||1))})));
@@ -1713,6 +1730,7 @@ function winEarth(){ var E=G.earth, nd=G.need||earthNeed(G), t=peopleRate(), h='
     var y=E[k]/Math.max(0.01,v);
     h+=row(resIc(k,13)+esc(T(k)),dec(v)+esc(T('u_perYr'))+' · '+(v>0?esc(fill(T('u_yearsN'),{n:Math.floor(y)})):'—'),C[k]) });
   var ap=activeCrisis(G); if(ap) h+=alertBox('warn',esc(fill(T('u_alCrisis'),{r:T(ap.res),n:Math.max(0,ap.end-G.day)})),true);
+  h+=foundryBlock();
   var xb=exBlock(); if(xb) h+='<div id="exblk">'+xb+'</div>';   // v5.01: the tutorial points here (m26)
   return '<div class="win sm">'+head(esc(T('u_tabEarth').toUpperCase()),esc(T('u_timePaused')),ic('tEarth',18,C.earth),null,'earth')+'<div class="bd">'+h+'</div></div>' }
 
@@ -1740,6 +1758,7 @@ function bigHtml(kind){
         rw2(esc(T('statWoke')),G.grounded?esc(T('arkNoDrive')):num(sl)+' · '+Math.round((G.wake||0)*100)+'%',tier?'good':'bad')+(noWake>0?rw2(esc(T('statNoWake')),num(noWake),'warn'):'')+
         rw2(esc(T('statBerths')),arkRings(G)+' · '+num(arkCaps(arkRings(G))))+(G.convoy?rw2(esc(T('statConvoy')),G.convoy.have+' / '+G.convoy.all):'')+(G.cargo?rw2(esc(T('statCargo')),price(G.cargo,null)):'')+
         rw2(esc(T('statLeft')),num(behind)+' · '+lb.hulls+' '+esc(T('lbHulls'))+' · '+lb.colonies+' '+esc(T('lbCol')),'warn')+
+        (G.leftEarly>0?rw2(esc(T('u_leftEarly')),esc(fill(T('u_yearsN'),{n:G.leftEarly}))):'')+
         rw2(esc(T('statDay')),G.day)+rw2(esc(T('statSec')),SECTORS.length)+rw2(esc(T('statPeak')),G.stats.peak)+rw2(esc(T('statDrive')),G.driveLvl||0)+(G.stats.mutinies?rw2(esc(T('statMutiny')),G.stats.mutinies,'warn'):'')+'</div>'+
         chronLines(3)+alx(T(sailed?'nar_N13a_a':'nar_N13b_a'))+btns+'</div>' }
     return '<div class="nwin bad">'+icap(T('u_year')+' '+G.day)+'<div class="nbig" style="color:'+C.red+'"><small>'+esc(T('food'))+'</small><b>0</b></div><p>'+esc(T(G.night?'nar_N13c':'nar_N13d'))+'</p><div class="rws">'+
@@ -2330,6 +2349,9 @@ function winWorld(pid){
     if(wh.idle>5) L0+=alertBox('starving',esc(T('u_worksIdle')));
     else if(thin) L0+='<div class="vd"><span>'+ic('starving',15,C.people)+esc(T('u_lineLow'))+'</span><button type="button" class="b" data-act="world" data-v="'+pid+'" data-f="add">'+esc(T('u_fixAdd'))+'</button></div>';
     else if(wh.low<10) L0+=alertBox('starving',esc(fill(T('u_worksLow'),{n:Math.floor(wh.low)})));
+    var wl=worksLost(G,pid);   // v5.48: what the works fail to make for want of feed, a year
+    if(wl.lost>=0.1) L0+='<div class="vd" id="rw-lost"><span>'+ic('starving',15,C.people)+esc(fill(T('u_worksLost'),{n:dec(wl.lost)}))+(wl.metalOk?' '+esc(T('u_worksLostM')):'')+'</span>'+
+      (wl.metalOk&&wh.idle<=5&&!thin?'<button type="button" class="b" data-act="world" data-v="'+pid+'" data-f="add">'+esc(T('u_fixAdd'))+'</button>':'')+'</div>';
     L0+='<div id="rw-carries">'+row(ic('toEarth',13,C.mid)+esc(T('u_lineCarries')),dec(lr.carries-Math.min(lr.carries,lineLeave(pid)))+esc(T('u_perYr'))+leaveTag(Math.min(lr.carries,lineLeave(pid)))+soonTag(soonW))+row(esc(T('u_onSurface')),num(c.store.parts||0))+'</div>'+row(resIc('people',13)+esc(T('people')),num(c.pop),C.people)+liftRow(p);
   } else {
     var dry=isDry(pid);
@@ -2597,6 +2619,7 @@ function winDoor(){ var r=canDoor(G), last=SECTORS.length-1, L=K.DOOR_DARK, d=la
 var HOLD=null, HOLD_KEY=null, DRIVE_HOLD=1000;
 var HOLD_ACT={
   drive:function(b){ var r=b.getBoundingClientRect(), was=PRESS; PRESS=pressMark({clientX:r.left+r.width/2,clientY:r.top+r.height/2},b); try{ doAct(b.dataset.act,b) } finally{ PRESS=was } },
+  leave:function(b){ doAct('leave',b) },
   door:function(){ var r=openDoor(G); act(G,'door',{},r); if(r==='ok'){ U.win=null; SFX.play('crit') } draw() } };
 function holdBtn(label,act,key,ms,kind,icon,dis){ return btn(label,act,{hold:key,ms:ms},'hbtn'+(kind?' '+kind:''),icon,dis) }
 function holdEl(k){ var e=document.querySelector('[data-hold="'+k+'"]'); return e&&e.getClientRects().length&&e.getAttribute('aria-disabled')!=='true'?e:null }
@@ -2651,7 +2674,12 @@ function winArk(){
   var lg='<div class="ah-lg">'+hiveLg('on','u_lgPod')+hiveLg('','u_lgNoPod')+hiveLg('cv on','u_lgConvoy')+hiveLg('cv way','u_lgWay')+'</div>';
   var back='<button type="button" class="pa-back" data-act="topath">‹ '+esc(T('pa_back'))+'</button>';   // the window is reached from the PATH screen: the way back
   return '<div class="win wide">'+head(esc(T('u_tabArk').toUpperCase()),esc(T('u_timePaused')),back+ic('ark',18,C.ark),null,'ark')+'<div class="bd"><div class="ah"><div class="ah-two"><div class="ah-l">'+
-    sec(esc(T('u_hiveHead')),esc(T('u_hiveConvoy')))+hiveSvg(sel)+lg+'</div><div class="ah-r">'+hk+big+ppl+card+'</div></div>'+fate+'</div></div></div>' }
+    sec(esc(T('u_hiveHead')),esc(T('u_hiveConvoy')))+hiveSvg(sel)+lg+'</div><div class="ah-r">'+hk+big+ppl+card+'</div></div>'+fate+leaveRow()+'</div></div></div>' }
+/* v5.48 (Nikita 07.12, «when player evacuated all of them before night date he can immediately start stage 2»): the door is open — the run may end now, by the Night's own rules; held, as the door and the drive are */
+var LEAVE_HOLD=1000;
+function leaveRow(){ if(!G.night) return ''; var r=canLeave(G), n=nightLeft(G);
+  return '<div class="ah-leave" id="leaverow"><div><span>'+esc(fill(T('u_leaveIn'),{n:n}))+'</span>'+(arkReady(G)?'':'<span class="lw">'+esc(T('u_flArkDrive'))+'. '+esc(T('u_leaveLoses'))+'</span>')+'</div>'+
+    btn(esc(T('u_leave')),'leave',{hold:'leave',ms:LEAVE_HOLD,keys:'off'},'hbtn'+(r==='ok'&&!arkReady(G)?' red':''),'night',off(r))+'</div>' }
 
 /* ---------- the advisor: worlds only, worst first (Nikita 15.10: «не понимаю, что делать») ----------
    A row says the problem in numbers, what follows, and a button that names the fix; the button opens the world with the
@@ -2843,6 +2871,10 @@ function doAct(a,b){
   else if(a==='drive'){ res=startDrive(G); act(G,'drive',{mark:(G.driveLvl||0)+1},res); okc='ok_drive'; okp={} }
   else if(a==='survey'){ goalPress('ring'); var nsec=secName(SECTORS.length), seq0=G.logSeq||0; res=survey(G); act(G,'survey',{sector:SECTORS.length},res); okc='ok_survey'; okp={s:nsec};
     gifted=res==='ok'&&G.log.some(function(e){ return e.seq>seq0&&e.code==='gift_ring' }) }
+  else if(a==='foundry'){ var fc=foundryCost(G); res=buildFoundry(G); act(G,'foundry',{},res); okc='ok_foundry'; okp={l:roman(foundryOf(G).lvl-1),m:num(fc||0)};   // v5.48
+    if(res==='metal'){ var fw=shortWhy({metal:fc},G.earth); say(fw[0],fw[1]); draw(); return } }
+  else if(a==='foundryset'){ var fon=v==='1'; setFoundry(G,fon); act(G,'foundry_on',{on:fon}); res='ok'; okc=fon?'ok_foundry_on':'ok_foundry_off'; okp={} }
+  else if(a==='leave'){ res=leaveNow(G); act(G,'leave',{},res); if(res==='ok'){ U.win=null; U.pop=null; U.help=null; SFX.play('crit'); draw(); return } }
   else if(a==='exget') U.exGet=v;
   else if(a==='expay') U.exPay=v;
   else if(a==='exn') U.exN=+v;
