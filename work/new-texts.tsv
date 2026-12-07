@@ -1276,3 +1276,10 @@ UI	pa_back	Back
 UI	pa_noteShip	Hyperion: the expansion ship is open	
 UI	tut_mPath	Your two goals are here: a new ring and a new generation.	
 UI	pa_allDone	Every ring is charted and every generation reached.	
+MSG	foundryShut	The foundry needs parts to be open to you first.	
+MSG	foundryTop	The foundry is already at its top level.	
+MSG	leaveDoor	The door is not open yet.	
+MSG	leaveAlive	A colony is still alive. Evacuate every world first.	
+MSG	leaveFlight	A hull is still in flight with people aboard.	
+LOG	foundry_built	The Earth foundry reaches level {l}: {m} metal.	
+LOG	left_early	The ark leaves now, {n} years before the Night.	

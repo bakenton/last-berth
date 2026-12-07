@@ -384,10 +384,14 @@ var K={
   DRIVE_PRICE:{metal:[300,500,800,2200,3800,6000], fuel:[150,300,500,1300,2300,3900]},
   ARK_PRICE:{food:[1800,5200,11800,22000,34000,43000,48000], metal:[600,2000,6000,13000,24000,36000,45000]},
   ARK_HOLD:[
-    {metal:500,  parts:500,  food:1500, fuel:1500},
-    {metal:1500, parts:1200, food:3000, fuel:3500},
-    {metal:3000, parts:2500, food:6000, fuel:6000},
-    {metal:6000, parts:5000, food:9000, fuel:10000}],
+    {metal:2000,  parts:2000,  food:6000, fuel:6000},
+    {metal:6000, parts:4800, food:12000, fuel:14000},
+    {metal:12000, parts:10000, food:24000, fuel:24000},
+    {metal:24000, parts:20000, food:36000, fuel:40000}],
+  FOUNDRY_PRICE:[8000,20000,45000],   // v5.48: metal, paid once per level (Earth foundry)
+  FOUNDRY_OUT:8,                      // parts a year per level
+  FOUNDRY_METAL:3,                    // metal burned per part
+  FOUNDRY_KEEP:2000,                  // the foundry never takes Earth's metal below this
   ARK_CELLS:36,
   HACK_TOP:6,          // the hack (web/hack.js): the serpent's level is the generation it opens, 1…HACK_TOP (Nikita, 04.11)
   PROD:0.105,
@@ -991,6 +995,7 @@ function forgeTally(G,k,c,p,want,made){
   if(p.kind!=='works') return;
   var top=c.pop*p.rich*K.REFINE*Math.pow(K.KIT_OUT,kitTier(c))*tremorMult(G,p.sec);
   f.made+=made; f.lostFeed+=Math.max(0,want-made); f.lostKit+=Math.max(0,top-want);
+  f.lfE=(f.lfE||0)+(Math.max(0,want-made)-(f.lfE||0))/40;   // v5.48: the recent shortfall for worksLost
   if(made<want*0.99){ f.short++; w=feedWhy(G,k,c); f.why[w]=(f.why[w]||0)+1 }
   f.store={m:Math.round(c.store.metal||0),f:Math.round(c.store.food||0),u:Math.round(c.store.fuel||0)};
 }
@@ -1059,7 +1064,7 @@ function snap(G){
     night:G.night||0, door:G.door?G.door.at:0, berths:arkSouls(G), arkLv:arkRings(G), arkMark:G.arkMark, pace:+(G.partsRate||0).toFixed(2),
     arkY:(G.night&&!arkReady(G))?(function(f){return f.st==='ok'?f.y:f.st})(driveForecast(G,G.arkMark)):null,
     sectors:SECTORS.length, drive:G.driveLvl||0, reach:reach(G), settled:settledCount(G),
-    hungry:!!G.hungry, famine:G.famine||0};
+    hungry:!!G.hungry, famine:G.famine||0, foundry:foundryOf(G).lvl};
 }
 /* v4.4 (Nikita, 25.09): the run log is JSON — the designer reads it with a script, not with his eyes
    v5.44: + flowKeys, flowTotal, years (the book of every year). snaps (every 50 years) are as they were.
@@ -1586,6 +1591,47 @@ function driveForecast(G,target){
   if(rate<0.05) return {st:'stalled',rn:rn};
   return {st:'ok',y:G.day+Math.ceil(left/rate),left:Math.round(left),rate:rate,rn:rn};
 }
+/* v5.48: the end of the run on the Night (or earlier, by leaveNow): one rule for both. Sets G.over='night', boarded / souls / cargo / grounded. */
+function endNight(G){
+  G.left=leftBehind(G); G.over='night';
+  var cv=arkConvoy(G);
+  if(!arkReady(G)){
+    // v4.0: an ark without a drive is a monument, not a boat; v4.24: nothing paid and no drive is just 'no ark'.
+    // v5.10: the convoy no longer holds the ark at the pier — it sets how many wake
+    G.boarded=0; G.souls=0; G.grounded=arkRings(G)>=1; G.groundedWhy='drive'; G.cargo=null;
+    log(G,'night',{s:0});
+    if(G.grounded) log(G,'ark_grounded',{b:arkSouls(G),g:G.arkMark});
+    return;
+  }
+  G.boarded=arkSouls(G); G.souls=arkWakeN(G); G.wake=G.boarded>0?G.souls/G.boarded:0; G.capsuled=arkCapsuled(G); G.convoy={have:cv.have,all:cv.all};
+  G.cargo=G.boarded>0?arkCargo(G):null;
+  log(G,'night',{s:G.boarded});
+  /* v4.14 (run 398763448 review): with no ark or nobody at home there is no departure to chronicle */
+  if(G.boarded>0){ log(G,'ark_sailed',{s:G.boarded,b:G.left.home+G.left.hulls+G.left.colonies+G.left.transit});
+    log(G,'ark_woke',{w:G.souls,s:G.boarded,g:G.driveLvl||0}) }
+}
+/* v5.48 (Nikita 07.12, «Also when player evacuated all of them before night date he can immediately start stage 2» — «yes» to Leave now):
+   the door open, no colony alive, no hull in flight with people: the run may end now, by the Night's own rules. */
+function canLeave(G){ if(G.over) return 'over'; if(!G.night) return 'leaveDoor'; if(reach(G)>0) return 'leaveAlive';
+  for(var i=0;i<G.ships.length;i++){ var s=G.ships[i]; if(s.mode==='transit'&&s.cargo&&s.cargo.people>0) return 'leaveFlight' }
+  return 'ok' }
+function leaveNow(G){ var r=canLeave(G); if(r!=='ok') return r;
+  G.leftEarly=Math.max(0,G.night-G.day); endNight(G); log(G,'left_early',{n:G.leftEarly}); return 'ok' }
+/* v5.48 (Nikita 07.12, «wanna mega factory»): the Earth foundry turns Earth's idle metal into parts. Levels 0..3, each paid once. */
+function foundryOf(G){ return G.foundry||(G.foundry={lvl:0,on:true}) }
+function foundryCost(G){ var l=foundryOf(G).lvl; return l>=K.FOUNDRY_PRICE.length?null:K.FOUNDRY_PRICE[l] }
+function canFoundry(G){ if(G.over) return 'over'; if(!isOpen(G,'parts')) return 'foundryShut';
+  var c=foundryCost(G); if(c===null) return 'foundryTop'; if(G.earth.metal<c) return 'metal'; return 'ok' }
+function buildFoundry(G){ var r=canFoundry(G); if(r!=='ok') return r;
+  var c=foundryCost(G), F=foundryOf(G); G.earth.metal-=c; fl(G,'metal.foundry_build',-c);
+  F.lvl++; log(G,'foundry_built',{l:F.lvl,m:c}); return 'ok' }
+function setFoundry(G,on){ foundryOf(G).on=!!on }
+function foundryRate(G){ var F=foundryOf(G); if(!F.on||F.lvl<1) return {parts:0,metal:0};
+  var p=Math.min(F.lvl*K.FOUNDRY_OUT,Math.max(0,G.earth.metal-K.FOUNDRY_KEEP)/K.FOUNDRY_METAL);
+  return {parts:p,metal:p*K.FOUNDRY_METAL} }
+/* v5.48: what a works fails to make for lack of feed, a year, on a 40-year average (forge.lfE, kept by forgeTally); metalOk — Earth's metal could cover the burn of that shortfall */
+function worksLost(G,pid){ var p=planet(pid), f=G.forge&&G.forge[pid]; if(!p||p.kind!=='works'||!f) return {lost:0,metalOk:true};
+  var l=Math.max(0,f.lfE||0); return {lost:l,metalOk:G.earth.metal>=l*K.REFINE_METAL} }
 function nightLeft(G){ return G.night? Math.max(0,G.night-G.day) : null }
 var ARK_RES=['metal','parts','food','fuel'], ARK_PAY=['food','metal'];
 /* v5.10: the hive. G.ark.rings — rings paid for; G.ark.woke — rings whose hack is won (a run the interface started) */
@@ -2041,6 +2087,7 @@ function tickCore(G){
     // colonies do not breed. Hands arrive on ships or they do not arrive at all.
   }
 
+  var fr=foundryRate(G); if(fr.parts>0){ E.metal-=fr.metal; E.parts+=fr.parts; fl(G,'metal.foundry',-fr.metal); fl(G,'parts.foundry',fr.parts); partsMade+=fr.parts }   // v5.48: the Earth foundry
   G.partsRate=(G.partsRate||0)+(partsMade-(G.partsRate||0))/K.PARTS_EMA;
 
   // ---- Earth burns to stay alive ----
@@ -2115,25 +2162,7 @@ function tickCore(G){
     if(!G.mutinyWarned){ var mf=mutinyForecast(G); if(mf&&mf.n<=K.MUTINY_WARN){ G.mutinyWarned=true; G.pauseNow=true; log(G,'mutiny_warn',{n:mf.n,p:mf.pid,f:mf.f,h:Math.round(E.food)}) } }
     for(var ck in G.colonies){ var cc=G.colonies[ck]; var ll=lastLift(G,ck); if(!ll) continue; if(ll.st==='cut'){ if(!cc.cut){ cc.cut=true; log(G,'world_cut',{p:ck,n:ll.pop}) } } else if(ll.st==='open'&&cc.cut) cc.cut=false }   // v4.33: said once, the year the last lift is missed; a faster drive can open the world again
     if(left===K.DOOMSDAY_AT) log(G,'doomsday',{n:left,b:arkCaps(arkRings(G)),h:Math.round(E.people)});   // v5.10: b — the pods (was: who would board)
-    if(left<=0){
-      G.left=leftBehind(G); G.over='night';
-      var cv=arkConvoy(G);
-      if(!arkReady(G)){
-        // v4.0: an ark without a drive is a monument, not a boat; v4.24: nothing paid and no drive is just 'no ark'.
-        // v5.10: the convoy no longer holds the ark at the pier — it sets how many wake
-        G.boarded=0; G.souls=0; G.grounded=arkRings(G)>=1; G.groundedWhy='drive'; G.cargo=null;
-        log(G,'night',{s:0});
-        if(G.grounded) log(G,'ark_grounded',{b:arkSouls(G),g:G.arkMark});
-        return;
-      }
-      G.boarded=arkSouls(G); G.souls=arkWakeN(G); G.wake=G.boarded>0?G.souls/G.boarded:0; G.capsuled=arkCapsuled(G); G.convoy={have:cv.have,all:cv.all};
-      G.cargo=G.boarded>0?arkCargo(G):null;
-      log(G,'night',{s:G.boarded});
-      /* v4.14 (run 398763448 review): with no ark or nobody at home there is no departure to chronicle */
-      if(G.boarded>0){ log(G,'ark_sailed',{s:G.boarded,b:G.left.home+G.left.hulls+G.left.colonies+G.left.transit});
-        log(G,'ark_woke',{w:G.souls,s:G.boarded,g:G.driveLvl||0}) }
-      return;
-    }
+    if(left<=0){ endNight(G); return }
   }
   // there is no victory screen any more — the chart runs as far as you can push it.
   // The only ending is the home world going quiet, and it has to actually arrive.
