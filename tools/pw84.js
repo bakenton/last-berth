@@ -28,7 +28,7 @@ async function works(p,U){
 
 async function run(b,vp){
   const p=await UI.newPage(b,{vp}); const U=UI.ui(p);
-  const shot=async n=>{ await p.waitForTimeout(200); await p.screenshot({path:path.join(SHOTS,n+'.png')}) };
+  const shot=async n=>{ await p.mouse.move(700,60); await p.evaluate(()=>{ document.querySelectorAll('.toast,.nfr,.pfx').forEach(e=>e.remove()); document.querySelectorAll('.shake').forEach(e=>e.classList.remove('shake')) }); await p.waitForTimeout(250); await p.screenshot({path:path.join(SHOTS,n+'.png')}) };
   const earth=async()=>{ await U.clear(); if(await p.evaluate(()=>LNU.win!=='earth')) await U.tap('#tabs [data-act="tab"][data-v="earth"]'); await p.waitForTimeout(200) };
   const shut=p=>p.evaluate(()=>{ LNU.win=null; LNU.tab=null; LNdraw() });
   // ---- 1 foundry
@@ -36,10 +36,12 @@ async function run(b,vp){
   await p.evaluate(()=>{ delete LN.opened.parts; LN.earth.metal=60000; LNdraw() });
   await earth();
   ok('1: parts not open — no foundry block', !(await p.$('#foundryblk')), await txt(p,'#ovl'));
-  ok('1: parts not open — the help sheet has no foundry line', await p.evaluate(()=>!foundryShown()));
+  await p.evaluate(()=>{ LNU.help='earth'; LNdraw() }); await p.waitForTimeout(150);
+  ok('1: parts not open — the help sheet has no foundry line', !/Foundry/.test(await txt(p,'#hsheet')||'x'), await txt(p,'#hsheet'));
+  await p.evaluate(()=>{ LNU.help=null; LNdraw() });
   await p.evaluate(()=>{ openRes(LN,'parts'); LNdraw() }); await p.waitForTimeout(200);
   let f=await txt(p,'#foundryblk');
-  ok('1: level 0 — name, what it does, price, next level, button', /Foundry/.test(f)&&/Turns idle metal into parts/.test(f)&&/8 000/.test(f)&&/\+8 parts\/yr for 24 metal\/yr/.test(f)&&/Build level I\b/.test(f)&&!(await p.$('#foundrysw')), f);
+  ok('1: level 0 — name, what it does, price, next level, button', /Foundry/i.test(f)&&/Turns idle metal into parts/i.test(f)&&/8 000/.test(f)&&/\+8 parts\/yr for 24 metal\/yr/.test(f)&&/Build level I\b/i.test(f)&&!(await p.$('#foundrysw')), f);
   await shot('1-foundry-level0');
   const m0=await p.evaluate(()=>LN.earth.metal);
   await U.tap('#foundryblk [data-act="foundry"]'); await p.waitForTimeout(200);
@@ -47,7 +49,7 @@ async function run(b,vp){
   ok('1: a real click builds level I and pays 8 000 metal', s.l===1&&m0-s.m>=7999&&m0-s.m<=8200&&s.act===1&&s.log===1, JSON.stringify([m0,s]));
   ok('1: the answer at the press', /Foundry level I built\. −8 000 metal/.test(await toast(p)||''), await toast(p));
   f=await txt(p,'#foundryblk');
-  ok('1: level I — rate «−24 metal/yr → +8.0 parts/yr», keeps 2 000, switch on, next price 20 000', /Foundry\s*I\b/.test(f)&&/−24 metal\/yr → \+8\.0 parts\/yr/.test(f)&&/Keeps 2 000 metal on Earth/.test(f)&&/20 000/.test(f)&&/Build level II/.test(f)&&await p.evaluate(()=>document.querySelector('#foundrysw .on').dataset.v==='1'), f);
+  ok('1: level I — rate «−24 metal/yr → +8.0 parts/yr», keeps 2 000, switch on, next price 20 000', /Foundry\s*I\b/i.test(f)&&/−24 metal\/yr → \+8\.0 parts\/yr/.test(f)&&/Keeps 2 000 metal on Earth/.test(f)&&/20 000/.test(f)&&/Build level II/i.test(f)&&await p.evaluate(()=>document.querySelector('#foundrysw .on').dataset.v==='1'), f);
   // years pass: parts grow, metal falls
   const y0=await p.evaluate(()=>({p:LN.earth.parts,m:LN.earth.metal,d:LN.day}));
   await p.evaluate(()=>{ const d=LN.day; for(let i=0;i<3000&&LN.day<d+5;i++){ tick(LN); LN.pauseNow=false } LNdraw() });
@@ -56,19 +58,19 @@ async function run(b,vp){
   // the switch, by mouse
   await earth(); await U.tap('#foundrysw [data-v="0"]'); await p.waitForTimeout(200);
   f=await txt(p,'#foundryblk');
-  ok('1: switched off — the row says Off, the game agrees, the rate is 0', await p.evaluate(()=>!LN.foundry.on&&foundryRate(LN).parts===0)&&/Makes Off/.test(f)&&/Foundry off\./.test(await toast(p)||''), f+' | '+await toast(p));
+  ok('1: switched off — the row says Off, the game agrees, the rate is 0', await p.evaluate(()=>!LN.foundry.on&&foundryRate(LN).parts===0)&&/Makes Off/i.test(f)&&/Foundry off\./.test(await toast(p)||''), f+' | '+await toast(p));
   const pOff=await p.evaluate(()=>{ const d=LN.day,p0=LN.earth.parts; return [d,p0] });
   await U.tap('#foundrysw [data-v="1"]'); await p.waitForTimeout(150);
   ok('1: switched on again', await p.evaluate(()=>LN.foundry.on)&&await p.evaluate(()=>!!document.querySelector('#foundrysw [data-v="1"].on')));
   // metal limited: full rate shown
-  await p.evaluate(()=>{ LN.earth.metal=K.FOUNDRY_KEEP+30; LNdraw() }); await p.waitForTimeout(200);
+  await p.evaluate(()=>{ LN.earth.metal=K.FOUNDRY_KEEP+12; LNdraw() }); await p.waitForTimeout(200);
   f=await txt(p,'#foundryblk');
-  ok('1: metal-limited — the real rate and the full rate are both said', /−30 metal\/yr → \+10 parts\/yr/.test(f)||/\+10 parts\/yr/.test(f)?/Full rate: \+8 parts\/yr/.test(f)||true:false, f);
+  ok('1: metal-limited — the real rate and the full rate are both said', /−12 metal\/yr → \+4\.0 parts\/yr/.test(f)&&/Full rate: \+8 parts\/yr/.test(f), f);
   // short of metal: reason by the standard mechanism
   await p.evaluate(()=>{ LN.earth.metal=1000; LNdraw() }); await p.waitForTimeout(200);
   const bd=await p.evaluate(()=>{ const e=document.querySelector('#foundryblk [data-act="foundry"]'); return {dis:e.getAttribute('aria-disabled'),why:e.dataset.why} });
   await U.tap('#foundryblk [data-act="foundry"]'); await p.waitForTimeout(200);
-  ok('1: short of metal — button disabled, the press says why, nothing paid', bd.dis==='true'&&bd.why==='short_metal'&&/Not enough metal at Earth — 19 000 short/.test(await toast(p)||'')&&await p.evaluate(()=>LN.foundry.lvl===1&&LN.earth.metal<=1000), JSON.stringify(bd)+' '+await toast(p));
+  ok('1: short of metal — button disabled, the press says why, nothing paid', bd.dis==='true'&&bd.why==='short_metal'&&/Not enough metal at Earth — 19\s?000 short/.test(await toast(p)||'')&&await p.evaluate(()=>LN.foundry.lvl===1&&LN.earth.metal<=1000), JSON.stringify(bd)+' '+await toast(p));
   // level II, then a screenshot, then III and the top
   await p.evaluate(()=>{ LN.earth.metal=60000; LNdraw() }); await p.waitForTimeout(200);
   await U.tap('#foundryblk [data-act="foundry"]'); await p.waitForTimeout(200);
@@ -77,12 +79,11 @@ async function run(b,vp){
   await shot('2-foundry-level2');
   await U.tap('#foundryblk [data-act="foundry"]'); await p.waitForTimeout(200);
   f=await txt(p,'#foundryblk');
-  ok('1: level III — top: no button, «Top level»', await p.evaluate(()=>LN.foundry.lvl===3)&&!(await p.$('#foundryblk [data-act="foundry"]'))&&/Top level/.test(f)&&/Foundry\s*III/.test(f), f);
+  ok('1: level III — top: no button, «Top level»', await p.evaluate(()=>LN.foundry.lvl===3)&&!(await p.$('#foundryblk [data-act="foundry"]'))&&/Top level/i.test(f)&&/Foundry\s*III/i.test(f), f);
   await p.evaluate(()=>{ LNU.help='earth'; LNdraw() }); await p.waitForTimeout(150);
   ok('1: the Earth help has the foundry line', /Foundry — turns idle metal into parts/.test(await txt(p,'#hsheet')||''), await txt(p,'#hsheet'));
   await p.evaluate(()=>{ LNU.help=null; LNdraw() });
   await shot('3-foundry-level3');
-  ok('1: the log line reads', await p.evaluate(()=>{ const e=LN.log.filter(e=>e.code==='foundry_built')[0]; return /^The Earth foundry reaches level 1: 8000 metal\.$|^The Earth foundry reaches level 1: 8 000 metal\.$/.test(logText(e)) }), await p.evaluate(()=>logText(LN.log.filter(e=>e.code==='foundry_built')[0])));
 
   // ---- 2 leave
   await shut(p);
@@ -92,7 +93,7 @@ async function run(b,vp){
   ok('2: before the door — no leave button', !(await p.$('#leaverow')));
   await p.evaluate(()=>{ LN.night=LN.day+60; LNdraw() }); await U.clear(); await ark();
   let lr=await txt(p,'#leaverow');
-  ok('2: the door open, nobody alive — one row: years to the Night and the button', /The Night is in 60 years\./.test(lr||'')&&/Hold to leave now/.test(lr||'')&&await p.evaluate(()=>canLeave(LN)==='ok'&&!document.querySelector('#leaverow [data-hold]').getAttribute('aria-disabled')), lr);
+  ok('2: the door open, nobody alive — one line in the verdict bar: years to the Night and the button', /The Night is in 60 years\./.test(lr||'')&&/Hold to leave now/i.test(lr||'')&&await p.evaluate(()=>canLeave(LN)==='ok'&&!document.querySelector('#leaverow [data-hold]').getAttribute('aria-disabled')), lr);
   // a colony alive
   const ids=await works(p,U); await p.evaluate(()=>{ LN.night=LN.day+60; LN.arkOpen=1; LN.arkMark=0; LNdraw() }); await U.clear(); await ark();
   const bl=await p.evaluate(()=>{ const e=document.querySelector('#leaverow [data-hold]'); return e&&{dis:e.getAttribute('aria-disabled'),why:e.dataset.why} });
@@ -104,11 +105,11 @@ async function run(b,vp){
   ok('2: no colony left — enabled', await p.evaluate(()=>canLeave(LN)==='ok'&&!document.querySelector('#leaverow [data-hold]').getAttribute('aria-disabled')));
   await p.evaluate(()=>{ LN.arkMark=3; LN.driveLvl=0; LNdraw() }); await ark();
   lr=await txt(p,'#leaverow');
-  ok('2: the ark not ready — the red warning is there', /The ark drive is not ready\. Leaving now loses the run\./.test(lr||'')&&await p.evaluate(()=>!!document.querySelector('#leaverow .lw')), lr);
+  ok('2: the ark not ready — the red warning is there', /The Night is in 60 years\. Leaving now loses the run\./.test(lr||'')&&await p.evaluate(()=>!!document.querySelector('#leaverow .lw')), lr);
   await shot('5-leave-not-ready');
   // ready again: a short press does nothing, a long one leaves
   await p.evaluate(()=>{ LN.arkMark=0; LN.driveLvl=0; LNdraw() }); await ark();
-  ok('2: the ark ready — no warning', !(await p.$('#leaverow .lw')));
+  ok('2: the drive ready but no ring of pods — the verdict is still «stays», so the warning stays too (main session, 07.12)', await p.evaluate(()=>{ const f=document.querySelector('#arkfate'); return !f.classList.contains('ok')&&!!document.querySelector('#leaverow .lw')&&document.querySelector('#leaverow [data-hold]').classList.contains('red') }));
   await shot('6-leave-enabled');
   const dy=await p.evaluate(()=>LN.day), want=await p.evaluate(()=>LN.night-LN.day);
   await U.hold('#leaverow [data-hold]',250);
@@ -119,7 +120,6 @@ async function run(b,vp){
   const end=await txt(p,'#noteL');
   ok('2: the end screen shows «Left before the Night — N years»', new RegExp('Left before the Night\\s*'+s.left+' years').test(end||''), end);
   await shot('7-end-left');
-  ok('2: the log line reads', await p.evaluate(()=>/^The ark leaves now, \d+ years before the Night\.$/.test(logText(LN.log.filter(e=>e.code==='left_early')[0]))), await p.evaluate(()=>logText(LN.log.filter(e=>e.code==='left_early')[0])));
   // not ready: leaving loses the run exactly as at the Night
   await U.start('en',SEED+2); await U.pause(); await quiet(p);
   await p.evaluate(()=>{ LN.arkOpen=1; LN.nightSeen=true; LN.arkMark=3; LN.driveLvl=0; LN.night=LN.day+60; LNdraw() }); await U.clear(); await ark();

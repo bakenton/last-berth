@@ -1702,7 +1702,7 @@ function foundryBlock(){ if(!foundryShown()) return '';
   var F=foundryOf(G), why=canFoundry(G), c=foundryCost(G), h=sec(esc(T('u_foundry')),F.lvl?esc(roman(F.lvl-1)):'');
   if(F.lvl>=1){ var fr=foundryRate(G), full=F.lvl*K.FOUNDRY_OUT, lim=F.on&&fr.parts<full-0.05;
     h+=row(esc(T('u_foundryMakes')),F.on?esc(fill(T('u_foundryNow'),{m:dec(fr.metal),p:dec(fr.parts)})):esc(T('u_swOff')),lim?C.people:null);
-    if(lim) h+=hint(esc(fill(T('u_foundryLim'),{p:dec(full)})));
+    if(lim) h+=hint(esc(fill(T('u_foundryLim'),{p:num(full)})));
     h+=hint(esc(fill(T('u_foundryKeep'),{n:num(K.FOUNDRY_KEEP)})));
     h+='<div class="seg fsw" id="foundrysw"><button type="button" data-act="foundryset" data-v="1" class="'+(F.on?'on':'')+'">'+esc(T('u_swOn'))+'</button><button type="button" data-act="foundryset" data-v="0" class="'+(F.on?'':'on')+'">'+esc(T('u_swOff'))+'</button></div>' }
   else h+=hint(esc(T('u_foundryAbout')));
@@ -2350,7 +2350,7 @@ function winWorld(pid){
     else if(thin) L0+='<div class="vd"><span>'+ic('starving',15,C.people)+esc(T('u_lineLow'))+'</span><button type="button" class="b" data-act="world" data-v="'+pid+'" data-f="add">'+esc(T('u_fixAdd'))+'</button></div>';
     else if(wh.low<10) L0+=alertBox('starving',esc(fill(T('u_worksLow'),{n:Math.floor(wh.low)})));
     var wl=worksLost(G,pid);   // v5.48: what the works fail to make for want of feed, a year
-    if(wl.lost>=0.1) L0+='<div class="vd" id="rw-lost"><span>'+ic('starving',15,C.people)+esc(fill(T('u_worksLost'),{n:dec(wl.lost)}))+(wl.metalOk?' '+esc(T('u_worksLostM')):'')+'</span>'+
+    if(wl.lost>=0.1) L0+='<div class="wlost" id="rw-lost"><span>'+ic('starving',15,C.people)+esc(fill(T('u_worksLost'),{n:dec(wl.lost)}))+(wl.metalOk?' '+esc(T('u_worksLostM')):'')+'</span>'+
       (wl.metalOk&&wh.idle<=5&&!thin?'<button type="button" class="b" data-act="world" data-v="'+pid+'" data-f="add">'+esc(T('u_fixAdd'))+'</button>':'')+'</div>';
     L0+='<div id="rw-carries">'+row(ic('toEarth',13,C.mid)+esc(T('u_lineCarries')),dec(lr.carries-Math.min(lr.carries,lineLeave(pid)))+esc(T('u_perYr'))+leaveTag(Math.min(lr.carries,lineLeave(pid)))+soonTag(soonW))+row(esc(T('u_onSurface')),num(c.store.parts||0))+'</div>'+row(resIc('people',13)+esc(T('people')),num(c.pop),C.people)+liftRow(p);
   } else {
@@ -2670,16 +2670,16 @@ function winArk(){
   else card='<div class="ah-hint">'+esc(T('u_arkHint1'))+'<br>'+esc(T('u_arkHint2'))+'</div>';
   var stays=rg<1?(paid>0?fill(T('u_vWaitHack'),{l:roman(paid-1)}):T('u_vNoLevel')):(!arkReady(G)?ad[0]:null);
   var mute=!stays&&wk<1 ? T(cv.have<1?'u_vNoConvoy':'u_vNoWake') : null;   // reviewer, 10.11: it sails and nobody wakes — said in the verdict, not in green
-  var fate='<div class="ah-fate'+(stays?'':(mute?' warn':' ok'))+'" id="arkfate"><div><b>'+esc(T(stays?'u_arkStays':'u_arkSails'))+'</b><i>'+(mute?'':ic('drive',13,C.ark)+' ')+esc(stays||mute||(T('u_arkDrive')+' · '+ad[0]))+'</i></div><span class="lab2">'+esc(T('u_ifToday'))+'</span></div>';
+  var fate='<div class="ah-fate'+(stays?'':(mute?' warn':' ok'))+(G.night?' lv':'')+'" id="arkfate"><div><b>'+esc(T(stays?'u_arkStays':'u_arkSails'))+'</b><i>'+(mute?'':ic('drive',13,C.ark)+' ')+esc(stays||mute||(T('u_arkDrive')+' · '+ad[0]))+'</i></div>'+(G.night?leaveRow(!!(stays||mute)):'<span class="lab2">'+esc(T('u_ifToday'))+'</span>')+'</div>';   // v5.48: with the door open the label gives way to the leave controls — the window keeps its height
   var lg='<div class="ah-lg">'+hiveLg('on','u_lgPod')+hiveLg('','u_lgNoPod')+hiveLg('cv on','u_lgConvoy')+hiveLg('cv way','u_lgWay')+'</div>';
   var back='<button type="button" class="pa-back" data-act="topath">‹ '+esc(T('pa_back'))+'</button>';   // the window is reached from the PATH screen: the way back
   return '<div class="win wide">'+head(esc(T('u_tabArk').toUpperCase()),esc(T('u_timePaused')),back+ic('ark',18,C.ark),null,'ark')+'<div class="bd"><div class="ah"><div class="ah-two"><div class="ah-l">'+
-    sec(esc(T('u_hiveHead')),esc(T('u_hiveConvoy')))+hiveSvg(sel)+lg+'</div><div class="ah-r">'+hk+big+ppl+card+'</div></div>'+fate+leaveRow()+'</div></div></div>' }
+    sec(esc(T('u_hiveHead')),esc(T('u_hiveConvoy')))+hiveSvg(sel)+lg+'</div><div class="ah-r">'+hk+big+ppl+card+'</div></div>'+fate+'</div></div></div>' }
 /* v5.48 (Nikita 07.12, «when player evacuated all of them before night date he can immediately start stage 2»): the door is open — the run may end now, by the Night's own rules; held, as the door and the drive are */
 var LEAVE_HOLD=1000;
-function leaveRow(){ if(!G.night) return ''; var r=canLeave(G), n=nightLeft(G);
-  return '<div class="ah-leave" id="leaverow"><div><span>'+esc(fill(T('u_leaveIn'),{n:n}))+'</span>'+(arkReady(G)?'':'<span class="lw">'+esc(T('u_flArkDrive'))+'. '+esc(T('u_leaveLoses'))+'</span>')+'</div>'+
-    btn(esc(T('u_leave')),'leave',{hold:'leave',ms:LEAVE_HOLD,keys:'off'},'hbtn'+(r==='ok'&&!arkReady(G)?' red':''),'night',off(r))+'</div>' }
+function leaveRow(bad){ var r=canLeave(G), n=nightLeft(G);   // bad: the verdict on the left says the ark stays or nobody wakes — any of its reasons, not the drive alone
+  return '<div class="ah-leave" id="leaverow"><span>'+esc(fill(T('u_leaveIn'),{n:n}))+'</span>'+(!bad?'':'<span class="lw">'+esc(T('u_leaveLoses'))+'</span>')+
+    btn(esc(T('u_leave')),'leave',{hold:'leave',ms:LEAVE_HOLD,keys:'off'},'hbtn'+(r==='ok'&&bad?' red':''),'night',off(r))+'</div>' }
 
 /* ---------- the advisor: worlds only, worst first (Nikita 15.10: «не понимаю, что делать») ----------
    A row says the problem in numbers, what follows, and a button that names the fix; the button opens the world with the

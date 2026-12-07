@@ -42,7 +42,7 @@ const out=[]; const ok=(n,c,x)=>out.push((c?'PASS ':'FAIL ')+n+(x!==undefined?' 
       raw:li.filter(e=>/^h_|undefined/.test(e.innerText)).length+[...s.querySelectorAll('p')].filter(e=>/^h_|undefined/.test(e.innerText)).length,
       h:Math.round(r.height),on:!!document.querySelector('.wh .qb.on')} });
   const good=(s,n)=>!!s&&s.keys.join('|').toUpperCase()==='WHAT THIS IS|DO FIRST|WHAT IS WHAT'&&s.p.length===2&&s.p.every(x=>x>20)&&s.rows===n&&s.signs===n&&s.bold===n&&s.raw===0&&s.on;
-  const wins=[['earth',5,'#ovl'],['yard',7,'#ovl'],['ark',6,'#ovl']];
+  const wins=[['earth',6,'#ovl'],['yard',7,'#ovl'],['ark',6,'#ovl']];
   for(const [v,n,box] of wins){
     await U.tab(v);
     ok(v+': a «?» by the cross, no sheet until asked', await p.isVisible(box+' .wh .qb')&&!(await sheet()));
