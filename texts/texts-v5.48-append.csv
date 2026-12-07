@@ -1,0 +1,28 @@
+MSG,foundryShut,The foundry needs parts to be open to you first.,,"v5.48 foundry, leave now, works lost",live,new
+MSG,foundryTop,The foundry is already at its top level.,,"v5.48 foundry, leave now, works lost",live,new
+MSG,leaveDoor,The door is not open yet.,,"v5.48 foundry, leave now, works lost",live,new
+MSG,leaveAlive,A colony is still alive. Evacuate every world first.,,"v5.48 foundry, leave now, works lost",live,new
+MSG,leaveFlight,A hull is still in flight with people aboard.,,"v5.48 foundry, leave now, works lost",live,new
+LOG,foundry_built,The Earth foundry reaches level {l}: {m} metal.,,"v5.48 foundry, leave now, works lost",live,new
+LOG,left_early,"The ark leaves now, {n} years before the Night.",,"v5.48 foundry, leave now, works lost",live,new
+UI,u_foundry,Foundry,,"v5.48 foundry, leave now, works lost",live,new
+UI,u_foundryAbout,Turns idle metal into parts.,,"v5.48 foundry, leave now, works lost",live,new
+UI,u_foundryMakes,Makes,,"v5.48 foundry, leave now, works lost",live,new
+UI,u_foundryNow,−{m} metal/yr → +{p} parts/yr,,"v5.48 foundry, leave now, works lost",live,new
+UI,u_foundryLim,Full rate: +{p} parts/yr. Metal is the limit.,,"v5.48 foundry, leave now, works lost",live,new
+UI,u_foundryKeep,Keeps {n} metal on Earth.,,"v5.48 foundry, leave now, works lost",live,new
+UI,u_foundryNext,Next level: +{p} parts/yr for {m} metal/yr,,"v5.48 foundry, leave now, works lost",live,new
+UI,u_foundryBuy,Build level {l},,"v5.48 foundry, leave now, works lost",live,new
+UI,u_foundryTopL,Top level,,"v5.48 foundry, leave now, works lost",live,new
+UI,u_swOn,On,,"v5.48 foundry, leave now, works lost",live,new
+UI,u_swOff,Off,,"v5.48 foundry, leave now, works lost",live,new
+MSG,ok_foundry,Foundry level {l} built. −{m} metal.,,"v5.48 foundry, leave now, works lost",live,new
+MSG,ok_foundry_on,Foundry on.,,"v5.48 foundry, leave now, works lost",live,new
+MSG,ok_foundry_off,Foundry off.,,"v5.48 foundry, leave now, works lost",live,new
+UI,u_leave,Hold to leave now,,"v5.48 foundry, leave now, works lost",live,new
+UI,u_leaveIn,The Night is in {n} {yr}.,,"v5.48 foundry, leave now, works lost",live,new
+UI,u_leaveLoses,Leaving now loses the run.,,"v5.48 foundry, leave now, works lost",live,new
+UI,u_leftEarly,Left before the Night,,"v5.48 foundry, leave now, works lost",live,new
+UI,u_worksLost,Loses {n} parts/yr — not enough feed.,,"v5.48 foundry, leave now, works lost",live,new
+UI,u_worksLostM,Earth has the metal.,,"v5.48 foundry, leave now, works lost",live,new
+UI,h_earth_6,"Foundry — turns idle metal into parts. Each level is paid once, in metal.",,"v5.48 foundry, leave now, works lost",live,new
