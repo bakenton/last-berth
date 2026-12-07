@@ -1725,9 +1725,9 @@ function winEarth(){ var E=G.earth, nd=G.need||earthNeed(G), t=peopleRate(), h='
   else if(foodShort(G)) h+=alertBox('starving',esc(fill(T('u_alFood'),{y:G.foodFc.y})));
   if(G.cold) h+=alertBox('warn',esc(T('u_alCold')));
   h+=sec(esc(T('u_burns')));
-  RES.forEach(function(k){ if(k==='people'||!can(k)) return; var v=(k==='food'?nd.food:(k==='metal'?nd.metal:(nd[k]||0)));
+  RES.forEach(function(k){ if(k==='people'||!can(k)) return; var fm=k==='metal'?foundryRate(G).metal:0, v=(k==='food'?nd.food:(k==='metal'?nd.metal+fm:(nd[k]||0)));   // reviewer, 07.12: the foundry's burn is part of what Earth uses — the row and the foundry said two different rates
     if(k!=='food'&&k!=='metal'&&!v) return;
-    var y=E[k]/Math.max(0.01,v);
+    var y=fm>0? Math.max(0,E.metal-K.FOUNDRY_KEEP)/v+Math.min(E.metal,K.FOUNDRY_KEEP)/Math.max(0.01,nd.metal) : E[k]/Math.max(0.01,v);   // the foundry stops at its reserve; below it only Earth's own need burns
     h+=row(resIc(k,13)+esc(T(k)),dec(v)+esc(T('u_perYr'))+' · '+(v>0?esc(fill(T('u_yearsN'),{n:Math.floor(y)})):'—'),C[k]) });
   var ap=activeCrisis(G); if(ap) h+=alertBox('warn',esc(fill(T('u_alCrisis'),{r:T(ap.res),n:Math.max(0,ap.end-G.day)})),true);
   h+=foundryBlock();

@@ -259,7 +259,7 @@
  1625  buildFoundry(G) [3]  ≈ var r=canFoundry(G); if(r!=='ok') return r;
  1628  setFoundry(G,on) [1]  ≈ foundryOf(G).on=!!on }
  1629  foundryRate(G) [3]  ≈ var F=foundryOf(G); if(!F.on||F.lvl<1) return {parts:0,metal:0};
- 1633  worksLost(G,pid) [2]  v5.48: what a works fails to make for lack of feed, a year, on a 40-year average (forge.lfE, kept by forgeTall
+ 1633  worksLost(G,pid) [2]  v5.48: what a works fails to make for lack of feed, a year, on a 10-year average (forge.lfE, kept by forgeTall
  1635  nightLeft(G) [1]  ≈ return G.night? Math.max(0,G.night-G.day) : null }
  1636  var ARK_RES  ≈ ['metal','parts','food','fuel'], ARK_PAY=['food','metal'];
  1638  arkCaps(k) [1]  v5.10: the hive. G.ark.rings — rings paid for; G.ark.woke — rings whose hack is won (a run the interface start

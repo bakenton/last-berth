@@ -995,7 +995,7 @@ function forgeTally(G,k,c,p,want,made){
   if(p.kind!=='works') return;
   var top=c.pop*p.rich*K.REFINE*Math.pow(K.KIT_OUT,kitTier(c))*tremorMult(G,p.sec);
   f.made+=made; f.lostFeed+=Math.max(0,want-made); f.lostKit+=Math.max(0,top-want);
-  f.lfE=(f.lfE||0)+(Math.max(0,want-made)-(f.lfE||0))/40;   // v5.48: the recent shortfall for worksLost
+  f.lfE=(f.lfE||0)+(Math.max(0,want-made)-(f.lfE||0))/10;   // v5.48: the recent shortfall for worksLost; 10 years, not 40 (reviewer, 07.12): the line on the card must follow a fixed feed within decades, not a century
   if(made<want*0.99){ f.short++; w=feedWhy(G,k,c); f.why[w]=(f.why[w]||0)+1 }
   f.store={m:Math.round(c.store.metal||0),f:Math.round(c.store.food||0),u:Math.round(c.store.fuel||0)};
 }
@@ -1629,7 +1629,7 @@ function setFoundry(G,on){ foundryOf(G).on=!!on }
 function foundryRate(G){ var F=foundryOf(G); if(!F.on||F.lvl<1) return {parts:0,metal:0};
   var p=Math.min(F.lvl*K.FOUNDRY_OUT,Math.max(0,G.earth.metal-K.FOUNDRY_KEEP)/K.FOUNDRY_METAL);
   return {parts:p,metal:p*K.FOUNDRY_METAL} }
-/* v5.48: what a works fails to make for lack of feed, a year, on a 40-year average (forge.lfE, kept by forgeTally); metalOk — Earth's metal could cover the burn of that shortfall */
+/* v5.48: what a works fails to make for lack of feed, a year, on a 10-year average (forge.lfE, kept by forgeTally); metalOk — Earth's metal could cover the burn of that shortfall */
 function worksLost(G,pid){ var p=planet(pid), f=G.forge&&G.forge[pid]; if(!p||p.kind!=='works'||!f) return {lost:0,metalOk:true};
   var l=Math.max(0,f.lfE||0); return {lost:l,metalOk:G.earth.metal>=l*K.REFINE_METAL} }
 function nightLeft(G){ return G.night? Math.max(0,G.night-G.day) : null }
