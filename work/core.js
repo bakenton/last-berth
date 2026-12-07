@@ -112,6 +112,7 @@ function survey(G){
   var mg=mileGift(G,c,K.MILE_RING);   // v5.47 (Nikita 30.11): the gift for the ring, after its price is paid — the survey's own metal and fuel back
   if(mg.metal||mg.fuel) log(G,'gift_ring',{s:secName(i),m:mg.metal,f:mg.fuel});
   if(i===5) log(G,'old_night',{});
+  if(SECTORS.length>=K.RING_LAST&&G.orders&&!Array.isArray(G.orders)&&G.orders.offer) G.orders.offer=G.orders.offer.filter(function(o){ return o.k!=='survey' });   // Nikita 07.12 («ring 8 but we dont have ring 8»): an order offered before the last ring was charted asked for the ring after it
   return 'ok';
 }
 
