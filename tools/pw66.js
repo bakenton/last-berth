@@ -31,8 +31,8 @@ const nums=t=>(String(t).match(/[\d][\d\s   ]*(?:\.\d+)?/g)||[]).map(x=>+x.
   const reopen=async pid=>{ await p.evaluate(()=>{ LNU.win=null; LNU.tab=null; LNU.pop=null; LNdraw() }); const r=await U.openWorld(pid); await p.waitForTimeout(250); return r };
   const helper=()=>p.evaluate(()=>{ const t=LNI.tut(), h=document.querySelector('#helper .htx'), r=document.getElementById('tutRing'); return {msg:t.msg||null,mode:t.mode||null,q:t.q,help:t.help,text:h?h.textContent:'',ring:!!r&&getComputedStyle(r).display!=='none',win:LNU.win,wtab:LNU.wtab} });
   const SAID=[]; const note=h=>{ if(h.msg&&h.text&&!SAID.some(x=>x.id===h.msg)) SAID.push({id:h.msg,text:h.text,win:h.win}) };
-  const waitMsg=async(id,n=30)=>{ let h; for(let i=0;i<n;i++){ h=await helper(); note(h); if(h.msg===id) return h; if(await p.isVisible('#pfL [data-act="pfok"]')){ await U.tap('#pfL [data-act="pfok"]'); continue } if(h.msg&&h.mode==='see') await U.tap('#helper [data-act="tutok"]'); else await p.waitForTimeout(150) } return h };
-  const quiet=async()=>{ for(let i=0;i<40;i++){ if(await p.isVisible('#pfL [data-act="pfok"]')){ await U.tap('#pfL [data-act="pfok"]'); continue } const h=await helper(); note(h); if(!h.msg&&!h.q.length){ await p.waitForTimeout(250); const h2=await helper(); if(!h2.msg&&!h2.q.length) return true; continue } if(h.msg&&h.mode==='see') await U.tap('#helper [data-act="tutok"]'); else await p.waitForTimeout(150) } return false };
+  const waitMsg=async(id,n=30)=>{ let h; for(let i=0;i<n;i++){ h=await helper(); note(h); if(h.msg===id) return h;  if(h.msg&&h.mode==='see') await U.tap('#helper [data-act="tutok"]'); else await p.waitForTimeout(150) } return h };
+  const quiet=async()=>{ for(let i=0;i<40;i++){  const h=await helper(); note(h); if(!h.msg&&!h.q.length){ await p.waitForTimeout(250); const h2=await helper(); if(!h2.msg&&!h2.q.length) return true; continue } if(h.msg&&h.mode==='see') await U.tap('#helper [data-act="tutok"]'); else await p.waitForTimeout(150) } return false };
 
   // ---------- setup: two worlds and a works of ring I, Earth rich ----------
   const A=await p.evaluate(()=>{ LN.safe=true; const d=dockWorld(LN,0), r1=PLANETS.filter(q=>q.sec===0&&q.id!==d);
@@ -100,13 +100,12 @@ const nums=t=>(String(t).match(/[\d][\d\s   ]*(?:\.\d+)?/g)||[]).map(x=>+x.
   await shot(p,'b1-shift-window','#noteL');
   if(!BEFORE) ok('B: v5.43 — the shift passes without a window (no «desk» anywhere on the screen)', sh.big!=='shift'&&!/desk/i.test(sh.t), sh.t.slice(0,160));
   await p.evaluate(()=>{ LN.shiftOpen=false; LNdraw() }); await p.waitForTimeout(250);
-  // v5.34: which of the doomsday words comes is picked by the seed of the day (voice(): keys[hash % keys.length]); doomsday.2 (the pier) came eight days running — the days are tried longer, the words are not changed
-  let dm=''; for(let i=0;i<40&&!/hall of the Helm|площадь|square in front/.test(dm);i++){
-    await p.evaluate(i=>{ LNU.notes=[]; if(!LN.night) GOD.nightIn(900); LN.nightSeen=true; LN.day+=1; log(LN,'doomsday',{n:300+i,b:600,h:Math.round(LN.earth.people)}); LNdraw() },i); await p.waitForTimeout(450);
-    dm=await p.evaluate(()=>(document.getElementById('pfL')||{}).innerText||''); if(!/hall of the Helm|square in front/.test(dm)){ await p.evaluate(()=>{ LNU.pf=null; LNdraw() }); await p.waitForTimeout(150) } }
+  // v5.49 (Nikita 14.12: «delete strips too»): the doomsday word is a journal line only — nothing on the screen at the foot of the map
+  await p.evaluate(()=>{ LNU.notes=[]; if(!LN.night) GOD.nightIn(900); LN.nightSeen=true; LN.day+=1; log(LN,'doomsday',{n:300,b:600,h:Math.round(LN.earth.people)}); LNdraw() }); await p.waitForTimeout(450);
+  const dm=await p.evaluate(()=>({txt:(document.getElementById('pfL')||{}).innerText||'',n:document.querySelectorAll('.ltr').length,j:LN.log.some(e=>e.code==='voice'&&/^doomsday\./.test(e.d.k))}));
   await shot(p,'c1-doomsday-voice','#pfL');
-  if(!BEFORE) ok('C: the voice of doomsday as the player hears it — the hall of the Helm, the name plates, the bulkheads', /hall of the Helm is full every morning: people stand under the name plates and wait/.test(dm)&&/paint on the bulkheads/.test(dm)&&!/desk|square/.test(dm), dm.replace(/\s+/g,' ').slice(0,200));
-  if(await p.isVisible('#pfL [data-act="pfok"]')) await U.tap('#pfL [data-act="pfok"]'); await p.evaluate(()=>{ LNU.pf=null; LNdraw() }); await p.waitForTimeout(200);
+  if(!BEFORE) ok('C: the voice of doomsday is a journal line, no strip on the screen', dm.j&&!dm.n&&!dm.txt.trim(), JSON.stringify(dm));
+  await p.evaluate(()=>{ LNdraw() }); await p.waitForTimeout(200);
 
   // ---------- p.31: the Ark window — pods filled of pods bought, people in all and where ----------
   await p.evaluate(()=>{ LNU.notes=[]; LNU.win=null; LNU.tab=null; GOD.nightIn(900); LN.nightSeen=true; GOD.maxAll(); LNdraw() }); await p.waitForTimeout(200);

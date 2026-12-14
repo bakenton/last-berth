@@ -327,7 +327,7 @@
  2412  undismissAll(G) [1]  ≈ G.dismissed={}; return 'ok' }
 ```
 
-## ui.js (3022 строк)
+## ui.js (2963 строк)
 
 ```
 
@@ -450,493 +450,487 @@
   472  pressFx(x,y,kind) [2]  v4.12: the press mark — a square that blooms where the pointer hit, so a click is seen even when the
   475  attr(v) [1]  v4.12: a blocked button is never mute — off(code,p) marks it, and a click on it says why (see the click handle
 
-  477  ## PERSONAL FILES
-  483  var VOICE_GAP  ≈ 50, CAPT_TENURE=30;
-  484  hash32(a,b) [1]  ≈ var h=(a|0)^0x9E3779B9; h=Math.imul(h^(b|0),0x85EBCA6B); h^=h>>>13; h=Math.imul(h,0xC2B2AE
-  485  personName(seed) [1]  ≈ var pool=(T('names')||'').split(/\s+/).filter(Boolean); if(!pool.length) return '—'; retur
-  486  serviceNo(seed) [1]  ≈ return 1000+(Math.abs(hash32(seed,77))%9000) }
-  487  voiceKeys(trigger) [1]  ≈ return Object.keys(VOICE.en||{}).filter(function(k){ return k.indexOf(trigger+'.')===0 }) 
-  488  voice(trigger,role,d,o) [18]  ≈ o=o||{}; var keys=voiceKeys(trigger); if(!keys.length) return;
-  507  voiceLine(e) [1]  ≈ var v=VOICE[U.lang]||{}; var d={}; for(var q in e.d.d) d[q]=e.d.d[q]; if(d.p&&planet(d.p))
-  509  voiceWatch() [64]  what the log said since last time, and who answers it
-  574  drawPortrait(cv,seed) [40]  the face: 64×64, bone on black, ordered dither — nobody drew it, and it is different every time
+  477  ## THE CREWS' WORDS (JOURNAL LINES ONLY; V5.49: NO STRIP, NO WINDOW, NO ARCHIVE)
+  482  var CAPT_TENURE  ≈ 30;
+  483  hash32(a,b) [1]  ≈ var h=(a|0)^0x9E3779B9; h=Math.imul(h^(b|0),0x85EBCA6B); h^=h>>>13; h=Math.imul(h,0xC2B2AE
+  484  personName(seed) [1]  ≈ var pool=(T('names')||'').split(/\s+/).filter(Boolean); if(!pool.length) return '—'; retur
+  485  serviceNo(seed) [1]  ≈ return 1000+(Math.abs(hash32(seed,77))%9000) }
+  486  voiceKeys(trigger) [1]  ≈ return Object.keys(VOICE.en||{}).filter(function(k){ return k.indexOf(trigger+'.')===0 }) 
+  487  voice(trigger,role,d,o) [7]  ≈ o=o||{}; var keys=voiceKeys(trigger); if(!keys.length) return;
+  495  voiceLine(e) [1]  ≈ var v=VOICE[U.lang]||{}; var d={}; for(var q in e.d.d) d[q]=e.d.d[q]; if(d.p&&planet(d.p))
+  497  voiceWatch() [64]  what the log said since last time, and who answers it
 
-  615  ## THE CHART IN 3D (V5.05, NIKITA 06.11: «КАРКАС», «ПЕРЕНОСИ В ИГРУ» — DESIGN/MAP3D/E-HYBRID.HTML V3)
-  622  var CAM  ≈ {tx:0,tz:0,yaw:0,pitch:52,dist:1700,fov:38}, CFIT=true, CFITK='', MAPDRAGGED=false;
-  623  var M3D  ≈ {W:1,H:1,VP:null,dpr:1,fk:'',ok:'',HX:null,HXR:0,LAY:null,NEB:null,last:0,dirty:true};
-  624  var P3  ≈ {}, P3N=-1, POS_GAP=28, H0=14, HK=1.0, HSTEM=60, RS=11, RF=8, HEXR=46, HUBC='#E040FB', PAR
-  625  p3(p) [1]  ≈ if(P3N!==PLANETS.length||!P3[p.id]) layout3(); return P3[p.id] }
-  626  layout3() [6]  ≈ var Ls=PLANETS.map(function(q){ var R=SECTORS[q.sec].r; return {id:q.id,x:Math.cos(q.ang)*
-  633  seamLeftP(q) [1]  v5.17 (Nikita 12.11: «вместо населения возле имени планеты писать процентаж жилы и чтобы цвет менялся»): what 
-  634  seamPct(q) [1]  ≈ var v=seamLeftP(q); return v===null?'':' '+v+'%' }
-  635  seamCol(q) [1]  ≈ var v=seamLeftP(q); return v>=50?C.food:v>=20?C.people:v>0?C.red:C.mid }
-  637  wH(pid) [1]  v5.19 (Nikita 12.11: «кол-во людей на планете вообще погоды не делает» → «ровные»): every settled world stands
-  638  node3(n) [1]  ≈ if(!n) return null; if(n==='earth') return [0,0,0]; var pp=planet(n); if(!pp) return null;
-  639  outerR() [1]  ≈ return secRadius(Math.max(0,visRings()-1)) }
-  642  m3persp(fov,asp,n,f) [1]  matrices, column-major as GL
-  643  m3sub(a,b) [1]  ≈ return [a[0]-b[0],a[1]-b[1],a[2]-b[2]] } function m3dot(a,b){ return a[0]*b[0]+a[1]*b[1]+a
-  644  m3cross(a,b) [1]  ≈ return [a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]] } function m3norm(a){
-  645  m3look(e,c,u) [2]  ≈ var z=m3norm(m3sub(e,c)), x=m3norm(m3cross(u,z)), y=m3cross(z,x);
-  647  m3mul(a,b) [1]  ≈ var o=new Array(16); for(var c=0;c<4;c++) for(var r=0;r<4;r++){ var s=0; for(var k=0;k<4;k
-  648  camUpdate() [4]  ≈ var ph=CAM.pitch*Math.PI/180, th=CAM.yaw*Math.PI/180;
-  653  prj(p) [3]  a point of the plane's space → desk px inside the map box (w: the depth, for sizes)
-  656  pxPer(w) [1]  ≈ return M3D.H/(2*w*Math.tan(CAM.fov*Math.PI/360)) }
-  658  m3size() [4]  v5.08: the box's size comes from a ResizeObserver — reading clientWidth every frame of a turn made the browser
-  663  camFit() [8]  the visible chart in the frame with room for the names: aim at its middle, back off until every world and its 
-  671  camTurn(dx,dy) [1]  ≈ CAM.yaw-=dx*0.25; CAM.pitch=Math.max(14,Math.min(89.5,CAM.pitch+dy*0.25)); CFIT=false }
-  672  camPan(dx,dy) [3]  ≈ camUpdate(); var s=1/pxPer(CAM.dist), th=CAM.yaw*Math.PI/180, sp=Math.max(0.35,Math.sin(CA
-  675  camZoom(f) [1]  ≈ CAM.dist=Math.max(220,Math.min(12000,CAM.dist*f)); CFIT=false }
+  562  ## THE CHART IN 3D (V5.05, NIKITA 06.11: «КАРКАС», «ПЕРЕНОСИ В ИГРУ» — DESIGN/MAP3D/E-HYBRID.HTML V3)
+  569  var CAM  ≈ {tx:0,tz:0,yaw:0,pitch:52,dist:1700,fov:38}, CFIT=true, CFITK='', MAPDRAGGED=false;
+  570  var M3D  ≈ {W:1,H:1,VP:null,dpr:1,fk:'',ok:'',HX:null,HXR:0,LAY:null,NEB:null,last:0,dirty:true};
+  571  var P3  ≈ {}, P3N=-1, POS_GAP=28, H0=14, HK=1.0, HSTEM=60, RS=11, RF=8, HEXR=46, HUBC='#E040FB', PAR
+  572  p3(p) [1]  ≈ if(P3N!==PLANETS.length||!P3[p.id]) layout3(); return P3[p.id] }
+  573  layout3() [6]  ≈ var Ls=PLANETS.map(function(q){ var R=SECTORS[q.sec].r; return {id:q.id,x:Math.cos(q.ang)*
+  580  seamLeftP(q) [1]  v5.17 (Nikita 12.11: «вместо населения возле имени планеты писать процентаж жилы и чтобы цвет менялся»): what 
+  581  seamPct(q) [1]  ≈ var v=seamLeftP(q); return v===null?'':' '+v+'%' }
+  582  seamCol(q) [1]  ≈ var v=seamLeftP(q); return v>=50?C.food:v>=20?C.people:v>0?C.red:C.mid }
+  584  wH(pid) [1]  v5.19 (Nikita 12.11: «кол-во людей на планете вообще погоды не делает» → «ровные»): every settled world stands
+  585  node3(n) [1]  ≈ if(!n) return null; if(n==='earth') return [0,0,0]; var pp=planet(n); if(!pp) return null;
+  586  outerR() [1]  ≈ return secRadius(Math.max(0,visRings()-1)) }
+  589  m3persp(fov,asp,n,f) [1]  matrices, column-major as GL
+  590  m3sub(a,b) [1]  ≈ return [a[0]-b[0],a[1]-b[1],a[2]-b[2]] } function m3dot(a,b){ return a[0]*b[0]+a[1]*b[1]+a
+  591  m3cross(a,b) [1]  ≈ return [a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]] } function m3norm(a){
+  592  m3look(e,c,u) [2]  ≈ var z=m3norm(m3sub(e,c)), x=m3norm(m3cross(u,z)), y=m3cross(z,x);
+  594  m3mul(a,b) [1]  ≈ var o=new Array(16); for(var c=0;c<4;c++) for(var r=0;r<4;r++){ var s=0; for(var k=0;k<4;k
+  595  camUpdate() [4]  ≈ var ph=CAM.pitch*Math.PI/180, th=CAM.yaw*Math.PI/180;
+  600  prj(p) [3]  a point of the plane's space → desk px inside the map box (w: the depth, for sizes)
+  603  pxPer(w) [1]  ≈ return M3D.H/(2*w*Math.tan(CAM.fov*Math.PI/360)) }
+  605  m3size() [4]  v5.08: the box's size comes from a ResizeObserver — reading clientWidth every frame of a turn made the browser
+  610  camFit() [8]  the visible chart in the frame with room for the names: aim at its middle, back off until every world and its 
+  618  camTurn(dx,dy) [1]  ≈ CAM.yaw-=dx*0.25; CAM.pitch=Math.max(14,Math.min(89.5,CAM.pitch+dy*0.25)); CFIT=false }
+  619  camPan(dx,dy) [3]  ≈ camUpdate(); var s=1/pxPer(CAM.dist), th=CAM.yaw*Math.PI/180, sp=Math.max(0.35,Math.sin(CA
+  622  camZoom(f) [1]  ≈ CAM.dist=Math.max(220,Math.min(12000,CAM.dist*f)); CFIT=false }
 
-  677  ## THE STATE OF A WORLD, AS THE MAP, THE LIST AND THE ADVISOR SEE IT
-  678  isDead(pid) [1]  ≈ var p=planet(pid); return !!G.colonies[pid]&&!G.colonies[pid].hub&&p.kind!=='works'&&G.res
-  682  dryHub(pid) [1]  v5.31 (Nikita's run 16.11, p.24: «когда планета стала хабом, но истощилась. Она должна поменять свой шарик по 
-  683  isDry(pid) [1]  ≈ var p=planet(pid); return !!G.colonies[pid]&&p.kind!=='works'&&G.reserves[pid]!==Infinity&
-  684  worksHungry(pid) [3]  ≈ var p=planet(pid), c=G.colonies[pid]; if(!c||p.kind!=='works') return null;
-  688  feedSplit(pid) [3]  what the works burn a year and what the line brings of each, in the order the hold is filled (needsOf: fuel, m
-  694  lineSoon(pid) [5]  v5.30 (Nikita's run 16.11, p.2: «когда начинаю строить судно для линии я хочу, чтобы ползунок… тоже сразу запо
-  702  lineGain(pid,s) [2]  v5.31 (Nikita 16.11 on v5.30: «ограничиваем»): what a hull would ADD to the line a year, not what she can carr
-  704  gainTag(pid,s) [1]  ≈ var g=lineGain(pid,s); return '<b class="ay'+(g<0.05?' z':'')+'">'+esc(fill(T('u_lineAdds'
-  708  lineLeave(pid) [4]  v5.44 (Nikita 19.11: «когда перевожу судно на другую планету, ползунок пропускаемости линии пусть тоже отнимае
-  716  var COVER  v5.47 (Nikita 30.11: «when line brings bar is 100 or more i wanna see any nice look notification and sound»). 
-  717  lineCovered(pid,now) [2]  ≈ var c=G.colonies[pid]; if(!c||(isDry(pid)&&!c.hub)) return null; var f=lineFit(G,pid); if(
-  722  lineSug(pid) [3]  v5.47 (Nikita 30.11: «suggestion from the game like assign or build this ship … light weight and not like a so
-  725  sugTag(h) [1]  ≈ return '<em class="sugm">'+esc(T(h.fit?'u_sugFit':'u_sugMost'))+'</em>' }
-  726  leaveTag(v) [1]  ≈ return v>0.005?'<span class="soon leave" title="'+attr(T('u_lineLeave'))+'"><i></i>−'+dec(
-  727  soonTag(v) [1]  ≈ return v>0.005?'<span class="soon" title="'+attr(T('u_lineSoon'))+'"><i></i>+'+dec(v)+'</s
-  728  wst(pid) [10]  v5.35: settlers on their way to found a hub there
-  741  var THIN_WARN  Nikita, 26.10 («линия возит меньше или больше на 1 единицу, а уже уведомление»): a line speaks when it matters
-  742  earthRunout(res) [1]  ≈ var t=trend(res); return t!==null&&t<-0.05&&G.earth[res]/-t<RUNOUT_YEARS }
-  743  lineThin(pid) [3]  v4.38: a hull in the yards for the line counts
-  746  seamYears(pid) [1]  ≈ var c=G.colonies[pid], p=planet(pid); if(!c||p.kind==='works'||G.reserves[pid]===Infinity|
-  747  var BAD_ST  ≈ {dead:1,cut:1,starve:1};
+  624  ## THE STATE OF A WORLD, AS THE MAP, THE LIST AND THE ADVISOR SEE IT
+  625  isDead(pid) [1]  ≈ var p=planet(pid); return !!G.colonies[pid]&&!G.colonies[pid].hub&&p.kind!=='works'&&G.res
+  629  dryHub(pid) [1]  v5.31 (Nikita's run 16.11, p.24: «когда планета стала хабом, но истощилась. Она должна поменять свой шарик по 
+  630  isDry(pid) [1]  ≈ var p=planet(pid); return !!G.colonies[pid]&&p.kind!=='works'&&G.reserves[pid]!==Infinity&
+  631  worksHungry(pid) [3]  ≈ var p=planet(pid), c=G.colonies[pid]; if(!c||p.kind!=='works') return null;
+  635  feedSplit(pid) [3]  what the works burn a year and what the line brings of each, in the order the hold is filled (needsOf: fuel, m
+  641  lineSoon(pid) [5]  v5.30 (Nikita's run 16.11, p.2: «когда начинаю строить судно для линии я хочу, чтобы ползунок… тоже сразу запо
+  649  lineGain(pid,s) [2]  v5.31 (Nikita 16.11 on v5.30: «ограничиваем»): what a hull would ADD to the line a year, not what she can carr
+  651  gainTag(pid,s) [1]  ≈ var g=lineGain(pid,s); return '<b class="ay'+(g<0.05?' z':'')+'">'+esc(fill(T('u_lineAdds'
+  655  lineLeave(pid) [4]  v5.44 (Nikita 19.11: «когда перевожу судно на другую планету, ползунок пропускаемости линии пусть тоже отнимае
+  663  var COVER  v5.47 (Nikita 30.11: «when line brings bar is 100 or more i wanna see any nice look notification and sound»). 
+  664  lineCovered(pid,now) [2]  ≈ var c=G.colonies[pid]; if(!c||(isDry(pid)&&!c.hub)) return null; var f=lineFit(G,pid); if(
+  669  lineSug(pid) [3]  v5.47 (Nikita 30.11: «suggestion from the game like assign or build this ship … light weight and not like a so
+  672  sugTag(h) [1]  ≈ return '<em class="sugm">'+esc(T(h.fit?'u_sugFit':'u_sugMost'))+'</em>' }
+  673  leaveTag(v) [1]  ≈ return v>0.005?'<span class="soon leave" title="'+attr(T('u_lineLeave'))+'"><i></i>−'+dec(
+  674  soonTag(v) [1]  ≈ return v>0.005?'<span class="soon" title="'+attr(T('u_lineSoon'))+'"><i></i>+'+dec(v)+'</s
+  675  wst(pid) [10]  v5.35: settlers on their way to found a hub there
+  688  var THIN_WARN  Nikita, 26.10 («линия возит меньше или больше на 1 единицу, а уже уведомление»): a line speaks when it matters
+  689  earthRunout(res) [1]  ≈ var t=trend(res); return t!==null&&t<-0.05&&G.earth[res]/-t<RUNOUT_YEARS }
+  690  lineThin(pid) [3]  v4.38: a hull in the yards for the line counts
+  693  seamYears(pid) [1]  ≈ var c=G.colonies[pid], p=planet(pid); if(!c||p.kind==='works'||G.reserves[pid]===Infinity|
+  694  var BAD_ST  ≈ {dead:1,cut:1,starve:1};
 
-  749  ## THE MAP
-  750  m3rgb(h) [1]  ≈ return parseInt(h.slice(1,3),16)+','+parseInt(h.slice(3,5),16)+','+parseInt(h.slice(5,7),1
-  751  m3ring(cx,cy,cz,rad,n,a0,a1) [1]  ≈ var p=[]; a0=a0||0; a1=a1===undefined?Math.PI*2:a1; for(var i=0;i<=n;i++){ var a=a0+(a1-a0
-  752  m3path(x,pts,close) [4]  prj's math inline: no object a point (hot)
-  757  m3pathRing(x,cx,cy,cz,rad,n,close) [4]  a horizontal circle straight into a path (the same points as m3path(x,m3ring(…)), without the arrays)
-  761  m3glow(x,col,b,post) [1]  ≈ x.shadowColor='rgba('+col+',.9)'; x.shadowBlur=b; x._post=!!post }
-  763  m3rnd(seed) [1]  space: three star layers and a nebula, made once per size; drawn each frame with a little parallax on turning
-  764  m3space() [11]  ≈ var T=1024;
-  775  m3hexes(FR) [3]  ≈ if(M3D.HX&&M3D.HXR>=FR) return M3D.HX; var L=[], n=Math.ceil(FR/(HEXR*1.5))+2;
+  696  ## THE MAP
+  697  m3rgb(h) [1]  ≈ return parseInt(h.slice(1,3),16)+','+parseInt(h.slice(3,5),16)+','+parseInt(h.slice(5,7),1
+  698  m3ring(cx,cy,cz,rad,n,a0,a1) [1]  ≈ var p=[]; a0=a0||0; a1=a1===undefined?Math.PI*2:a1; for(var i=0;i<=n;i++){ var a=a0+(a1-a0
+  699  m3path(x,pts,close) [4]  prj's math inline: no object a point (hot)
+  704  m3pathRing(x,cx,cy,cz,rad,n,close) [4]  a horizontal circle straight into a path (the same points as m3path(x,m3ring(…)), without the arrays)
+  708  m3glow(x,col,b,post) [1]  ≈ x.shadowColor='rgba('+col+',.9)'; x.shadowBlur=b; x._post=!!post }
+  710  m3rnd(seed) [1]  space: three star layers and a nebula, made once per size; drawn each frame with a little parallax on turning
+  711  m3space() [11]  ≈ var T=1024;
+  722  m3hexes(FR) [3]  ≈ if(M3D.HX&&M3D.HXR>=FR) return M3D.HX; var L=[], n=Math.ceil(FR/(HEXR*1.5))+2;
 
-  778  ## V5.08: THE CHART THROUGH WEBGL
-  786  var GLR  ≈ null;
-  787  var M3SH  ≈ {
-  817  m3glInit() [15]  ≈ var cv=el('map3d'), gl=null;
-  833  var M3COL  a recorder: the part of the canvas 2D interface the scene uses, into triangles (x, y device px; d, hw: the lin
-  834  m3col(s) [4]  ≈ var c=M3COL[s]; if(c) return c; var m;
-  838  M3R() [2]  ≈ this.buf=new ArrayBuffer(1<<18); this.f=new Float32Array(this.buf); this.u8=new Uint8Array
-  862  m3dash(S,D,k) [7]  a dash pattern (desk px, as the canvas: scaled with the transform) cut along a subpath; it starts again at eac
-  871  var M3LP  a polyline as a strip: mitred joins (limit 4), butt ends, a 1 px soft edge on both sides; thinner than 1 px — 
-  872  m3line(R,S,closed,hw,c,a) [18]  ≈ var n0=S.length>>1, P=M3LP, M=M3LM, n=0, i;
-  891  m3draw(R,rec,res) [7]  a recorder's triangles to the GPU (uploaded again only after a reset) and drawn
-  898  m3off(gl) [1]  ≈ for(var i=0;i<4;i++) gl.disableVertexAttribArray(i) }
-  900  m3target(R,w,h) [5]  render targets at half size for the glow
-  905  m3targets(R,W,H) [3]  ≈ var w=Math.max(1,Math.ceil(W/2)), h=Math.max(1,Math.ceil(H/2)); if(R.T&&R.T.w===w&&R.T.h==
-  908  m3quad(R,prog) [1]  ≈ var gl=R.gl; gl.bindBuffer(gl.ARRAY_BUFFER,R.quad); gl.enableVertexAttribArray(prog.a.a_p)
-  911  var M3SIG  one glow phase: per size class, its strokes into g, blurred across into t, along into a (over what is there); 
-  912  m3wts(sg) [2]  ≈ var k=sg.toFixed(3); if(M3W[k]) return M3W[k]; var r=Math.min(12,Math.ceil(sg*3)), w=new F
-  914  m3glowPass(R,recs,post,W,H,dst) [18]  ≈ var gl=R.gl, T=m3targets(R,W,H), B=R.P.blur, c, jobs=[], U=[1e9,1e9,-1e9,-1e9];
-  933  m3tex(R,key,cv,rep) [5]  a canvas as a texture (premultiplied), kept by key
-  942  var SKY_TURN  v5.38 (Nikita's v5.29 feedback p.19: «вращение космоса на бекграунде + добавить какие-то космические явления. 
-  943  var M3MQ  ≈ window.matchMedia?window.matchMedia('(prefers-reduced-motion: reduce)'):null;
-  944  skyStill() [1]  ≈ return !!(M3MQ&&M3MQ.matches) }
-  945  skyAng(t) [1]  ≈ return skyStill()?0:(t%SKY_TURN)/SKY_TURN*Math.PI*2 }
-  946  skyNext(k,t) [1]  ≈ var r=SKY_EV[k]; return t+r[0]+Math.random()*(r[1]-r[0]) }
-  947  skySpawn(S,k,t) [7]  ≈ var W=M3D.W, H=M3D.H, r=Math.random, a, sp, o;
-  958  m3skyEmit(x,t,pass) [18]  v5.44 (Nikita 19.11: «кометы и звёзды на беке переходят на передний план и отображаются некорректно»): they we
-  976  m3skyGL(R,W,H,t) [9]  ≈ if(!M3D.NEB) m3space(); var gl=R.gl, X=R.P.sky, k=M3D.dpr, w=M3D.W, h=M3D.H, span=w*0.4, N
-  986  m3hexGL(R,FR,W,H) [16]  the plates: built when the floor's reach changes (a centre, a corner, a side, a fade per vertex), drawn by the
- 1003  m3floorEmit(fa,fb) [7]  the floor's lines: the darkening rims (under the plates) and the rings and the lobes (over them) — again only 
- 1011  m3sphere(x,cx,cy,cz,rad,col,spin,alph) [7]  a world's sphere, wire (Nikita 06.11: «каркас»): three parallels, four meridians turning slowly, a dark body, 
- 1019  m3orbit(x,a,h,front,col) [5]  the works' orbital ring, tilted: the half behind the sphere before it, the half in front after it
- 1025  m3dbl(x,a,b,col,wd) [3]  a double line on the floor: a hub's (to Earth, magenta) and a feeder's (to its hub, in its trade's colour)
- 1028  m3wcol(kind) [1]  ≈ return m3rgb(KCOL[kind]) }
- 1030  m3obEmit(x,vis) [14]  the footprints and the lines on the floor: again when the camera or the chart changes (who is settled, settlin
- 1045  m3waveEmit(x,t,OUT) [8]  the moving floor: the quiet wave and the events' lobes
- 1054  m3dynEmit(x,t,vis) [26]  the hulls and the worlds, every frame
- 1082  m3prep() [1]  the camera for this size and chart: the SVG needs it at once, the canvas draws on the next frame
- 1083  var M3RS  ≈ {fa:null,fb:null,ob:null,wv:null,dy:null,sk:null,sk2:null};
- 1084  draw3d(now) [28]  ≈ if(!G||!el('map3d')) return; m3prep(); var R=GLR===null?m3glInit():GLR; if(!R||R.lost) ret
- 1115  var SV  the SVG on top: a .wd per world at its sphere (hit, alarms, the open one, its name and people), Earth's, the l
- 1116  drawMap() [83]  ≈ if(!G) return; m3prep(); M3D.dirty=true; var i, W=M3D.W, H=M3D.H, S={s:'',k:'',n:-1,V:[]};
- 1203  nextRing() [1]  v5.34 (Nikita's run 16.11, p.5: «когда кольцо все заселено, то надо показывать следующее, но без планет и чтоб
- 1205  ringSpot(R,side) [5]  the nearest point of a ring that is inside the chart: low on the screen and to the left — the toasts and the z
- 1210  ringBtn() [13]  a tab or a window over the chart: the Tech tab has the same order
- 1223  drawTip(g) [12]  ≈ var tip=el('tip'); if(!g||!G){ tip.className=''; return }
- 1235  drawEvBar() [5]  ≈ var E=(can('events')&&G.dir&&G.dir.ev)||[], h='', live=false;
+  725  ## V5.08: THE CHART THROUGH WEBGL
+  733  var GLR  ≈ null;
+  734  var M3SH  ≈ {
+  764  m3glInit() [15]  ≈ var cv=el('map3d'), gl=null;
+  780  var M3COL  a recorder: the part of the canvas 2D interface the scene uses, into triangles (x, y device px; d, hw: the lin
+  781  m3col(s) [4]  ≈ var c=M3COL[s]; if(c) return c; var m;
+  785  M3R() [2]  ≈ this.buf=new ArrayBuffer(1<<18); this.f=new Float32Array(this.buf); this.u8=new Uint8Array
+  809  m3dash(S,D,k) [7]  a dash pattern (desk px, as the canvas: scaled with the transform) cut along a subpath; it starts again at eac
+  818  var M3LP  a polyline as a strip: mitred joins (limit 4), butt ends, a 1 px soft edge on both sides; thinner than 1 px — 
+  819  m3line(R,S,closed,hw,c,a) [18]  ≈ var n0=S.length>>1, P=M3LP, M=M3LM, n=0, i;
+  838  m3draw(R,rec,res) [7]  a recorder's triangles to the GPU (uploaded again only after a reset) and drawn
+  845  m3off(gl) [1]  ≈ for(var i=0;i<4;i++) gl.disableVertexAttribArray(i) }
+  847  m3target(R,w,h) [5]  render targets at half size for the glow
+  852  m3targets(R,W,H) [3]  ≈ var w=Math.max(1,Math.ceil(W/2)), h=Math.max(1,Math.ceil(H/2)); if(R.T&&R.T.w===w&&R.T.h==
+  855  m3quad(R,prog) [1]  ≈ var gl=R.gl; gl.bindBuffer(gl.ARRAY_BUFFER,R.quad); gl.enableVertexAttribArray(prog.a.a_p)
+  858  var M3SIG  one glow phase: per size class, its strokes into g, blurred across into t, along into a (over what is there); 
+  859  m3wts(sg) [2]  ≈ var k=sg.toFixed(3); if(M3W[k]) return M3W[k]; var r=Math.min(12,Math.ceil(sg*3)), w=new F
+  861  m3glowPass(R,recs,post,W,H,dst) [18]  ≈ var gl=R.gl, T=m3targets(R,W,H), B=R.P.blur, c, jobs=[], U=[1e9,1e9,-1e9,-1e9];
+  880  m3tex(R,key,cv,rep) [5]  a canvas as a texture (premultiplied), kept by key
+  889  var SKY_TURN  v5.38 (Nikita's v5.29 feedback p.19: «вращение космоса на бекграунде + добавить какие-то космические явления. 
+  890  var M3MQ  ≈ window.matchMedia?window.matchMedia('(prefers-reduced-motion: reduce)'):null;
+  891  skyStill() [1]  ≈ return !!(M3MQ&&M3MQ.matches) }
+  892  skyAng(t) [1]  ≈ return skyStill()?0:(t%SKY_TURN)/SKY_TURN*Math.PI*2 }
+  893  skyNext(k,t) [1]  ≈ var r=SKY_EV[k]; return t+r[0]+Math.random()*(r[1]-r[0]) }
+  894  skySpawn(S,k,t) [7]  ≈ var W=M3D.W, H=M3D.H, r=Math.random, a, sp, o;
+  905  m3skyEmit(x,t,pass) [18]  v5.44 (Nikita 19.11: «кометы и звёзды на беке переходят на передний план и отображаются некорректно»): they we
+  923  m3skyGL(R,W,H,t) [9]  ≈ if(!M3D.NEB) m3space(); var gl=R.gl, X=R.P.sky, k=M3D.dpr, w=M3D.W, h=M3D.H, span=w*0.4, N
+  933  m3hexGL(R,FR,W,H) [16]  the plates: built when the floor's reach changes (a centre, a corner, a side, a fade per vertex), drawn by the
+  950  m3floorEmit(fa,fb) [7]  the floor's lines: the darkening rims (under the plates) and the rings and the lobes (over them) — again only 
+  958  m3sphere(x,cx,cy,cz,rad,col,spin,alph) [7]  a world's sphere, wire (Nikita 06.11: «каркас»): three parallels, four meridians turning slowly, a dark body, 
+  966  m3orbit(x,a,h,front,col) [5]  the works' orbital ring, tilted: the half behind the sphere before it, the half in front after it
+  972  m3dbl(x,a,b,col,wd) [3]  a double line on the floor: a hub's (to Earth, magenta) and a feeder's (to its hub, in its trade's colour)
+  975  m3wcol(kind) [1]  ≈ return m3rgb(KCOL[kind]) }
+  977  m3obEmit(x,vis) [14]  the footprints and the lines on the floor: again when the camera or the chart changes (who is settled, settlin
+  992  m3waveEmit(x,t,OUT) [8]  the moving floor: the quiet wave and the events' lobes
+ 1001  m3dynEmit(x,t,vis) [26]  the hulls and the worlds, every frame
+ 1029  m3prep() [1]  the camera for this size and chart: the SVG needs it at once, the canvas draws on the next frame
+ 1030  var M3RS  ≈ {fa:null,fb:null,ob:null,wv:null,dy:null,sk:null,sk2:null};
+ 1031  draw3d(now) [28]  ≈ if(!G||!el('map3d')) return; m3prep(); var R=GLR===null?m3glInit():GLR; if(!R||R.lost) ret
+ 1062  var SV  the SVG on top: a .wd per world at its sphere (hit, alarms, the open one, its name and people), Earth's, the l
+ 1063  drawMap() [84]  ≈ if(!G) return; m3prep(); M3D.dirty=true; var i, W=M3D.W, H=M3D.H, S={s:'',k:'',n:-1,V:[]};
+ 1151  nextRing() [1]  v5.34 (Nikita's run 16.11, p.5: «когда кольцо все заселено, то надо показывать следующее, но без планет и чтоб
+ 1153  ringSpot(R,side) [5]  the nearest point of a ring that is inside the chart: low on the screen and to the left — the toasts and the z
+ 1158  ringBtn() [13]  a tab or a window over the chart: the Tech tab has the same order
+ 1171  drawTip(g) [12]  ≈ var tip=el('tip'); if(!g||!G){ tip.className=''; return }
+ 1183  drawEvBar() [5]  ≈ var E=(can('events')&&G.dir&&G.dir.ev)||[], h='', live=false;
 
- 1240  ## V5.21: THE OBJECTIVE — A CARD ON THE CHART (DRAFT B3 OF DESIGN/ORDERS/ROUND2.HTML) AND ITS JOURNAL
- 1243  var OBJ_CAN  ≈ {o_kit:'machines',o_food:'tech',o_feed:'parts',o_settle:'tech',o_works:'tech',o_grow:'tech
- 1244  var OBJ_GO  ≈ {o_door:'door',o_drive:'tech',o_survey:'tech',o_parts:'tech',o_ark:'ark',o_pods:'ark',o_co
- 1245  var HEXI  ≈ '<svg viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M6 .5 11 3.3v
- 1248  objNow(O) [3]  v5.26: «Chart ring 3» is the way to the date of the Night — named as soon as the helper has shown the rings an
- 1251  objT(pre,o) [1]  ≈ return fill(T(pre+o.code.slice(2)),{g:roman((o.g||1)-1),n:o.n===undefined?'':num(o.n),k:o.
- 1254  kitNum(o) [1]  v5.32 (Nikita 16.11 on the helper's task of v5.31 that held the screen: «В табло задач вывести»; on the object
- 1255  objSub(o) [6]  ≈ var p=o.p&&planet(o.p);
- 1261  objBar(l,v,share,col) [1]  ≈ return '<div>'+esc(l)+'<b'+(col?' style="color:'+col+'"':'')+'>'+v+'</b><div class="bar"><
- 1262  objFoot(O) [4]  red is an alarm: only when the Night is near (as the ark's flag and the advisor have it)
- 1270  ordText(o) [2]  v5.37 (Nikita's run 16.11, p.13): the order of the shift — its words, its reward, how far it is
- 1272  ordRw(o) [1]  ≈ return '<i class="rwh">'+esc(T('ord_rw'))+'</i>'+rwIc(o.rw)+esc(ordRwT(o)) }
- 1273  ordProg(o) [1]  ≈ var done=Math.min(o.n,o.n-orderLeft(G,o)); return fill(T('ord_left'),{a:num(done),n:num(o.
- 1277  ordBlock() [6]  v5.47 (Nikita 30.11: «task for 60 years need redesign», both the look and the rules): the running order is a b
- 1283  ordOffer() [3]  ≈ var O=G.orders; if(!O||O.on||!O.offer||!O.offer.length) return '';
- 1290  rwKind(r) [1]  v5.44 (Nikita 19.11, p.8: «Награды за каждые 60 лет надо разнообразить»): six kinds of reward — people, a hull
- 1291  rwIc(r) [1]  ≈ var k=rwKind(r); return k==='hull'?shipIc(r.hull,18):k==='yard'?shipIc(r.fb||'courier',18)
- 1292  ordRwS(o) [1]  ≈ var r=o.rw||{}, k=rwKind(r); return k==='hull'?shipIc(r.hull,18)+'+1':k==='yard'?shipIc(r.
- 1293  var RW_TXT  ≈ {people:'ord_rwPeople',metal:'ord_rwMetal',fuel:'ord_rwFuel',parts:'ord_rwParts'};
- 1294  ordRwT(o) [1]  ≈ var r=o.rw||{}, k=rwKind(r); return k==='hull'?fill(T('ord_rwHull'),{c:T(r.hull).toLowerCa
- 1296  ordFlashRw(code,d) [2]  what came, from the log line of the order's end: the chip of the flash (the slips with none building end as a 
- 1298  var ORDF_MS  ≈ 6500;
- 1299  ordFlash() [2]  ≈ var f=U.ordFlash; if(!f||Date.now()>f.until) return '';
- 1301  ordCard() [3]  ≈ var O=G&&!G.over&&G.orders; if(!O||O.on||!O.offer||!O.offer.length) return '';
- 1308  goalSync() [1]  v5.44 (Nikita 19.11: «подсветить действия на экране, которые висят в журнале. Заселить мир — мир моргает. Откр
- 1309  goalTargets() [4]  ≈ var out=[]; if(!G||G.over||tutHold()) return out; if(U.seenFor!==G||!U.seenGoal){ U.seenGo
- 1313  goalPress(kind,v) [1]  ≈ (U.goalT||[]).forEach(function(t){ if((kind==='p'&&t.p===v)||(kind==='tab'&&t.tab===v)) U.
- 1314  goalHas(kind,v) [1]  ≈ return (U.goalT||[]).some(function(t){ return kind==='p'?t.p===v:kind==='tab'?t.tab===v:!!
- 1315  objCard() [4]  ≈ if(!G||G.over) return ''; var O=U.objO||objectives(G), l=U.objL||objNow(O), o=l[0], s2=l[1
- 1319  objDone(e) [2]  ≈ var d=e.d||{}, g=e.code==='ark_drive'?(d.g||0):(d.n||1)-1;
- 1321  winGoals() [23]  v5.37: the order of the shift — taken, or the two on offer
- 1344  objGo(i) [6]  ≈ var o=objNow(objectives(G))[i]; if(!o) return; var go=OBJ_GO[o.code];
- 1352  building() [1]  v4.35: what the yards are building, top right of the map — the three nearest, and how many more
- 1353  hullProgress(s) [1]  ≈ var h=HULLS[s.hull], tot=Math.max(1,h?h.days:1); return Math.max(0,Math.min(1,1-(s.t||0)/t
- 1354  forWorld(s) [1]  ≈ return s.lineFor||(s.pend&&s.pend.from)||null }
- 1355  drawCards() [11]  v5.21: the objective is the first card
+ 1188  ## V5.21: THE OBJECTIVE — A CARD ON THE CHART (DRAFT B3 OF DESIGN/ORDERS/ROUND2.HTML) AND ITS JOURNAL
+ 1191  var OBJ_CAN  ≈ {o_kit:'machines',o_food:'tech',o_feed:'parts',o_settle:'tech',o_works:'tech',o_grow:'tech
+ 1192  var OBJ_GO  ≈ {o_door:'door',o_drive:'tech',o_survey:'tech',o_parts:'tech',o_ark:'ark',o_pods:'ark',o_co
+ 1193  var HEXI  ≈ '<svg viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M6 .5 11 3.3v
+ 1196  objNow(O) [3]  v5.26: «Chart ring 3» is the way to the date of the Night — named as soon as the helper has shown the rings an
+ 1199  objT(pre,o) [1]  ≈ return fill(T(pre+o.code.slice(2)),{g:roman((o.g||1)-1),n:o.n===undefined?'':num(o.n),k:o.
+ 1202  kitNum(o) [1]  v5.32 (Nikita 16.11 on the helper's task of v5.31 that held the screen: «В табло задач вывести»; on the object
+ 1203  objSub(o) [6]  ≈ var p=o.p&&planet(o.p);
+ 1209  objBar(l,v,share,col) [1]  ≈ return '<div>'+esc(l)+'<b'+(col?' style="color:'+col+'"':'')+'>'+v+'</b><div class="bar"><
+ 1210  objFoot(O) [4]  red is an alarm: only when the Night is near (as the ark's flag and the advisor have it)
+ 1218  ordText(o) [2]  v5.37 (Nikita's run 16.11, p.13): the order of the shift — its words, its reward, how far it is
+ 1220  ordRw(o) [1]  ≈ return '<i class="rwh">'+esc(T('ord_rw'))+'</i>'+rwIc(o.rw)+esc(ordRwT(o)) }
+ 1221  ordProg(o) [1]  ≈ var done=Math.min(o.n,o.n-orderLeft(G,o)); return fill(T('ord_left'),{a:num(done),n:num(o.
+ 1225  ordBlock() [6]  v5.47 (Nikita 30.11: «task for 60 years need redesign», both the look and the rules): the running order is a b
+ 1231  ordOffer() [3]  ≈ var O=G.orders; if(!O||O.on||!O.offer||!O.offer.length) return '';
+ 1238  rwKind(r) [1]  v5.44 (Nikita 19.11, p.8: «Награды за каждые 60 лет надо разнообразить»): six kinds of reward — people, a hull
+ 1239  rwIc(r) [1]  ≈ var k=rwKind(r); return k==='hull'?shipIc(r.hull,18):k==='yard'?shipIc(r.fb||'courier',18)
+ 1240  ordRwS(o) [1]  ≈ var r=o.rw||{}, k=rwKind(r); return k==='hull'?shipIc(r.hull,18)+'+1':k==='yard'?shipIc(r.
+ 1241  var RW_TXT  ≈ {people:'ord_rwPeople',metal:'ord_rwMetal',fuel:'ord_rwFuel',parts:'ord_rwParts'};
+ 1242  ordRwT(o) [1]  ≈ var r=o.rw||{}, k=rwKind(r); return k==='hull'?fill(T('ord_rwHull'),{c:T(r.hull).toLowerCa
+ 1244  ordFlashRw(code,d) [2]  what came, from the log line of the order's end: the chip of the flash (the slips with none building end as a 
+ 1246  var ORDF_MS  ≈ 6500;
+ 1247  ordFlash() [2]  ≈ var f=U.ordFlash; if(!f||Date.now()>f.until) return '';
+ 1249  ordCard() [3]  ≈ var O=G&&!G.over&&G.orders; if(!O||O.on||!O.offer||!O.offer.length) return '';
+ 1256  goalSync() [1]  v5.44 (Nikita 19.11: «подсветить действия на экране, которые висят в журнале. Заселить мир — мир моргает. Откр
+ 1257  goalTargets() [4]  ≈ var out=[]; if(!G||G.over||tutHold()) return out; if(U.seenFor!==G||!U.seenGoal){ U.seenGo
+ 1261  goalPress(kind,v) [1]  ≈ (U.goalT||[]).forEach(function(t){ if((kind==='p'&&t.p===v)||(kind==='tab'&&t.tab===v)) U.
+ 1262  goalHas(kind,v) [1]  ≈ return (U.goalT||[]).some(function(t){ return kind==='p'?t.p===v:kind==='tab'?t.tab===v:!!
+ 1263  objCard() [4]  ≈ if(!G||G.over) return ''; var O=U.objO||objectives(G), l=U.objL||objNow(O), o=l[0], s2=l[1
+ 1267  objDone(e) [2]  ≈ var d=e.d||{}, g=e.code==='ark_drive'?(d.g||0):(d.n||1)-1;
+ 1269  winGoals() [23]  v5.37: the order of the shift — taken, or the two on offer
+ 1292  objGo(i) [6]  ≈ var o=objNow(objectives(G))[i]; if(!o) return; var go=OBJ_GO[o.code];
+ 1300  building() [1]  v4.35: what the yards are building, top right of the map — the three nearest, and how many more
+ 1301  hullProgress(s) [1]  ≈ var h=HULLS[s.hull], tot=Math.max(1,h?h.days:1); return Math.max(0,Math.min(1,1-(s.t||0)/t
+ 1302  forWorld(s) [1]  ≈ return s.lineFor||(s.pend&&s.pend.from)||null }
+ 1303  drawCards() [11]  v5.21: the objective is the first card
 
- 1367  ## TOP: THE YEAR, THE NIGHT, THE ADVISOR, THE CLOCK
- 1370  winPause() [1]  v4.49 (Claude's playtest 04.11): a world window stops the clock too — at 4× up to 9 years went by while one wa
- 1371  winLight() [1]  ≈ return !!U.win&&!!planet(U.win) }
- 1372  bigKind() [1]  v5.43: no shift window — its orders are on the objective card
- 1373  modal() [1]  ≈ return !!U.menu||!!bigKind()||!el('logbox').hidden||hackOn() }
- 1378  hackOn() [1]  the hack (web/hack.js, Nikita 04.11): a finished drive mark or a paid ark level waits for it (core.js «the hac
- 1379  hackWho(h) [1]  ≈ return h.k==='drive'? fill(T('hk_cGen'),{g:roman(h.g)}) : fill(T('hk_cArk'),{l:roman(h.l-1
- 1380  hackCheck() [9]  v5.09: the two hacks are told apart — a drive mark meets the serpent at the number of the generation it opens 
- 1389  halted() [1]  ≈ return U.paused||winPause()||modal()||tutHold() }
- 1392  pauseToggle() [1]  ❚❚ / Space: a toggle only when the player's own pause is all that holds the clock. With a tab, card or helper 
- 1395  winOnly() [1]  v5.44 (Nikita 19.11: «кликая на две палочки время не начинает идти, пока я не закрою вкладку с планетой»): whe
- 1396  runClock() [1]  ≈ if(winOnly()){ U.win=null; U.pop=null; U.help=null; U.scrapArm=null } U.paused=false }
- 1397  var SPEEDS  ≈ [1,2,4]; // v4.42 (Nikita, 24.10): no 10× — presses were lost to the redraw at that pace
- 1399  drawTop() [18]  v4.46 (Nikita, 03.11: «уведомление вверху не нужно, удалить»): the WAKE number of v4.45 is gone from the top b
- 1419  var TREND_YEARS  v3.7 (Nikita, 23.09): a resource that is being spent faster than it comes in must say so. The trend is the rea
- 1420  trendTick() [5]  ≈ var E=G.earth, h=U.hist;
- 1426  trendYears() [1]  v5.44: the breakdown under a tile averages the very years the tile's trend does, so the two numbers are one (t
- 1427  trend(k) [1]  ≈ var h=U.hist; if(h.length<6) return null; var a=h[Math.max(0,h.length-1-TREND_YEARS)], b=h
- 1430  peopleRate() [1]  v4.42: people are not a stockpile — the settlers and crews you send are a choice, not a trend (year 14 showed 
- 1433  birthX() [1]  v4.49 (Claude's playtest 04.11, Nikita: «а это»): the births multiplier is the main lever of the score and was
- 1434  birthCol(x) [1]  ≈ return x>=K.FED_MAX-0.005?C.food:(x>=1?C.people:C.red) }
- 1435  birthTxt(x) [1]  ≈ return '×'+x.toFixed(2) }
- 1436  drawRes() [11]  ≈ var E=G.earth, nd=G.need||earthNeed(G), h='';
+ 1315  ## TOP: THE YEAR, THE NIGHT, THE ADVISOR, THE CLOCK
+ 1318  winPause() [1]  v4.49 (Claude's playtest 04.11): a world window stops the clock too — at 4× up to 9 years went by while one wa
+ 1319  winLight() [1]  ≈ return !!U.win&&!!planet(U.win) }
+ 1320  bigKind() [1]  v5.43: no shift window — its orders are on the objective card
+ 1321  modal() [1]  ≈ return !!U.menu||!!bigKind()||!el('logbox').hidden||hackOn() }
+ 1326  hackOn() [1]  the hack (web/hack.js, Nikita 04.11): a finished drive mark or a paid ark level waits for it (core.js «the hac
+ 1327  hackWho(h) [1]  ≈ return h.k==='drive'? fill(T('hk_cGen'),{g:roman(h.g)}) : fill(T('hk_cArk'),{l:roman(h.l-1
+ 1328  hackCheck() [9]  v5.09: the two hacks are told apart — a drive mark meets the serpent at the number of the generation it opens 
+ 1337  halted() [1]  ≈ return U.paused||winPause()||modal()||tutHold() }
+ 1340  pauseToggle() [1]  ❚❚ / Space: a toggle only when the player's own pause is all that holds the clock. With a tab, card or helper 
+ 1343  winOnly() [1]  v5.44 (Nikita 19.11: «кликая на две палочки время не начинает идти, пока я не закрою вкладку с планетой»): whe
+ 1344  runClock() [1]  ≈ if(winOnly()){ U.win=null; U.pop=null; U.help=null; U.scrapArm=null } U.paused=false }
+ 1345  var SPEEDS  ≈ [1,2,4]; // v4.42 (Nikita, 24.10): no 10× — presses were lost to the redraw at that pace
+ 1347  drawTop() [18]  v4.46 (Nikita, 03.11: «уведомление вверху не нужно, удалить»): the WAKE number of v4.45 is gone from the top b
+ 1367  var TREND_YEARS  v3.7 (Nikita, 23.09): a resource that is being spent faster than it comes in must say so. The trend is the rea
+ 1368  trendTick() [5]  ≈ var E=G.earth, h=U.hist;
+ 1374  trendYears() [1]  v5.44: the breakdown under a tile averages the very years the tile's trend does, so the two numbers are one (t
+ 1375  trend(k) [1]  ≈ var h=U.hist; if(h.length<6) return null; var a=h[Math.max(0,h.length-1-TREND_YEARS)], b=h
+ 1378  peopleRate() [1]  v4.42: people are not a stockpile — the settlers and crews you send are a choice, not a trend (year 14 showed 
+ 1381  birthX() [1]  v4.49 (Claude's playtest 04.11, Nikita: «а это»): the births multiplier is the main lever of the score and was
+ 1382  birthCol(x) [1]  ≈ return x>=K.FED_MAX-0.005?C.food:(x>=1?C.people:C.red) }
+ 1383  birthTxt(x) [1]  ≈ return '×'+x.toFixed(2) }
+ 1384  drawRes() [11]  ≈ var E=G.earth, nd=G.need||earthNeed(G), h='';
 
- 1448  ## TABS AND THEIR FLAGS
- 1451  var TABS  BRIEF (Nikita 14.10): the flags speak of Earth, the yard, the fleet and the ark; the advisor is for worlds onl
- 1452  freeAtPier() [1]  ≈ return G.ships.filter(function(s){ return s.mode==='idle'&&s.at==='earth'&&!(s.from&&s.to)
- 1453  flags() [28]  Earth: hunger, then the larder, then metal and fuel
- 1481  drawTabs() [10]  v5.49 (Nikita 14.12: «path icon almost at start» — «2nd ring»): the PATH tab is blank until the second ring is
+ 1396  ## TABS AND THEIR FLAGS
+ 1399  var TABS  BRIEF (Nikita 14.10): the flags speak of Earth, the yard, the fleet and the ark; the advisor is for worlds onl
+ 1400  freeAtPier() [1]  ≈ return G.ships.filter(function(s){ return s.mode==='idle'&&s.at==='earth'&&!(s.from&&s.to)
+ 1401  flags() [28]  Earth: hunger, then the larder, then metal and fuel
+ 1429  drawTabs() [10]  v5.49 (Nikita 14.12: «path icon almost at start» — «2nd ring»): the PATH tab is blank until the second ring is
 
- 1492  ## PATH: THE WAY OF THE RUN (NIKITA 30.11: HIS DRAWING, THE MOCK-UP G2C OF DESIGN/MOMENTS-MOCK R4)
- 1497  var PATH_MS  ≈ 2900;
- 1498  pathOpen() [1]  v5.49 (Nikita 14.12: «2nd ring»): the tab is blank until the second ring is on the player's chart — visRings()
- 1499  pathShip() [1]  ≈ return !!G&&nightKnown(G)&&can('ark') }
- 1500  pathModel() [11]  ≈ var rings=SECTORS.length, lvl=G.driveLvl||0, step=Math.max(1,Math.min(rings-2,lvl)+1), r=s
- 1512  pathGiftList(due,hulls) [1]  the gifts of a pair: [{k:'metal'|'fuel'|'hull', n}] — a resource not met yet is left out
- 1513  pathRingGift(r) [1]  ring r, counted from 1: charted when r−1 are open
- 1514  pathGenGift(g) [1]  Generation g: the mark from level g−2 to g−1
- 1515  pathPairGift(r,g) [2]  ≈ var sum={}; pathRingGift(r).concat(pathGenGift(g)).forEach(function(x){ sum[x.k]=(sum[x.k]
- 1517  pathIc(k,sz) [1]  ≈ return k==='hull'?'<span class="pa-hull">'+ic('paHull',sz)+'</span>':resIc(k,sz) }
- 1518  pathChips(list) [3]  ≈ return list.map(function(x){
- 1521  pathGives(key,list) [1]  ≈ return '<div class="pa-gives">'+(list.length?'<span>'+esc(T(key))+'</span>'+pathChips(list
- 1522  pathNeed(key,icon,have,want) [2]  ≈ var ok=have>=want, f=Math.max(0,Math.min(1,want?have/want:1));
- 1524  pathShort(res) [1]  ≈ return can(res)?fill(T('pa_stShort'),{r:T(res).toLowerCase()}):T('pa_stShortAny') }
- 1526  pathRingState() [4]  the state line of a goal: what is missing, in the core's own order of refusals, with no amounts
- 1530  pathGenState() [8]  ≈ var w=startDriveWhy(), c=typeof w==='string'?w:w[0];
- 1538  pathStateHtml(s) [1]  ≈ return '<div class="pa-state'+(s.ok?' pa-ready':'')+'"><i></i><b>'+esc(s.t)+'</b>'+(s.bar!
- 1539  pathGo(v) [1]  ≈ return '<button type="button" class="pa-go" data-act="totech" data-v="'+v+'"'+(can('tech')
- 1540  pathDoneCard(card,small,title,gift) [1]  ≈ return '<div class="pa-card pa-done" data-card="'+card+'"><small>'+esc(small)+'</small><h3
- 1541  pathRingCard(m) [5]  ≈ var small=T('pa_newRing');
- 1546  pathGenCard(m) [5]  ≈ var small=T('pa_nextGen'), title=fill(T('pa_gen'),{g:roman(m.g-1)});
- 1553  pathThird(m) [7]  the third box: what comes after — the two goals counted, what the step gives, and that new goals follow. At th
- 1561  pathHive(paid,cv) [7]  the ship's own column: HELM's word until the player has been to her, then the hive in small and what the next 
- 1568  pathShipState(k) [2]  ≈ var w=arkCheck(G,k); if(w==='hack') return {ok:1,t:T('pa_stHack')}; if(w!=='ok') return {t
- 1570  pathShipBox() [7]  ≈ var head='<small>'+esc(T('pa_shipKind'))+'</small><h3>'+esc(T('u_tabShip'))+'</h3>', go=fu
- 1578  pathWhere(m) [3]  where the run stands, and the quiet line of what is behind
- 1581  pathTrail(m) [5]  ≈ var rows=[{name:T('pa_start'),sub:T('pa_startSub'),gift:[]}], s, l, y;
- 1586  winPath() [5]  ≈ var m=pathModel(), done=m.ringDone||m.genDone;
+ 1440  ## PATH: THE WAY OF THE RUN (NIKITA 30.11: HIS DRAWING, THE MOCK-UP G2C OF DESIGN/MOMENTS-MOCK R4)
+ 1445  var PATH_MS  ≈ 2900;
+ 1446  pathOpen() [1]  v5.49 (Nikita 14.12: «2nd ring»): the tab is blank until the second ring is on the player's chart — visRings()
+ 1447  pathShip() [1]  ≈ return !!G&&nightKnown(G)&&can('ark') }
+ 1448  pathModel() [11]  ≈ var rings=SECTORS.length, lvl=G.driveLvl||0, step=Math.max(1,Math.min(rings-2,lvl)+1), r=s
+ 1460  pathGiftList(due,hulls) [1]  the gifts of a pair: [{k:'metal'|'fuel'|'hull', n}] — a resource not met yet is left out
+ 1461  pathRingGift(r) [1]  ring r, counted from 1: charted when r−1 are open
+ 1462  pathGenGift(g) [1]  Generation g: the mark from level g−2 to g−1
+ 1463  pathPairGift(r,g) [2]  ≈ var sum={}; pathRingGift(r).concat(pathGenGift(g)).forEach(function(x){ sum[x.k]=(sum[x.k]
+ 1465  pathIc(k,sz) [1]  ≈ return k==='hull'?'<span class="pa-hull">'+ic('paHull',sz)+'</span>':resIc(k,sz) }
+ 1466  pathChips(list) [3]  ≈ return list.map(function(x){
+ 1469  pathGives(key,list) [1]  ≈ return '<div class="pa-gives">'+(list.length?'<span>'+esc(T(key))+'</span>'+pathChips(list
+ 1470  pathNeed(key,icon,have,want) [2]  ≈ var ok=have>=want, f=Math.max(0,Math.min(1,want?have/want:1));
+ 1472  pathShort(res) [1]  ≈ return can(res)?fill(T('pa_stShort'),{r:T(res).toLowerCase()}):T('pa_stShortAny') }
+ 1474  pathRingState() [4]  the state line of a goal: what is missing, in the core's own order of refusals, with no amounts
+ 1478  pathGenState() [8]  ≈ var w=startDriveWhy(), c=typeof w==='string'?w:w[0];
+ 1486  pathStateHtml(s) [1]  ≈ return '<div class="pa-state'+(s.ok?' pa-ready':'')+'"><i></i><b>'+esc(s.t)+'</b>'+(s.bar!
+ 1487  pathGo(v) [1]  ≈ return '<button type="button" class="pa-go" data-act="totech" data-v="'+v+'"'+(can('tech')
+ 1488  pathDoneCard(card,small,title,gift) [1]  ≈ return '<div class="pa-card pa-done" data-card="'+card+'"><small>'+esc(small)+'</small><h3
+ 1489  pathRingCard(m) [5]  ≈ var small=T('pa_newRing');
+ 1494  pathGenCard(m) [5]  ≈ var small=T('pa_nextGen'), title=fill(T('pa_gen'),{g:roman(m.g-1)});
+ 1501  pathThird(m) [7]  the third box: what comes after — the two goals counted, what the step gives, and that new goals follow. At th
+ 1509  pathHive(paid,cv) [7]  the ship's own column: HELM's word until the player has been to her, then the hive in small and what the next 
+ 1516  pathShipState(k) [2]  ≈ var w=arkCheck(G,k); if(w==='hack') return {ok:1,t:T('pa_stHack')}; if(w!=='ok') return {t
+ 1518  pathShipBox() [7]  ≈ var head='<small>'+esc(T('pa_shipKind'))+'</small><h3>'+esc(T('u_tabShip'))+'</h3>', go=fu
+ 1526  pathWhere(m) [3]  where the run stands, and the quiet line of what is behind
+ 1529  pathTrail(m) [5]  ≈ var rows=[{name:T('pa_start'),sub:T('pa_startSub'),gift:[]}], s, l, y;
+ 1534  winPath() [5]  ≈ var m=pathModel(), done=m.ringDone||m.genDone;
 
- 1592  ## THE STEP CLOSES AND THE NEXT PAIR GROWS IN: ONCE, 2.9 S, A PRESS SKIPS IT
- 1596  var GROW  ≈ null;
- 1597  pathAnim() [7]  ≈ if(GROW&&(U.win!=='path'||GROW.G!==G)){ growEnd(); return }
- 1604  growEnd() [1]  ≈ if(!GROW) return; clearTimeout(GROW.timer); GROW.anims.forEach(function(a){ a.cancel() });
- 1605  growA(node,kf,at,d,easing) [2]  ≈ if(!node||node._grow===GROW) return; node._grow=GROW;
- 1607  var GROW_RISE  ≈ [{opacity:0,transform:'translateY(20px)'},{opacity:1,transform:'none'}], GROW_POP=[{opacit
- 1608  appBox(e) [1]  ≈ var r=e.getBoundingClientRect(), a=el('app').getBoundingClientRect(), z=appZoom(); return 
- 1610  growLayer() [16]  the closed pair as it stood, the gifts that leave it for Earth's stores, the old PATH tab fading off the ship'
- 1626  growLay() [9]  the ship first: her column must have its size before anything moves against it
+ 1540  ## THE STEP CLOSES AND THE NEXT PAIR GROWS IN: ONCE, 2.9 S, A PRESS SKIPS IT
+ 1544  var GROW  ≈ null;
+ 1545  pathAnim() [7]  ≈ if(GROW&&(U.win!=='path'||GROW.G!==G)){ growEnd(); return }
+ 1552  growEnd() [1]  ≈ if(!GROW) return; clearTimeout(GROW.timer); GROW.anims.forEach(function(a){ a.cancel() });
+ 1553  growA(node,kf,at,d,easing) [2]  ≈ if(!node||node._grow===GROW) return; node._grow=GROW;
+ 1555  var GROW_RISE  ≈ [{opacity:0,transform:'translateY(20px)'},{opacity:1,transform:'none'}], GROW_POP=[{opacit
+ 1556  appBox(e) [1]  ≈ var r=e.getBoundingClientRect(), a=el('app').getBoundingClientRect(), z=appZoom(); return 
+ 1558  growLayer() [16]  the closed pair as it stood, the gifts that leave it for Earth's stores, the old PATH tab fading off the ship'
+ 1574  growLay() [9]  the ship first: her column must have its size before anything moves against it
 
- 1638  ## WINDOW PIECES
- 1642  xb(act,v) [1]  v5.24 (Nikita 13.11, a live player: «некоторые окна не понять, как закрываются… чтобы все окна, у них был крес
- 1647  hHex(col,full) [1]  v5.25 (Nikita 13.11, a live player: «хочу открыть какое-то меню, и там была какая-нибудь подсказка… что вот в 
- 1648  hDot(col) [1]  ≈ return '<i class="hdot" style="background:'+col+'"></i>' }
- 1649  hWm(kind) [1]  ≈ return '<span style="color:'+KCOL[kind]+'">'+wmark(kind,true,14)+'</span>' }
- 1650  hDep() [1]  ≈ var p=planet(U.win); return resIc(p&&p.kind!=='works'?p.dep:'metal',15) }
- 1651  var HELP  ≈ {
- 1662  helpSheet(k) [4]  v5.29: [sign, words] — a line that is there only sometimes
- 1666  head(title,sub,icon,what,hk) [3]  ≈ var on=hk&&U.help===hk;
- 1669  sec(l,r,id) [1]  ≈ return '<div class="sec"'+(id?' id="'+id+'"':'')+'><span>'+l+'</span>'+(r!==undefined&&r!=
- 1670  row(l,v,col,id) [1]  ≈ return '<div class="rw"'+(id?' id="'+id+'"':'')+'><span>'+l+'</span><b'+(col?' style="colo
- 1671  hint(t,cls) [1]  ≈ return '<div class="hint'+(cls?' '+cls:'')+'">'+t+'</div>' }
- 1672  alertBox(icon,t,warn) [1]  ≈ return '<div class="alert'+(warn?' warn':'')+'">'+ic(icon,16,warn?C.people:C.red)+'<span>'
+ 1586  ## WINDOW PIECES
+ 1590  xb(act,v) [1]  v5.24 (Nikita 13.11, a live player: «некоторые окна не понять, как закрываются… чтобы все окна, у них был крес
+ 1595  hHex(col,full) [1]  v5.25 (Nikita 13.11, a live player: «хочу открыть какое-то меню, и там была какая-нибудь подсказка… что вот в 
+ 1596  hDot(col) [1]  ≈ return '<i class="hdot" style="background:'+col+'"></i>' }
+ 1597  hWm(kind) [1]  ≈ return '<span style="color:'+KCOL[kind]+'">'+wmark(kind,true,14)+'</span>' }
+ 1598  hDep() [1]  ≈ var p=planet(U.win); return resIc(p&&p.kind!=='works'?p.dep:'metal',15) }
+ 1599  fullHelpIc() [1]  ≈ return '<b class="htx" style="color:'+C.food+'">'+FULL_G+'</b>' }
+ 1600  var HELP  ≈ {
+ 1611  helpSheet(k) [4]  v5.29: [sign, words] — a line that is there only sometimes
+ 1615  head(title,sub,icon,what,hk) [3]  ≈ var on=hk&&U.help===hk;
+ 1618  sec(l,r,id) [1]  ≈ return '<div class="sec"'+(id?' id="'+id+'"':'')+'><span>'+l+'</span>'+(r!==undefined&&r!=
+ 1619  row(l,v,col,id) [1]  ≈ return '<div class="rw"'+(id?' id="'+id+'"':'')+'><span>'+l+'</span><b'+(col?' style="colo
+ 1620  hint(t,cls) [1]  ≈ return '<div class="hint'+(cls?' '+cls:'')+'">'+t+'</div>' }
+ 1621  alertBox(icon,t,warn) [1]  ≈ return '<div class="alert'+(warn?' warn':'')+'">'+ic(icon,16,warn?C.people:C.red)+'<span>'
 
- 1674  ## EARTH: ONLY HOME AND ITS BURN (BRIEF)
- 1676  var EX_N  nodes-1.02 (Nikita 05.11): Earth's exchange — what to get, which two resources pay, how much; the price in num
- 1677  exOpen() [1]  ≈ return EX_RES.filter(function(k){ return can(k)&&isOpen(G,k) }) }
- 1678  exBlock() [15]  ≈ var rs=exOpen(); if(rs.length<3) return '';
- 1695  foundryShown() [1]  v5.48 (Nikita 07.12, «pay big amount of metal for mega factory… extra parts output»): the Earth foundry — idle
- 1696  foundryBlock() [14]  ≈ if(!foundryShown()) return '';
- 1710  winEarth() [21]  ≈ var E=G.earth, nd=G.need||earthNeed(G), t=peopleRate(), h='';
+ 1623  ## EARTH: ONLY HOME AND ITS BURN (BRIEF)
+ 1625  var EX_N  nodes-1.02 (Nikita 05.11): Earth's exchange — what to get, which two resources pay, how much; the price in num
+ 1626  exOpen() [1]  ≈ return EX_RES.filter(function(k){ return can(k)&&isOpen(G,k) }) }
+ 1627  exBlock() [15]  ≈ var rs=exOpen(); if(rs.length<3) return '';
+ 1644  foundryShown() [1]  v5.48 (Nikita 07.12, «pay big amount of metal for mega factory… extra parts output»): the Earth foundry — idle
+ 1645  foundryBlock() [14]  ≈ if(!foundryShown()) return '';
+ 1659  winEarth() [21]  ≈ var E=G.earth, nd=G.need||earthNeed(G), t=peopleRate(), h='';
 
- 1732  ## BIG WINDOWS: LANGUAGE, THE END, THE NIGHT, THE SHIFT, NOTES — ONE AT A TIME, TIME STANDS
- 1733  var NOTE_CODES  ≈ {drive_mark:'noteDrive',mutiny_warn:'noteArk',food_horizon:'noteEarth',night_near:'noteArk
- 1734  evName(t) [1]  ≈ return T('ev'+t.charAt(0).toUpperCase()+t.slice(1)) }
- 1735  note(o) [1]  ≈ U.notes.push(o) }
- 1736  chronLines(k) [4]  ≈ var out='', n=0;
- 1740  rw2(k,v,cls) [1]  ≈ return '<div class="rw"><span>'+k+'</span><b class="'+(cls||'')+'">'+v+'</b></div>' }
- 1741  bigHtml(kind) [31]  ≈ if(kind==='lang') return '<div class="nwin" id="lang"><svg class="lmark2" viewBox="0 0 120
- 1772  drawBig() [2]  ≈ var k=bigKind(), L0=el('noteL');
+ 1681  ## BIG WINDOWS: LANGUAGE, THE END, THE NIGHT, THE SHIFT, NOTES — ONE AT A TIME, TIME STANDS
+ 1682  var NOTE_CODES  ≈ {drive_mark:'noteDrive',mutiny_warn:'noteArk',food_horizon:'noteEarth',night_near:'noteArk
+ 1683  evName(t) [1]  ≈ return T('ev'+t.charAt(0).toUpperCase()+t.slice(1)) }
+ 1684  note(o) [1]  ≈ U.notes.push(o) }
+ 1685  chronLines(k) [4]  ≈ var out='', n=0;
+ 1689  rw2(k,v,cls) [1]  ≈ return '<div class="rw"><span>'+k+'</span><b class="'+(cls||'')+'">'+v+'</b></div>' }
+ 1690  bigHtml(kind) [31]  ≈ if(kind==='lang') return '<div class="nwin" id="lang"><svg class="lmark2" viewBox="0 0 120
+ 1721  drawBig() [2]  ≈ var k=bigKind(), L0=el('noteL');
+ 1726  freeWorlds() [1]  the Night stop, the no-free-worlds stop and the ring note — v4.30/v4.16, now as notes that open the Tech tab
+ 1727  watchRings() [16]  v5.49: the first line of the run to earn the full-line bonus — said once (G.fullSeen travels with the save, as
+ 1744  hubAfford() [2]  what Earth can pay for now — the flags and the notes above
+ 1746  arkAfford() [2]  ≈ if(!nightKnown(G)) return false; var k=arkPaid(G)+1; if(arkCheck(G,k)!=='ok') return false
+ 1748  driveAfford() [1]  ≈ return can('tech')&&!G.drive&&!hackWait(G,'drive')&&!driveAhead(G)&&startDriveWhy()==='ok'
 
- 1775  ## CREW WORDS: A FACE FOR A CREW, A STRIP AT THE FOOT OF THE MAP (V5.49: NO PERSONAL-FILE WINDOW, NO ARCHIVE BUTTON)
- 1778  var STRIP_MS  a word from a crew: a strip in the corner of the chart — a face, a name, the first line; it fades after STRIP_
- 1779  letterById(id) [1]  ≈ return (G.letters||[]).filter(function(l){ return l.id===id })[0]||null }
- 1780  letterText(f) [1]  ≈ var v=VOICE[U.lang]||{}, d={}; for(var q in f.d) d[q]=f.d[q]; if(d.p&&planet(d.p)) d.p=pna
- 1781  letterRow(f,open,fresh) [2]  ≈ var t=letterText(f);
- 1783  paintLetters(box) [1]  ≈ box.querySelectorAll('canvas[data-seed]').forEach(function(c){ if(!c._done){ c._done=true;
- 1784  drawPF() [9]  ≈ var L0=el('pfL'), now=Date.now();
- 1795  freeWorlds() [1]  the Night stop, the no-free-worlds stop and the ring note — v4.30/v4.16, now as notes that open the Tech tab
- 1796  watchRings() [14]  ≈ if(U.gk!==G){ U.gk=G; U.noFreeAt=null; U.ringNoted=undefined; U.notes=[] }
- 1811  hubAfford() [2]  what Earth can pay for now — the flags and the notes above
- 1813  arkAfford() [2]  ≈ if(!nightKnown(G)) return false; var k=arkPaid(G)+1; if(arkCheck(G,k)!=='ok') return false
- 1815  driveAfford() [1]  ≈ return can('tech')&&!G.drive&&!hackWait(G,'drive')&&!driveAhead(G)&&startDriveWhy()==='ok'
+ 1749  ## THE TUTORIAL AND THE STORY (V4.36; DESIGN/UI-V7.HTML, BRIEF «ОБУЧЕНИЕ» AND «НАРРАТИВ В МАКЕТЕ»)
+ 1762  var TUTX  TUTX: off/story — this run goes without the helper and the voices (Test play, the scenarios' hook); hook — the
+ 1763  helpPref() [1]  ≈ return !TUTX.off }
+ 1764  var OPEN_ALL  ≈ ['people','food','line','speed','fuel','earth','metal','order','yard','fleet','parts','mac
+ 1765  var TAB_KEYS  ≈ {earth:1,worlds:1,tech:1,yard:1,fleet:1,ark:1};
+ 1766  tutBlank() [1]  ≈ return {lock:false,help:false,open:{},fresh:{},seen:{},step:-1,seq:0,q:[],msg:null,nar:nul
+ 1767  secVis(sec) [1]  ≈ return sectorOpen(G,sec)&&!ringOut(G,sec)&&(!U.tut.lock||can('ring2')||sec<1) }
+ 1768  visRings() [1]  ≈ return U.tut.lock&&!can('ring2')?Math.min(1,SECTORS.length):SECTORS.length }
+ 1769  ringFree(sec,kind) [1]  ≈ return PLANETS.filter(function(p){ return p.sec===sec&&(!kind||p.kind===kind)&&!G.colonies
+ 1770  firstCol() [1]  ≈ var t=U.tut; if(t.col&&G.colonies[t.col]) return t.col; return Object.keys(G.colonies)[0]|
+ 1771  builtHulls() [1]  ≈ return G.ships.filter(function(s){ return s.mode!=='dead'&&s.mode!=='building' }).length }
+ 1772  halfWorld() [1]  ≈ return Object.keys(G.colonies).filter(function(k){ return wst(k)==='half' })[0]||null }
+ 1773  lineless() [2]  ≈ var ks=Object.keys(G.colonies); if(!ks.length) return null;
+ 1775  mineFor() [1]  ≈ var k=Object.keys(G.colonies).filter(function(x){ return planet(x).kind==='mine' })[0]; if
+ 1776  fcYear() [1]  ≈ var f=G.foodFc||foodForecast(G); return f?f.y:'—' }
+ 1777  freeHullAtPier() [1]  ≈ return freeAtPier().some(function(s){ return !s.mutiny&&!s.crewWait&&!s.job }) }
+ 1779  offLine() [1]  a hull that is on no line: free at the pier, or flying home after it set settlers down
+ 1780  closeAll() [1]  ≈ U.win=null; U.tab=null; U.pop=null; return {} }
+ 1787  var EX_SPARE  v5.31 (p.27: «я попробовал обменник. Классно перекидал ненужное в нужное… Но игра нигде не учит нас его исполь
+ 1788  exLow(r) [1]  ≈ var nd=G.need||earthNeed(G), t=trend(r); return (nd[r]||0)>0&&t!==null&&t<-0.05&&G.earth[r
+ 1789  exPair(get,n,spare) [6]  ≈ var rs=exOpen(); if(rs.length<3||rs.indexOf(get)<0||!(n>=1)) return null;
+ 1795  exWant(get,n,spare) [2]  ≈ var t=U.tut; if(!t.help||t.seen.mX||!can('earth')||(G.stats.ex||0)>0) return false;
+ 1797  exHint(code,p) [1]  a refused press draws nothing by itself — her word would wait for the next frame of the game
+ 1799  var TMSG  the rules: where she points, how, and what the press must be
+ 1849  hullWorld(sid) [1]  ≈ var s=shipById(G,sid); if(!s) return; var w=s.from||(s.pend&&s.pend.from)||forWorld(s)||(s
+ 1851  var NAR  the story: Claude's clean copy 15.10 (awaits Nikita), texts in the sheet; V — her voice (the launch, N-01, gav
+ 1862  var STEPS  twelve steps, one after another; the windows and the numbers a rule needs are taken when it is shown (pre), no
+ 1876  stepReady(i) [1]  ≈ var s=STEPS[i]; if(!s) return false; return s.when()||(!!s.soft&&stepReady(i+1)) }
+ 1877  var STEP_SAFE  ≈ 8; // HANDOFF: no hull is lost before the advisor step (G.safe)
+ 1878  tutOpen(keys) [3]  ≈ var t=U.tut; if(!t.lock) return;
+ 1881  tutOpenAll() [1]  ≈ var t=U.tut; OPEN_ALL.forEach(function(k){ t.open[k]=1 }); t.fresh={}; ['metal','fuel','pa
+ 1882  tutPush(id,p) [2]  ≈ var t=U.tut; if(TMSG[id]&&!t.help) return; if(NAR[id]&&!TUTX.story) return;
+ 1884  tutStep(i) [1]  ≈ var t=U.tut, s=STEPS[i]; t.step=i; tutOpen(s.opens); if(s.go) s.go(); s.q.forEach(function
+ 1885  evOn() [1]  v4.40: a soft step opened early has no sector to name — N07 said «Space over flows…»
+ 1886  partsHome() [1]  ≈ return (G.delivered.parts||0)>0||G.earth.parts>0 }
+ 1888  tutNew() [2]  a new game: step 1 (the main menu and its terminal come before it)
+ 1891  tutQuiet() [8]  a run already under way (an old save, or the helper turned on in the middle): what has happened is not told ag
+ 1899  tutLog() [7]  ≈ var t=U.tut, mx=t.seq;
+ 1906  tutJit() [21]  ≈ var t=U.tut, w=U.win, quiet=!t.msg&&!t.nar&&!t.q.length;
+ 1927  tutBusy() [1]  ≈ return modal() }
+ 1928  tutNext() [4]  ≈ var t=U.tut; if(t.msg||t.nar||!U.langPicked||G.over) return;
+ 1932  msgShow(it) [3]  ≈ var t=U.tut, m=TMSG[it.id]; U.pop=null; var p=m.pre?m.pre():{}; if(p===null) return false;
+ 1935  msgDone() [1]  ≈ var t=U.tut; if(!t.msg) return; t.msg=null; draw() }
+ 1936  var NART  ≈ null;
+ 1937  narShow(it) [4]  ≈ var t=U.tut, N=NAR[it.id], p=it.p||(N.pre?N.pre():{}); if(p===null) return false;
+ 1941  narDone() [1]  ≈ clearTimeout(NART); if(!U.tut.nar) return; U.tut.nar=null; draw() }
+ 1943  tutOff() [2]  SKIP THE HELPER (first message) and ≡ Helper off: everything opens at once; the story goes on
+ 1945  tutOn() [1]  ≈ var t=U.tut; if(t.help) return; t.help=true; tutQuiet(); act(G,'helper',{on:true}) }
+ 1946  tutTick() [7]  ≈ var t=U.tut; if(!U.langPicked||G.over) return;
+ 1953  tutHold() [1]  ≈ var t=U.tut; return !!t.msg||!!(t.nar&&t.nar.hold) }
+ 1955  tutTarget(m) [3]  the press: a rule lets through only its lit thing; her voice closes on any press
+ 1958  tutClick(ev) [11]  ≈ var t=U.tut, x=ev.target;
+ 1969  tutKey(e) [7]  ≈ var t=U.tut;
+ 1977  tutAct(a,v,res) [3]  after a press went through: a 'do' is done when its press succeeded, a 'see' on any press; a tab loses its dot
+ 1981  tutPlace() [21]  the dark with a cut-out (+6 px, one or two pieces), the yellow ring, the helper over the map — or over the tar
+ 2002  tutLive(e) [1]  ≈ if(e.getAttribute('aria-disabled')==='true') return false; if(!e.querySelector('[data-act]
+ 2003  narPlace() [6]  ≈ var n=U.tut.nar, V=el('voice');
+ 2010  alx(s) [2]  Alexandra's line under the Institute's in a big window; her face — by the key whose text it is (the callers pa
+ 2015  var FACE  her face (Nikita 04.11, design/ALEXANDRA-FACES.md): the pose by the key of her line — the last line with a pos
+ 2017  faceOf(keys) [1]  ≈ var f='talk'; keys.forEach(function(k){ if(FACE[k]) f=FACE[k] }); return f }
+ 2018  faceCls(f) [1]  ≈ return f==='full'?'hav afull':'hav fc fc-'+f }
+ 2019  icap(right) [1]  ≈ return '<div class="icap">'+esc(T('tut_inst'))+'<span>'+esc(right)+'</span></div>' }
+ 2021  var TUT_KEEP  in the save: what is open and what was said; the queue is not kept — what the current step has not said yet is
+ 2022  tutSave() [3]  ≈ var t=U.tut, o={}; TUT_KEEP.forEach(function(k){ if(t[k]!==undefined) o[k]=t[k] });
+ 2025  tutLoad(o) [5]  a save from before v4.36: everything open, no helper, the story goes on from here
+ 2030  tutState() [1]  ≈ var t=U.tut; return {lock:t.lock,help:t.help,step:t.step,msg:t.msg&&t.msg.id,mode:t.msg&&t
 
- 1816  ## THE TUTORIAL AND THE STORY (V4.36; DESIGN/UI-V7.HTML, BRIEF «ОБУЧЕНИЕ» AND «НАРРАТИВ В МАКЕТЕ»)
- 1829  var TUTX  TUTX: off/story — this run goes without the helper and the voices (Test play, the scenarios' hook); hook — the
- 1830  helpPref() [1]  ≈ return !TUTX.off }
- 1831  var OPEN_ALL  ≈ ['people','food','line','speed','fuel','earth','metal','order','yard','fleet','parts','mac
- 1832  var TAB_KEYS  ≈ {earth:1,worlds:1,tech:1,yard:1,fleet:1,ark:1};
- 1833  tutBlank() [1]  ≈ return {lock:false,help:false,open:{},fresh:{},seen:{},step:-1,seq:0,q:[],msg:null,nar:nul
- 1834  secVis(sec) [1]  ≈ return sectorOpen(G,sec)&&!ringOut(G,sec)&&(!U.tut.lock||can('ring2')||sec<1) }
- 1835  visRings() [1]  ≈ return U.tut.lock&&!can('ring2')?Math.min(1,SECTORS.length):SECTORS.length }
- 1836  ringFree(sec,kind) [1]  ≈ return PLANETS.filter(function(p){ return p.sec===sec&&(!kind||p.kind===kind)&&!G.colonies
- 1837  firstCol() [1]  ≈ var t=U.tut; if(t.col&&G.colonies[t.col]) return t.col; return Object.keys(G.colonies)[0]|
- 1838  builtHulls() [1]  ≈ return G.ships.filter(function(s){ return s.mode!=='dead'&&s.mode!=='building' }).length }
- 1839  halfWorld() [1]  ≈ return Object.keys(G.colonies).filter(function(k){ return wst(k)==='half' })[0]||null }
- 1840  lineless() [2]  ≈ var ks=Object.keys(G.colonies); if(!ks.length) return null;
- 1842  mineFor() [1]  ≈ var k=Object.keys(G.colonies).filter(function(x){ return planet(x).kind==='mine' })[0]; if
- 1843  fcYear() [1]  ≈ var f=G.foodFc||foodForecast(G); return f?f.y:'—' }
- 1844  freeHullAtPier() [1]  ≈ return freeAtPier().some(function(s){ return !s.mutiny&&!s.crewWait&&!s.job }) }
- 1846  offLine() [1]  a hull that is on no line: free at the pier, or flying home after it set settlers down
- 1847  closeAll() [1]  ≈ U.win=null; U.tab=null; U.pop=null; return {} }
- 1854  var EX_SPARE  v5.31 (p.27: «я попробовал обменник. Классно перекидал ненужное в нужное… Но игра нигде не учит нас его исполь
- 1855  exLow(r) [1]  ≈ var nd=G.need||earthNeed(G), t=trend(r); return (nd[r]||0)>0&&t!==null&&t<-0.05&&G.earth[r
- 1856  exPair(get,n,spare) [6]  ≈ var rs=exOpen(); if(rs.length<3||rs.indexOf(get)<0||!(n>=1)) return null;
- 1862  exWant(get,n,spare) [2]  ≈ var t=U.tut; if(!t.help||t.seen.mX||!can('earth')||(G.stats.ex||0)>0) return false;
- 1864  exHint(code,p) [1]  a refused press draws nothing by itself — her word would wait for the next frame of the game
- 1866  var TMSG  the rules: where she points, how, and what the press must be
- 1916  hullWorld(sid) [1]  ≈ var s=shipById(G,sid); if(!s) return; var w=s.from||(s.pend&&s.pend.from)||forWorld(s)||(s
- 1918  var NAR  the story: Claude's clean copy 15.10 (awaits Nikita), texts in the sheet; V — her voice (the launch, N-01, gav
- 1929  var STEPS  twelve steps, one after another; the windows and the numbers a rule needs are taken when it is shown (pre), no
- 1943  stepReady(i) [1]  ≈ var s=STEPS[i]; if(!s) return false; return s.when()||(!!s.soft&&stepReady(i+1)) }
- 1944  var STEP_SAFE  ≈ 8; // HANDOFF: no hull is lost before the advisor step (G.safe)
- 1945  tutOpen(keys) [3]  ≈ var t=U.tut; if(!t.lock) return;
- 1948  tutOpenAll() [1]  ≈ var t=U.tut; OPEN_ALL.forEach(function(k){ t.open[k]=1 }); t.fresh={}; ['metal','fuel','pa
- 1949  tutPush(id,p) [2]  ≈ var t=U.tut; if(TMSG[id]&&!t.help) return; if(NAR[id]&&!TUTX.story) return;
- 1951  tutStep(i) [1]  ≈ var t=U.tut, s=STEPS[i]; t.step=i; tutOpen(s.opens); if(s.go) s.go(); s.q.forEach(function
- 1952  evOn() [1]  v4.40: a soft step opened early has no sector to name — N07 said «Space over flows…»
- 1953  partsHome() [1]  ≈ return (G.delivered.parts||0)>0||G.earth.parts>0 }
- 1955  tutNew() [2]  a new game: step 1 (the main menu and its terminal come before it)
- 1958  tutQuiet() [8]  a run already under way (an old save, or the helper turned on in the middle): what has happened is not told ag
- 1966  tutLog() [7]  ≈ var t=U.tut, mx=t.seq;
- 1973  tutJit() [21]  ≈ var t=U.tut, w=U.win, quiet=!t.msg&&!t.nar&&!t.q.length;
- 1994  tutBusy() [1]  ≈ return modal() }
- 1995  tutNext() [4]  ≈ var t=U.tut; if(t.msg||t.nar||!U.langPicked||G.over) return;
- 1999  msgShow(it) [3]  ≈ var t=U.tut, m=TMSG[it.id]; U.pop=null; var p=m.pre?m.pre():{}; if(p===null) return false;
- 2002  msgDone() [1]  ≈ var t=U.tut; if(!t.msg) return; t.msg=null; draw() }
- 2003  var NART  ≈ null;
- 2004  narShow(it) [4]  ≈ var t=U.tut, N=NAR[it.id], p=it.p||(N.pre?N.pre():{}); if(p===null) return false;
- 2008  narDone() [1]  ≈ clearTimeout(NART); if(!U.tut.nar) return; U.tut.nar=null; draw() }
- 2010  tutOff() [2]  SKIP THE HELPER (first message) and ≡ Helper off: everything opens at once; the story goes on
- 2012  tutOn() [1]  ≈ var t=U.tut; if(t.help) return; t.help=true; tutQuiet(); act(G,'helper',{on:true}) }
- 2013  tutTick() [7]  ≈ var t=U.tut; if(!U.langPicked||G.over) return;
- 2020  tutHold() [1]  ≈ var t=U.tut; return !!t.msg||!!(t.nar&&t.nar.hold) }
- 2022  tutTarget(m) [3]  the press: a rule lets through only its lit thing; her voice closes on any press
- 2025  tutClick(ev) [11]  ≈ var t=U.tut, x=ev.target;
- 2036  tutKey(e) [7]  ≈ var t=U.tut;
- 2044  tutAct(a,v,res) [3]  after a press went through: a 'do' is done when its press succeeded, a 'see' on any press; a tab loses its dot
- 2048  tutPlace() [21]  the dark with a cut-out (+6 px, one or two pieces), the yellow ring, the helper over the map — or over the tar
- 2069  tutLive(e) [1]  ≈ if(e.getAttribute('aria-disabled')==='true') return false; if(!e.querySelector('[data-act]
- 2070  narPlace() [6]  ≈ var n=U.tut.nar, V=el('voice');
- 2077  alx(s) [2]  Alexandra's line under the Institute's in a big window; her face — by the key whose text it is (the callers pa
- 2082  var FACE  her face (Nikita 04.11, design/ALEXANDRA-FACES.md): the pose by the key of her line — the last line with a pos
- 2084  faceOf(keys) [1]  ≈ var f='talk'; keys.forEach(function(k){ if(FACE[k]) f=FACE[k] }); return f }
- 2085  faceCls(f) [1]  ≈ return f==='full'?'hav afull':'hav fc fc-'+f }
- 2086  icap(right) [1]  ≈ return '<div class="icap">'+esc(T('tut_inst'))+'<span>'+esc(right)+'</span></div>' }
- 2088  var TUT_KEEP  in the save: what is open and what was said; the queue is not kept — what the current step has not said yet is
- 2089  tutSave() [3]  ≈ var t=U.tut, o={}; TUT_KEEP.forEach(function(k){ if(t[k]!==undefined) o[k]=t[k] });
- 2092  tutLoad(o) [5]  a save from before v4.36: everything open, no helper, the story goes on from here
- 2097  tutState() [1]  ≈ var t=U.tut; return {lock:t.lock,help:t.help,step:t.step,msg:t.msg&&t.msg.id,mode:t.msg&&t
+ 2032  ## RENDER
+ 2033  appZoom() [1]  ≈ return +(el('app').dataset.z||1) }
+ 2034  drawSide() [3]  v4.42: the chart gives way to the panel instead of hiding under it
+ 2037  drawWin() [3]  ≈ var w=U.win, h='';
+ 2041  popNight() [4]  v5.47: what the Night is in two lines (the Helm's words, not the whole story), what is known, where the date c
+ 2045  drawPop() [5]  ≈ var p=U.pop, h='', cls='';
+ 2051  flashFix() [2]  v5.47: the covered line's bar flashes once; a redraw in the middle picks the flash up where it was
+ 2053  focusFix() [4]  ≈ var now=Date.now();
+ 2058  var NIGHT_FX  Nikita, 02.11: «хочется ближе к концу накала» — static and dark over the map for the last NIGHT_FX years, grow
+ 2059  drawNightFx() [4]  ≈ var e=el('mapbox'); if(!e) return; var left=G.night&&can('night')?nightLeft(G):Infinity, o
+ 2063  draw() [7]  PATH: a run already under way is not shown steps it passed long ago
 
- 2099  ## RENDER
- 2100  appZoom() [1]  ≈ return +(el('app').dataset.z||1) }
- 2101  drawSide() [3]  v4.42: the chart gives way to the panel instead of hiding under it
- 2104  drawWin() [3]  ≈ var w=U.win, h='';
- 2108  popNight() [4]  v5.47: what the Night is in two lines (the Helm's words, not the whole story), what is known, where the date c
- 2112  drawPop() [5]  ≈ var p=U.pop, h='', cls='';
- 2118  flashFix() [2]  v5.47: the covered line's bar flashes once; a redraw in the middle picks the flash up where it was
- 2120  focusFix() [4]  ≈ var now=Date.now();
- 2125  var NIGHT_FX  Nikita, 02.11: «хочется ближе к концу накала» — static and dark over the map for the last NIGHT_FX years, grow
- 2126  drawNightFx() [4]  ≈ var e=el('mapbox'); if(!e) return; var left=G.night&&can('night')?nightLeft(G):Infinity, o
- 2130  draw() [7]  PATH: a run already under way is not shown steps it passed long ago
+ 2071  ## HULLS: WHERE EACH ONE IS, IN ONE LINE
+ 2072  hullSt(s) [22]  ≈ var wl=forWorld(s);
+ 2094  stRow(s,noT) [3]  v5.14: the world card drops « · N years»
+ 2097  hullRow(s,acts,id,noT) [2]  ≈ var g=hullGen(s);
+ 2101  pctUp(a,b) [1]  Nikita, 12.11 (F-feedback 11.11, «поколение выше летит чуть быстрее»): no speed number — a percent against the
+ 2102  specIcons(h) [2]  ≈ var pv=h.gen>0;
+ 2104  hullCost(h) [1]  ≈ return {metal:h.metal,fuel:h.fuel,parts:h.parts||0,people:h.crew||0} }
+ 2105  clsSeen(cls) [1]  v4.36: a hull that costs parts shows up once parts are open
 
- 2138  ## HULLS: WHERE EACH ONE IS, IN ONE LINE
- 2139  hullSt(s) [22]  ≈ var wl=forWorld(s);
- 2161  stRow(s,noT) [3]  v5.14: the world card drops « · N years»
- 2164  hullRow(s,acts,id,noT) [2]  ≈ var g=hullGen(s);
- 2168  pctUp(a,b) [1]  Nikita, 12.11 (F-feedback 11.11, «поколение выше летит чуть быстрее»): no speed number — a percent against the
- 2169  specIcons(h) [2]  ≈ var pv=h.gen>0;
- 2171  hullCost(h) [1]  ≈ return {metal:h.metal,fuel:h.fuel,parts:h.parts||0,people:h.crew||0} }
- 2172  clsSeen(cls) [1]  v4.36: a hull that costs parts shows up once parts are open
+ 2107  ## THE WORLD WINDOW
+ 2108  stepOrder(pid) [3]  ≈ var col=!!G.colonies[pid];
+ 2111  openWorld(pid,focus) [4]  v4.38: the advisor names a hull — open the tab she is on and light her
+ 2115  var FOCUS  ≈ {evac:'#ovl [data-act="evac"]',add:'#addblk',lift:'#rw-lift',ord:'#ordblk',mach:'#mach'};
+ 2116  var KW  ≈ {mine:'u_kMine',farm:'u_kFarm',well:'u_kWell',works:'u_kWorks'};
+ 2117  wsub(p,extra) [1]  ≈ return esc((T(KW[p.kind])+' · '+fill(T('u_ringN'),{n:p.sec+1})+(extra?' · '+extra:'')).toU
+ 2118  sendFuel(p) [1]  v5.32: the settlers' departure price is counted in the core, in one place
+ 2119  lobeTxt(p) [1]  ≈ var lb=lobeOf(p.ang), ev=lobeEvents(G,lb); return T('lobe'+lb).toUpperCase()+' · '+(ev.len
+ 2120  assignable(pid) [2]  ≈ var p=planet(pid);
+ 2123  pickCourier(pid) [1]  v4.18: the free courier that can lift everyone and gets there first; else the biggest one; v4.33: none that wo
+ 2124  evacGoing(pid) [1]  ≈ return G.ships.some(function(o){ return o.job==='evac'&&o.dest===pid&&o.mode==='transit' }
+ 2125  evacW(pid) [1]  ≈ var nh=nextHome(G,pid,'courier'); if(nh&&nh.t<=0) return fill(T('u_evacW_line'),{n:nh.id})
+ 2126  evacBlock(p) [15]  ≈ var c=G.colonies[p.id];
+ 2141  liftRow(p) [3]  v5.14 (Nikita 11.11): no «· N years», the colour warns
+ 2145  var HUB_RES  nodes-1.01 (Nikita 05.11): the hub — build one here, or send this world's goods to one; on a hub, its depot an
+ 2146  hubCapP() [1]  ≈ return {m:hubCap(G),g:roman((G.gen||0)+1)} }
+ 2147  hubBlock(p,c,deadW) [16]  ≈ if(p.kind==='works') return '';
+ 2166  hubStock(c) [1]  v5.31 (Nikita's run 16.11, p.22: «хочу в меню планеты видеть ёмкость хаба, сколько хаб сейчас имеет ресурсов н
+ 2168  viaSeg(p,c) [6]  v5.17 (Nikita 12.11: «доставка куда земля или хаб была во вкладке линии, а то не ясно куда и как перевести суд
+ 2175  lineWhyP(code) [1]  nodes-1.01: a hull a line will not take says why — the courier limit, a hub's run to Earth, a hub too far for 
+ 2176  lineWhyShort(code) [1]  ≈ return code==='range'?T('u_outReach'):fill(T('u_lw_'+code),lineWhyP(code)) }
+ 2177  machines(p,c) [14]  before the Gen III yards the block is only noise
+ 2194  pkgCard(p,c,kc,kr,hold) [11]  v5.13 (Nikita 11.11: «ярусы надо поменять на upgrade package, который показывает, сколько он даст сверху и ско
+ 2207  ghostHub(p) [10]  v5.35 (Nikita's run 16.11, p.21: «заселить хабом задним числом»): a worked-out world founds a hub — the settle
+ 2219  var FULL_G  v5.49 (Nikita 10.12: «if line carry 100% … player could get something»): the full line — one quiet line on the
+ 2220  fullLine(pid,lost) [4]  ≈ var f=lineFull(G,pid); if(!f.years||lost) return '';
+ 2224  winWorld(pid) [113]  ≈ var p=planet(pid), c=G.colonies[pid], st=wst(pid), L0='', R='';
+ 2338  seamShort(pid) [1]  v4.10 (Nikita, 27.09: 'слишком много непонятных цифр'): the seam is told in years at the current pace
+ 2339  seamLeft(pid) [3]  ≈ var res=G.reserves[pid], c=G.colonies[pid], p=planet(pid);
+ 2343  picker() [8]  the hull picker: send a free hull, or move one off its line; closed by «keep it where it is» or a press beside
+ 2353  genPick(cls,pid) [4]  Nikita, 26.10 («мочь строить предыдущее поколение») and F-56: both generations are named with their parts, the
+ 2357  genSeg(cls,g) [2]  ≈ if(g.prev===null) return ''; var b=function(i){ var h=HULLS[i]; return '<button type="butt
+ 2360  olderWhy(cls,hi) [2]  v4.42: under a card that offers the generation before — why: the current one wants parts Earth has not got
 
- 2174  ## THE WORLD WINDOW
- 2175  stepOrder(pid) [3]  ≈ var col=!!G.colonies[pid];
- 2178  openWorld(pid,focus) [4]  v4.38: the advisor names a hull — open the tab she is on and light her
- 2182  var FOCUS  ≈ {evac:'#ovl [data-act="evac"]',add:'#addblk',lift:'#rw-lift',ord:'#ordblk',mach:'#mach'};
- 2183  var KW  ≈ {mine:'u_kMine',farm:'u_kFarm',well:'u_kWell',works:'u_kWorks'};
- 2184  wsub(p,extra) [1]  ≈ return esc((T(KW[p.kind])+' · '+fill(T('u_ringN'),{n:p.sec+1})+(extra?' · '+extra:'')).toU
- 2185  sendFuel(p) [1]  v5.32: the settlers' departure price is counted in the core, in one place
- 2186  lobeTxt(p) [1]  ≈ var lb=lobeOf(p.ang), ev=lobeEvents(G,lb); return T('lobe'+lb).toUpperCase()+' · '+(ev.len
- 2187  assignable(pid) [2]  ≈ var p=planet(pid);
- 2190  pickCourier(pid) [1]  v4.18: the free courier that can lift everyone and gets there first; else the biggest one; v4.33: none that wo
- 2191  evacGoing(pid) [1]  ≈ return G.ships.some(function(o){ return o.job==='evac'&&o.dest===pid&&o.mode==='transit' }
- 2192  evacW(pid) [1]  ≈ var nh=nextHome(G,pid,'courier'); if(nh&&nh.t<=0) return fill(T('u_evacW_line'),{n:nh.id})
- 2193  evacBlock(p) [15]  ≈ var c=G.colonies[p.id];
- 2208  liftRow(p) [3]  v5.14 (Nikita 11.11): no «· N years», the colour warns
- 2212  var HUB_RES  nodes-1.01 (Nikita 05.11): the hub — build one here, or send this world's goods to one; on a hub, its depot an
- 2213  hubCapP() [1]  ≈ return {m:hubCap(G),g:roman((G.gen||0)+1)} }
- 2214  hubBlock(p,c,deadW) [16]  ≈ if(p.kind==='works') return '';
- 2233  hubStock(c) [1]  v5.31 (Nikita's run 16.11, p.22: «хочу в меню планеты видеть ёмкость хаба, сколько хаб сейчас имеет ресурсов н
- 2235  viaSeg(p,c) [6]  v5.17 (Nikita 12.11: «доставка куда земля или хаб была во вкладке линии, а то не ясно куда и как перевести суд
- 2242  lineWhyP(code) [1]  nodes-1.01: a hull a line will not take says why — the courier limit, a hub's run to Earth, a hub too far for 
- 2243  lineWhyShort(code) [1]  ≈ return code==='range'?T('u_outReach'):fill(T('u_lw_'+code),lineWhyP(code)) }
- 2244  machines(p,c) [14]  before the Gen III yards the block is only noise
- 2261  pkgCard(p,c,kc,kr,hold) [11]  v5.13 (Nikita 11.11: «ярусы надо поменять на upgrade package, который показывает, сколько он даст сверху и ско
- 2274  ghostHub(p) [10]  v5.35 (Nikita's run 16.11, p.21: «заселить хабом задним числом»): a worked-out world founds a hub — the settle
- 2284  winWorld(pid) [111]  ≈ var p=planet(pid), c=G.colonies[pid], st=wst(pid), L0='', R='';
- 2396  seamShort(pid) [1]  v4.10 (Nikita, 27.09: 'слишком много непонятных цифр'): the seam is told in years at the current pace
- 2397  seamLeft(pid) [3]  ≈ var res=G.reserves[pid], c=G.colonies[pid], p=planet(pid);
- 2401  picker() [8]  the hull picker: send a free hull, or move one off its line; closed by «keep it where it is» or a press beside
- 2411  genPick(cls,pid) [4]  Nikita, 26.10 («мочь строить предыдущее поколение») and F-56: both generations are named with their parts, the
- 2415  genSeg(cls,g) [2]  ≈ if(g.prev===null) return ''; var b=function(i){ var h=HULLS[i]; return '<button type="butt
- 2418  olderWhy(cls,hi) [2]  v4.42: under a card that offers the generation before — why: the current one wants parts Earth has not got
+ 2362  ## YARD: WHAT IS BEING BUILT, A FREE HULL OF THE CURRENT GENERATION, THE PIER
+ 2364  winYard() [18]  v4.49 (Claude's playtest 04.11): the order cards come first — under the list of what is building they slid dow
 
- 2420  ## YARD: WHAT IS BEING BUILT, A FREE HULL OF THE CURRENT GENERATION, THE PIER
- 2422  winYard() [18]  v4.49 (Claude's playtest 04.11): the order cards come first — under the list of what is building they slid dow
+ 2383  ## FLEET: EVERY HULL AND WHERE IT IS (NO PAUSE)
+ 2384  sideFleet() [12]  ≈ var all=G.ships.filter(function(s){ return s.mode!=='dead' });
+ 2396  searchFuel(m) [1]  ≈ var w=m.dest&&m.dest!=='earth'?m.dest:(m.origin&&m.origin!=='earth'?m.origin:m.target), p=
+ 2397  bestSearch(m) [2]  ≈ var where=m.dest&&m.dest!=='earth'?m.dest:(m.origin&&m.origin!=='earth'?m.origin:m.target)
 
- 2441  ## FLEET: EVERY HULL AND WHERE IT IS (NO PAUSE)
- 2442  sideFleet() [12]  ≈ var all=G.ships.filter(function(s){ return s.mode!=='dead' });
- 2454  searchFuel(m) [1]  ≈ var w=m.dest&&m.dest!=='earth'?m.dest:(m.origin&&m.origin!=='earth'?m.origin:m.target), p=
- 2455  bestSearch(m) [2]  ≈ var where=m.dest&&m.dest!=='earth'?m.dest:(m.origin&&m.origin!=='earth'?m.origin:m.target)
+ 2400  ## WORLDS: THE LIST, WORST FIRST
+ 2401  var SEV  ≈ {dead:0,cut:1,starve:2,noline:3,half:4,dry:5,ok:6,settling:7,free:8};
+ 2402  sideWorlds() [8]  ≈ var list=PLANETS.filter(function(p){ return secVis(p.sec)&&!(G.ghost&&G.ghost[p.id]) }).ma
 
- 2458  ## WORLDS: THE LIST, WORST FIRST
- 2459  var SEV  ≈ {dead:0,cut:1,starve:2,noline:3,half:4,dry:5,ok:6,settling:7,free:8};
- 2460  sideWorlds() [8]  ≈ var list=PLANETS.filter(function(p){ return secVis(p.sec)&&!(G.ghost&&G.ghost[p.id]) }).ma
+ 2411  ## TECH: THE HULL GENERATION (THE DRIVE PROGRAMME), THE NEXT GENERATION'S SPECS, THE RINGS
+ 2414  steps(n,of,col) [3]  BRIEF: the rule of the drive does not change — the gate is worlds ever settled (4 + 4·l), the programme runs a
+ 2417  worksList() [1]  ≈ return Object.keys(G.colonies).filter(function(k){ return planet(k).kind==='works' }) }
+ 2419  driveHost() [2]  v5.17 (Nikita 12.11: «зачем выбирать, если автоматически это происходит») — no «Run the programme at»: the wor
+ 2421  startDriveWhy() [8]  v5.41
+ 2430  driveHelpOn() [1]  Nikita, 26.10: «непонятно что за программа двигателя» — a note that opens and closes any time; the choice stay
+ 2431  driveHelp(work) [2]  ≈ return '<div class="dhelp"><p>'+esc(T('u_dh1'))+'</p><p>'+esc(T('u_dh2'))+'</p><p>'+esc(fi
+ 2435  techGains(g,lvl) [7]  v5.16 (Nikita 12.11, draft A of design/tech/tabs.html): Tech on three tabs — OVERVIEW (the programme, what the
+ 2444  nextHulls(g) [2]  v5.47 (Nikita 30.11: «you dont have enough resources for next gen ships»): what a hull of each class of the ne
+ 2446  sideTech() [39]  ≈ var g=G.gen||0, lvl=G.driveLvl||0, s=settledCount(G), need=driveReachFor(G), work=driveWor
 
- 2469  ## TECH: THE HULL GENERATION (THE DRIVE PROGRAMME), THE NEXT GENERATION'S SPECS, THE RINGS
- 2472  steps(n,of,col) [3]  BRIEF: the rule of the drive does not change — the gate is worlds ever settled (4 + 4·l), the programme runs a
- 2475  worksList() [1]  ≈ return Object.keys(G.colonies).filter(function(k){ return planet(k).kind==='works' }) }
- 2477  driveHost() [2]  v5.17 (Nikita 12.11: «зачем выбирать, если автоматически это происходит») — no «Run the programme at»: the wor
- 2479  startDriveWhy() [8]  v5.41
- 2488  driveHelpOn() [1]  Nikita, 26.10: «непонятно что за программа двигателя» — a note that opens and closes any time; the choice stay
- 2489  driveHelp(work) [2]  ≈ return '<div class="dhelp"><p>'+esc(T('u_dh1'))+'</p><p>'+esc(T('u_dh2'))+'</p><p>'+esc(fi
- 2493  techGains(g,lvl) [7]  v5.16 (Nikita 12.11, draft A of design/tech/tabs.html): Tech on three tabs — OVERVIEW (the programme, what the
- 2502  nextHulls(g) [2]  v5.47 (Nikita 30.11: «you dont have enough resources for next gen ships»): what a hull of each class of the ne
- 2504  sideTech() [39]  ≈ var g=G.gen||0, lvl=G.driveLvl||0, s=settledCount(G), need=driveReachFor(G), work=driveWor
+ 2486  ## ARK: THE NIGHT, THE CAPSULE RINGS, THE CONVOY, THE VERDICT
+ 2488  arkDriveTxt() [6]  v5.41: no date yet — not late
+ 2495  homeList() [1]  Nikita, 02.11 (35 presses at the end of run 221175121): every hull on a line, in one press — the same two orde
+ 2497  pierOut() [1]  the hulls at the pier that are not in the convoy yet
+ 2502  var HIVE_D  v5.10 (design/ARK.md 2g p. 5, drafts design/ark-menu hex-F1/F2/F3 — one window in three states: at rest, the c
+ 2503  hivePts(cx,cy,r) [1]  ≈ var a=[]; for(var i=0;i<6;i++){ var t=Math.PI/3*i; a.push((cx+r*Math.cos(t)).toFixed(1)+',
+ 2504  hiveRings() [1]  ≈ var need=1, ab=arkBoard(G); while(arkCaps(need)<ab&&need<12) need++; return Math.max(need,
+ 2505  hiveSvg(sel) [15]  ≈ var rg=arkRings(G), paid=arkPaid(G), N=hiveRings(), rc=Math.max(6,N+2), r=19*6/rc, cx=262,
+ 2520  hiveLg(cls,key) [1]  ≈ return '<span><svg width="16" height="14" viewBox="0 0 16 14"><polygon class="hx '+cls+'" 
+ 2523  var DOOR_HOLD  v5.41 (Nikita 16–17.11: «Точка невозврата… буквально игроку показать, что дальнейшие действия нельзя отменить»
+ 2524  winDoor() [11]  ≈ var r=canDoor(G), last=SECTORS.length-1, L=K.DOOR_DARK, d=last<L.length?L[last]:L[L.length
 
- 2544  ## ARK: THE NIGHT, THE CAPSULE RINGS, THE CONVOY, THE VERDICT
- 2546  arkDriveTxt() [6]  v5.41: no date yet — not late
- 2553  homeList() [1]  Nikita, 02.11 (35 presses at the end of run 221175121): every hull on a line, in one press — the same two orde
- 2555  pierOut() [1]  the hulls at the pier that are not in the convoy yet
- 2560  var HIVE_D  v5.10 (design/ARK.md 2g p. 5, drafts design/ark-menu hex-F1/F2/F3 — one window in three states: at rest, the c
- 2561  hivePts(cx,cy,r) [1]  ≈ var a=[]; for(var i=0;i<6;i++){ var t=Math.PI/3*i; a.push((cx+r*Math.cos(t)).toFixed(1)+',
- 2562  hiveRings() [1]  ≈ var need=1, ab=arkBoard(G); while(arkCaps(need)<ab&&need<12) need++; return Math.max(need,
- 2563  hiveSvg(sel) [15]  ≈ var rg=arkRings(G), paid=arkPaid(G), N=hiveRings(), rc=Math.max(6,N+2), r=19*6/rc, cx=262,
- 2578  hiveLg(cls,key) [1]  ≈ return '<span><svg width="16" height="14" viewBox="0 0 16 14"><polygon class="hx '+cls+'" 
- 2581  var DOOR_HOLD  v5.41 (Nikita 16–17.11: «Точка невозврата… буквально игроку показать, что дальнейшие действия нельзя отменить»
- 2582  winDoor() [11]  ≈ var r=canDoor(G), last=SECTORS.length-1, L=K.DOOR_DARK, d=last<L.length?L[last]:L[L.length
+ 2535  ## A BUTTON THAT ACTS ONLY WHEN HELD
+ 2542  var HOLD  v5.41 the door; v5.47 (Nikita 30.11: «also i want hold button for next gen … i could just click a lot and open
+ 2543  var HOLD_ACT  ≈ {
+ 2547  holdBtn(label,act,key,ms,kind,icon,d) [1]  ≈ return btn(label,act,{hold:key,ms:ms},'hbtn'+(kind?' '+kind:''),icon,dis) }
+ 2548  holdEl(k) [1]  ≈ var e=document.querySelector('[data-hold="'+k+'"]'); return e&&e.getClientRects().length&&
+ 2549  holdStart(b,by) [2]  ≈ if(HOLD||b.getAttribute('aria-disabled')==='true'||(U.tut&&U.tut.msg)) return false;
+ 2551  holdStop() [1]  ≈ if(!HOLD) return; var e=holdEl(HOLD.k); if(e) e.style.removeProperty('--p'); HOLD=null }
+ 2552  holdTick() [4]  a redraw drops the focus
+ 2567  winArk() [34]  ≈ if(!nightKnown(G)) return '<div class="win sm">'+head(esc(T('u_tabArk').toUpperCase()),esc
+ 2602  var LEAVE_HOLD  v5.48 (Nikita 07.12, «when player evacuated all of them before night date he can immediately start stage 2»): 
+ 2603  leaveRow(bad) [3]  bad: the verdict on the left says the ark stays or nobody wakes — any of its reasons, not the drive alone
 
- 2593  ## A BUTTON THAT ACTS ONLY WHEN HELD
- 2600  var HOLD  v5.41 the door; v5.47 (Nikita 30.11: «also i want hold button for next gen … i could just click a lot and open
- 2601  var HOLD_ACT  ≈ {
- 2605  holdBtn(label,act,key,ms,kind,icon,d) [1]  ≈ return btn(label,act,{hold:key,ms:ms},'hbtn'+(kind?' '+kind:''),icon,dis) }
- 2606  holdEl(k) [1]  ≈ var e=document.querySelector('[data-hold="'+k+'"]'); return e&&e.getClientRects().length&&
- 2607  holdStart(b,by) [2]  ≈ if(HOLD||b.getAttribute('aria-disabled')==='true'||(U.tut&&U.tut.msg)) return false;
- 2609  holdStop() [1]  ≈ if(!HOLD) return; var e=holdEl(HOLD.k); if(e) e.style.removeProperty('--p'); HOLD=null }
- 2610  holdTick() [4]  a redraw drops the focus
- 2625  winArk() [34]  ≈ if(!nightKnown(G)) return '<div class="win sm">'+head(esc(T('u_tabArk').toUpperCase()),esc
- 2660  var LEAVE_HOLD  v5.48 (Nikita 07.12, «when player evacuated all of them before night date he can immediately start stage 2»): 
- 2661  leaveRow(bad) [3]  bad: the verdict on the left says the ark stays or nobody wakes — any of its reasons, not the drive alone
+ 2607  ## THE ADVISOR: WORLDS ONLY, WORST FIRST (NIKITA 15.10: «НЕ ПОНИМАЮ, ЧТО ДЕЛАТЬ»)
+ 2613  var QUIET_YEARS  v4.50 (Nikita 05.11, «Да»): a mine, farm or well with no line is grey and out of the count while Earth's stock
+ 2614  quietDep(p,dep) [2]  no trend yet (first years, after a load): Earth's own burn alone
+ 2616  advRows() [22]  v4.38: a hull named for one line is not offered to the next
+ 2640  lineFix(pid,used) [5]  v4.38 (Nikita, 19.10, option A): the one fix for a line that falls behind — a free hull, a spare one off anoth
+ 2646  var ADV_T  Nikita, 02.11 («всё сливается и глазу тяжело»): five kinds, each with its own mark and colour; the worst kind 
+ 2650  var FLOW_TOP  v5.44 (Nikita 19.11, p.12 and p.15: «игра говорила о том, что происходит у тебя с ресурсами… кредит с дебетом 
+ 2651  flowRows(l,sg,col) [2]  ≈ var top=l.slice(0,FLOW_TOP), rest=l.slice(FLOW_TOP).reduce(function(a,r){ return a+r[1] },
+ 2653  var flowRes  ≈ '';
+ 2654  flowLbl(a) [1]  ≈ var k='fl_'+a+(a==='own'&&flowRes==='people'?'_people':''); return T(k) }
+ 2655  popFlow(k) [7]  ≈ var f=flowRecent(G,k,trendYears()); flowRes=k;
+ 2662  popAdv() [5]  v4.50: a group of grey rows is grey, its count is the top bar's.filter(function(g){ return g.rows.length }).so
+ 2667  popMenu() [9]  ≈ return '<div class="menu"><button type="button" data-act="sfx">'+ic('speed',15)+esc(T('u_m
 
- 2665  ## THE ADVISOR: WORLDS ONLY, WORST FIRST (NIKITA 15.10: «НЕ ПОНИМАЮ, ЧТО ДЕЛАТЬ»)
- 2671  var QUIET_YEARS  v4.50 (Nikita 05.11, «Да»): a mine, farm or well with no line is grey and out of the count while Earth's stock
- 2672  quietDep(p,dep) [2]  no trend yet (first years, after a load): Earth's own burn alone
- 2674  advRows() [22]  v4.38: a hull named for one line is not offered to the next
- 2698  lineFix(pid,used) [5]  v4.38 (Nikita, 19.10, option A): the one fix for a line that falls behind — a free hull, a spare one off anoth
- 2704  var ADV_T  Nikita, 02.11 («всё сливается и глазу тяжело»): five kinds, each with its own mark and colour; the worst kind 
- 2708  var FLOW_TOP  v5.44 (Nikita 19.11, p.12 and p.15: «игра говорила о том, что происходит у тебя с ресурсами… кредит с дебетом 
- 2709  flowRows(l,sg,col) [2]  ≈ var top=l.slice(0,FLOW_TOP), rest=l.slice(FLOW_TOP).reduce(function(a,r){ return a+r[1] },
- 2711  var flowRes  ≈ '';
- 2712  flowLbl(a) [1]  ≈ var k='fl_'+a+(a==='own'&&flowRes==='people'?'_people':''); return T(k) }
- 2713  popFlow(k) [7]  ≈ var f=flowRecent(G,k,trendYears()); flowRes=k;
- 2720  popAdv() [5]  v4.50: a group of grey rows is grey, its count is the top bar's.filter(function(g){ return g.rows.length }).so
- 2725  popMenu() [9]  ≈ return '<div class="menu"><button type="button" data-act="sfx">'+ic('speed',15)+esc(T('u_m
+ 2677  ## THE MAIN MENU (WORK/MENU.JS, V4.40): IN FRONT OF A NEW RUN WHOSE CLOCK STANDS; ITS TERMINAL TELLS THE START
+ 2680  menuLang() [1]  v5.05 (Nikita 06.11: «удали смену языка в игре, пусть интерфейс будет только на английском»): the game speaks 
+ 2681  menuOpen() [11]  ≈ U.menu=true; draw();
 
- 2735  ## THE MAIN MENU (WORK/MENU.JS, V4.40): IN FRONT OF A NEW RUN WHOSE CLOCK STANDS; ITS TERMINAL TELLS THE START
- 2738  menuLang() [1]  v5.05 (Nikita 06.11: «удали смену языка в игре, пусть интерфейс будет только на английском»): the game speaks 
- 2739  menuOpen() [11]  ≈ U.menu=true; draw();
+ 2693  ## SAVE AND LOAD: A FILE, AND THE LAST AUTOSAVE IN THIS BROWSER
+ 2694  var SAVE_KEY  ≈ 'lb.save';
+ 2695  dump() [2]  ≈ return JSON.stringify({v:1,G:G,SECTORS:SECTORS,PLANETS:PLANETS,HULLS:HULLS,U:{hist:U.hist,
+ 2697  undump(t) [11]  ≈ var o=JSON.parse(t,function(k,v){ return v==='__inf'?Infinity:(v==='__-inf'?-Infinity:v) }
+ 2708  autosave() [1]  ≈ try{ localStorage.setItem(SAVE_KEY,dump()) }catch(e){} }
+ 2709  loadAuto() [2]  ≈ var t0=null; try{ t0=localStorage.getItem(SAVE_KEY) }catch(e){} if(!t0) return false;
+ 2711  saveFile() [2]  ≈ var data=dump(), name='last-berth-'+G.seed+'-y'+G.day+'.json';
 
- 2751  ## SAVE AND LOAD: A FILE, AND THE LAST AUTOSAVE IN THIS BROWSER
- 2752  var SAVE_KEY  ≈ 'lb.save';
- 2753  dump() [2]  ≈ return JSON.stringify({v:1,G:G,SECTORS:SECTORS,PLANETS:PLANETS,HULLS:HULLS,U:{hist:U.hist,
- 2755  undump(t) [11]  ≈ var o=JSON.parse(t,function(k,v){ return v==='__inf'?Infinity:(v==='__-inf'?-Infinity:v) }
- 2766  autosave() [1]  ≈ try{ localStorage.setItem(SAVE_KEY,dump()) }catch(e){} }
- 2767  loadAuto() [2]  ≈ var t0=null; try{ t0=localStorage.getItem(SAVE_KEY) }catch(e){} if(!t0) return false;
- 2769  saveFile() [2]  ≈ var data=dump(), name='last-berth-'+G.seed+'-y'+G.day+'.json';
+ 2717  ## RUN LOG
+ 2718  showLog() [1]  ≈ act(G,'export',{}); el('logtxt').value=exportLog(G); el('loghead').textContent=T('runLog')
+ 2720  saveLog() [5]  v4.11 (Nikita, 28.09: 'экспорт JSON-файла'): the page asks the viewer to save the file; where the runtime is a
+ 2725  copyLog() [3]  ≈ var ta=el('logtxt'); ta.focus(); ta.select(); var done=false;
 
- 2775  ## RUN LOG
- 2776  showLog() [1]  ≈ act(G,'export',{}); el('logtxt').value=exportLog(G); el('loghead').textContent=T('runLog')
- 2778  saveLog() [5]  v4.11 (Nikita, 28.09: 'экспорт JSON-файла'): the page asks the viewer to save the file; where the runtime is a
- 2783  copyLog() [3]  ≈ var ta=el('logtxt'); ta.focus(); ta.select(); var done=false;
+ 2731  ## PRESSES
+ 2733  var lineWhy  v4.35 (reviewer): setLine puts the hull on the line and then sails it — no fuel or crew keeps her at the pier 
+ 2734  lineRes(res,sid,pid) [1]  ≈ var s=shipById(G,sid); if((res==='fuel'||res==='crew')&&s&&s.from===pid){ lineWhy[sid]=res
+ 2735  lineWait(sid) [1]  ≈ return lineWhy[sid]?whyText(lineWhy[sid]):'' }
+ 2736  resLeft(sid) [1]  ≈ toast(esc(fill(T('u_resLeft'),{n:sid})),'warn',6000,false) }
+ 2737  doAct(a,b) [100]  v5.47: was the line short before this order
+ 2842  pressed(ev,t) [19]  ≈ if(G&&tutClick(ev)) return;
 
- 2789  ## PRESSES
- 2791  var lineWhy  v4.35 (reviewer): setLine puts the hull on the line and then sails it — no fuel or crew keeps her at the pier 
- 2792  lineRes(res,sid,pid) [1]  ≈ var s=shipById(G,sid); if((res==='fuel'||res==='crew')&&s&&s.from===pid){ lineWhy[sid]=res
- 2793  lineWait(sid) [1]  ≈ return lineWhy[sid]?whyText(lineWhy[sid]):'' }
- 2794  resLeft(sid) [1]  ≈ toast(esc(fill(T('u_resLeft'),{n:sid})),'warn',6000,false) }
- 2795  doAct(a,b) [101]  v5.47: was the line short before this order
- 2901  pressed(ev,t) [19]  ≈ if(G&&tutClick(ev)) return;
+ 2873  ## THE MAP TURNS, MOVES AND ZOOMS (V5.05): DRAG = TURN, RIGHT DRAG / SHIFT / TWO FINGERS = MOVE, WHEEL / PINCH = ZOOM
+ 2897  var UI_STEPS  desktop first (Nikita 16.10): below 1180×700 the whole desk is scaled down, nothing reflows.
+ 2898  uiScale() [1]  ≈ if(U.uiScale===undefined){ U.uiScale=1; try{ var v=+localStorage.getItem('lb.uiScale'); if
+ 2899  uiScaleNext() [2]  ≈ var i=UI_STEPS.indexOf(uiScale()); U.uiScale=UI_STEPS[(i+1)%UI_STEPS.length];
+ 2901  fit() [3]  ≈ var a=el('app'), w=window.innerWidth, h=window.innerHeight, zmax=Math.min(w/1180,h/700),
 
- 2932  ## THE MAP TURNS, MOVES AND ZOOMS (V5.05): DRAG = TURN, RIGHT DRAG / SHIFT / TWO FINGERS = MOVE, WHEEL / PINCH = ZOOM
- 2956  var UI_STEPS  desktop first (Nikita 16.10): below 1180×700 the whole desk is scaled down, nothing reflows.
- 2957  uiScale() [1]  ≈ if(U.uiScale===undefined){ U.uiScale=1; try{ var v=+localStorage.getItem('lb.uiScale'); if
- 2958  uiScaleNext() [2]  ≈ var i=UI_STEPS.indexOf(uiScale()); U.uiScale=UI_STEPS[(i+1)%UI_STEPS.length];
- 2960  fit() [3]  ≈ var a=el('app'), w=window.innerWidth, h=window.innerHeight, zmax=Math.min(w/1180,h/700),
-
- 2965  ## LOOP
- 2967  var MS  v4.31 (Nikita, 13.10, F-45: '4x too fast'): 1x 1.5 s, 2x 1.0 s, 4x 0.6 s, 10x 0.2 s a year
- 2970  clockOn(from) [1]  v4.46: the run's clock (G.clock, see clockOut in core.js) — starts at the New Game press, saved with the run. 
- 2971  clockTick(dt) [2]  ≈ var c=G&&G.clock; if(!c||G.over||document.hidden) return; dt=Math.min(dt,1000); c.ms+=dt;
- 2974  m3frame(ts) [1]  v5.05: the 3D chart turns its spheres and sends its wave between the years, 20 a second; v5.07: at once when t
- 2975  frame(ts) [24]  ≈ if(!U.last) U.last=ts;
- 3000  tutMute() [1]  everything open, no voices, no helper: the scenarios' hook and the menu's Test play
- 3001  start(seed) [13]  a new game: the helper and the voices again (Test play muted only its own run)
+ 2906  ## LOOP
+ 2908  var MS  v4.31 (Nikita, 13.10, F-45: '4x too fast'): 1x 1.5 s, 2x 1.0 s, 4x 0.6 s, 10x 0.2 s a year
+ 2911  clockOn(from) [1]  v4.46: the run's clock (G.clock, see clockOut in core.js) — starts at the New Game press, saved with the run. 
+ 2912  clockTick(dt) [2]  ≈ var c=G&&G.clock; if(!c||G.over||document.hidden) return; dt=Math.min(dt,1000); c.ms+=dt;
+ 2915  m3frame(ts) [1]  v5.05: the 3D chart turns its spheres and sends its wave between the years, 20 a second; v5.07: at once when t
+ 2916  frame(ts) [24]  ≈ if(!U.last) U.last=ts;
+ 2941  tutMute() [1]  everything open, no voices, no helper: the scenarios' hook and the menu's Test play
+ 2942  start(seed) [13]  a new game: the helper and the voices again (Test play muted only its own run)
 ```
 
 ## menu.js (399 строк)

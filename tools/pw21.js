@@ -13,8 +13,10 @@ const out=[]; const ok=(n,c,x)=>out.push((c?'PASS ':'FAIL ')+n+(x!==undefined?' 
     await U.start(lang,309573272); await p.addScriptTag({content:BOT});
     p.U=U;
     // v5.49: no personal-file window — a forced word is a strip (stays until pressed), hidden while a window stands over the chart: the last strip is read
-    p.pf=async()=>{ await U.closeBig(); await p.evaluate(()=>{ LNU.win=null; LNdraw() }); if(!(await p.isVisible('#pfL .ltr'))) return null;
+    // v5.49 (Nikita 14.12: «delete strips too»): no strip, ever — pf() returns the text of one if it stood (null expected); vo() the crews' words as the journal holds them (role|key)
+    p.pf=async()=>{ await U.closeBig(); await p.evaluate(()=>{ LNU.win=null; LNdraw() }); if(!(await p.$('#pfL .ltr'))) return null;
        return await p.evaluate(()=>{ const e=[...document.querySelectorAll('#pfL .ltr')].pop(); return e.textContent.replace(/\s+/g,' ') }) };
+    p.vo=()=>p.evaluate(()=>window.LN.log.filter(e=>e.code==='voice').map(e=>e.d.role+'|'+e.d.k).join(' '));
     p.big=async()=>p.evaluate(()=>document.getElementById('noteL').textContent.replace(/\s+/g,' '));
     p.redraw=async()=>{ await p.evaluate(()=>LNdraw()) };
     return p;
@@ -29,8 +31,7 @@ const out=[]; const ok=(n,c,x)=>out.push((c?'PASS ':'FAIL ')+n+(x!==undefined?' 
   let f=await p.pf();
   // v5.47: the ring and drive gifts move the in-test bot further, and the works may not stand ready for the ark mark yet — the
   // physicist's {fy} is then «never ready: …» instead of a year. The check follows the core's own forecast
-  const fcSt=await p.evaluate(()=>driveForecast(window.LN,window.LN.arkMark).st);
-  ok('A physicist speaks on the date, with the forecast (a year, or why there is none)', !!f&&/Helm physicist/.test(f)&&/Generation (IV|V|VI)/.test(f)&&(fcSt==='ok'?/year \d{3,4}|year —/.test(f):/never ready/.test(f)), f);
+  ok('A the physicist\'s word on the date is a journal line, no strip', f===null&&/role_sci\|night_dated\./.test(await p.vo()), f);
   await p.screenshot({path:'x2-physicist.png'});
   await p.U.clear();
   // first shift after the date -> chronicle 'dated' + a quiet chief line, no window
@@ -59,23 +60,23 @@ const out=[]; const ok=(n,c,x)=>out.push((c?'PASS ':'FAIL ')+n+(x!==undefined?' 
   ok('A quiet lines carry a role and a name in LN.log', await p.evaluate(()=>['seam_less','seam_more','seam_rich','wreck','disaster','written_off'].every(k=>window.LN.log.some(e=>e.code==='voice'&&e.d.k.indexOf(k+'.')===0&&e.d.role&&e.d.name))));
   await p.screenshot({path:'x3-journal.png',clip:{x:0,y:830,width:1600,height:170}});
   // a crash on landing -> captain window (gap allowing)
-  const cr=await p.evaluate(()=>{ const G=window.LN; LNU.voiceLast=-1000; const k=Object.keys(G.colonies)[0]; log(G,'colony_failed',{n:5,p:k}); LNdraw(); const L=G.letters[G.letters.length-1]; return {pf:L.role+'|'+L.k+'|'+L.sub} });   // a quiet word is a strip now, the whole text is in it
+  const cr=await p.evaluate(()=>{ const G=window.LN; LNU.voiceLast=-1000; const k=Object.keys(G.colonies)[0]; log(G,'colony_failed',{n:5,p:k}); LNdraw(); const L=G.log.filter(e=>e.code==='voice').pop().d; return {pf:L.role+'|'+L.k} });   // v5.49: the word is a journal line (no strip)
   await p.U.closeBig();
   f=await p.evaluate(()=>{ LNdraw(); const e=[...document.querySelectorAll('#pfL.low .ltr')].pop(); return e?e.textContent.replace(/\s+/g,' '):null });
-  ok('A crash on landing opens the captain\'s file', /role_captain\|crash/.test(cr.pf||'')&&!!f&&/Hull captain/.test(f)&&/hull 5/.test(f), f);
+  ok('A a crash on landing is a captain\'s journal line, no strip', /role_captain\|crash/.test(cr.pf||'')&&f===null, f);
   await p.screenshot({path:'x4-crash.png'}); await p.U.clear();
   // the ark drive lands -> physicist window with wake %
   await p.evaluate(()=>{ const G=window.LN; const k=Object.keys(G.colonies).find(k=>planet(k).kind==='works')||Object.keys(G.colonies)[0]; G.driveLvl=G.arkMark-1; G.gen=G.driveLvl; LNU.voiceLast=-1000; driveDone(G,k); LNdraw(); });
   f=await p.pf();
   // v5.10 (ARK.md 2г): the physicist no longer names a wake %: the drive carries the sleepers, the pods and the convoy wake them
-  ok('A ark-drive mark opens the physicist: the drive carries, the convoy wakes (v5.10: no wake %)', !!f&&/Helm physicist/.test(f)&&/convoy/.test(f)&&!/%/.test(f), f);
+  ok('A an ark-drive mark: the physicist\'s journal line, no strip', f===null&&/role_sci\|ark_drive\./.test(await p.vo()), f);
   await p.screenshot({path:'x5-arkdrive.png'}); await p.U.clear();
   // 900 years out: doomsday chronicle + chief window
   await p.evaluate(()=>{ const G=window.LN; G.night=G.day+K.DOOMSDAY_AT+1; G.earth.food=1e5; G.earth.metal=1e5; botRun(2); LNdraw(); });
   f=await p.pf();
   // v4.30: the journal is gone — the chronicle line is checked in LN.log, the window text here
   const dd=await p.evaluate(()=>({chron:window.LN.log.some(e=>e.code==='doomsday')}));
-  ok('A 900 years out: doomsday chronicle (LN.log) + shift chief window', dd.chron&&!!f&&/Shift chief/.test(f)&&/(square|congregation|hall of the Helm)/.test(f), f);
+  ok('A 900 years out: doomsday chronicle (LN.log) + the chief\'s journal line, no strip', dd.chron&&f===null&&/role_chief\|doomsday\./.test(await p.vo()), f);
   await p.screenshot({path:'x6-doomsday.png'}); await p.U.clear();
   // dusk shifts
   await p.evaluate(()=>{ botRun(K.SHIFT_YEARS*4); LNdraw(); });
@@ -92,7 +93,7 @@ const out=[]; const ok=(n,c,x)=>out.push((c?'PASS ':'FAIL ')+n+(x!==undefined?' 
   ok('B modal: collapse (N-09)', /our galaxy collapses/.test(mru)&&/build an ark and take people to another galaxy/.test(mru), mru.slice(0,160));
   await p.U.tap('[data-act="nightok"]'); await p.waitForTimeout(150);
   f=await p.pf();
-  ok('B physicist', !!f&&/Helm physicist/.test(f)&&/generation IV/i.test(f), f);
+  ok('B the physicist\'s journal line, no strip', f===null&&/role_sci\|night_dated\./.test(await p.vo()), f);
   await p.screenshot({path:'x7-physicist-b.png'}); await p.U.clear();
   await p.evaluate(()=>{ const E=window.LN.earth; E.metal=9e4;E.parts=9e4;E.fuel=9e4;E.food=9e4; window.LN.night=window.LN.day+2; LNdraw(); });
   await p.U.until(()=>p.evaluate(()=>!!window.LN.over),200,10); await p.U.pause();

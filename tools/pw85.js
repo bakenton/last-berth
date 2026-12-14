@@ -6,7 +6,7 @@
 //  2  helper skipped (everything open), year 0: the tab is there with the other five
 //  3  events that used to raise a personal file (forced words: the date of the Night) and losses (hull written off, depleted, colony failed, hub lost):
 //     no PERSONAL FILES / LOSSES button, no window, no red badge, no «new» mark, the clock keeps running
-//  4  a word is still a strip at the foot of the map; a press opens it, a second puts it away; no archive
+//  4  no strip at the foot of the map at all (a crew word, the ark drive, doomsday, the door): nothing queued, no G.letters, the clock runs
 //  5  screenshots 1440×900 in work/playtest/v549/, no page errors
 const {chromium}=require(process.env.LB_PLAYWRIGHT||'playwright');
 const UI=require('./pw-ui.js');
@@ -19,7 +19,7 @@ const tabs=p=>p.evaluate(()=>({n:document.querySelectorAll('#tabs [data-act="tab
 const seen=p=>p.evaluate(()=>{ const t=document.body.innerText;
   return {files:/PERSONAL FILES/i.test(t),loss:/LOSSES/i.test(t),btn:!!document.querySelector('.ltarch,[data-v="letters"],[data-v="loss"]'),
     win:!!document.querySelector('.pfbox,#pfL.full,#pop .lss'),pf:!!LNU.pf,badgeRed:!!document.querySelector('#pfL .bdg'),big:LNI.big(),
-    unreadMark:!!document.querySelector('.ltr.unread')} });
+    unreadMark:!!document.querySelector('.ltr')} });
 const clean=s=>!s.files&&!s.loss&&!s.btn&&!s.win&&!s.pf&&!s.badgeRed&&!s.unreadMark;
 
 async function run(b,vp){
@@ -72,17 +72,14 @@ async function run(b,vp){
   ok('3: the clock runs on (day advances, not paused, not halted)', d1.day>d0&&!d1.paused&&!d1.halted, JSON.stringify([d0,d1]));
   await shot('3-after-events');
   await U.pause();
-  // ---- 4 strips stay
-  const strip=await p.evaluate(()=>{ LNU.voiceLast=-1000; log(LN,'colony_failed',{n:6,p:Object.keys(LN.colonies)[0]}); LNdraw(); return !!document.querySelector('#pfL.low .ltr') });
-  ok('4: a crew word is a strip at the foot of the map', strip);
-  await p.waitForTimeout(200); await shot('4-strip');
-  const cnt=()=>p.evaluate(()=>document.querySelectorAll('#pfL .ltr').length);
-  const n0=await cnt();
-  await U.tap('#pfL .ltr'); await p.waitForTimeout(200);
-  ok('4: a press opens it, no archive button beside it', await p.isVisible('#pfL .ltr.open')&&!(await p.$('#pfL .ltarch')));
-  await shot('4-strip-open');
-  await U.tap('#pfL .ltr.open'); await p.waitForTimeout(200);
-  ok('4: a second press puts it away', (await cnt())===n0-1&&!(await p.$('#pfL .ltr.open')), n0+' → '+await cnt());
+  // ---- 4 v5.49 (Nikita 14.12: «delete strips too»): no strip at the foot of the map, not even a forced word; the journal keeps the line
+  const strip=await p.evaluate(()=>{ log(LN,'colony_failed',{n:6,p:Object.keys(LN.colonies)[0]}); LN.night=LN.day+500; LN.nightSeen=true; log(LN,'ark_drive',{g:3,w:60,y:LN.night}); log(LN,'doomsday',{n:900,b:600,h:1000}); log(LN,'door_opened',{y:LN.night,n:10,r:'VII',d:20}); LNdraw();
+    return {strip:!!document.querySelector('.ltr'),txt:(document.getElementById('pfL')||{innerText:''}).innerText.trim(),letters:!!LN.letters,big:LNI.big()} });
+  ok('4: after a crew word, the ark drive, doomsday and the door — no strip, nothing queued, no G.letters', !strip.strip&&!strip.txt&&!strip.letters, JSON.stringify(strip));
+  for(let i=0;i<4&&await p.evaluate(()=>LNI.big()==='note');i++) await U.tap('[data-act="noteok"]');
+  await U.play(2); await p.waitForTimeout(1200); await U.pause();
+  ok('4: a second later — still none, the clock ran on', !(await p.$('.ltr'))&&!(await p.evaluate(()=>LN.letters)), '');
+  await shot('4-no-strip');
   ok('5: no page errors', !p.errs.length, p.errs.join(' | '));
   await p.close() }
 

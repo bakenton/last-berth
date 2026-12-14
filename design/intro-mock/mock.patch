@@ -1,0 +1,208 @@
+--- a/work/ui.js
++++ b/work/ui.js
+@@ -1306,7 +1306,8 @@
+    a green ring about the world (.gpulse), the next ring on the floor, the tab button. It goes out at the player's first press on that target
+    (U.seenGoal, by objective and target) and is quieter than the red alarms (thin, slow, green). Not while the helper holds the screen */
+ function goalSync(){ var O=objectives(G); U.objO=O; U.objL=objNow(O); U.goalT=goalTargets() }
+-function goalTargets(){ var out=[]; if(!G||G.over||tutHold()) return out; if(U.seenFor!==G||!U.seenGoal){ U.seenGoal={}; U.seenFor=G }
++function goalTargets(){ var out=[]; if(!G||G.over||tutHold()||IM.beat<3) return out;   // MOCK
++  if(U.seenFor!==G||!U.seenGoal){ U.seenGoal={}; U.seenFor=G }
+   (U.objL||[]).slice(0,2).forEach(function(o){ var key=o.code+'|'+(o.p||o.n||''), g=OBJ_GO[o.code], t={key:key,p:o.p&&planet(o.p)?o.p:null,tab:(g==='tech'||g==='ark')&&can(g)&&(g!=='ark'||pathOpen())?g:null,ring:o.code==='o_survey'&&nextRing()>=0};
+     if(!U.seenGoal[key]&&(t.p||t.tab||t.ring)) out.push(t) });
+   return out }
+@@ -1352,7 +1353,7 @@
+ function building(){ return G.ships.filter(function(s){ return s.mode==='building' }).sort(function(a,b){ return a.t-b.t }) }
+ function hullProgress(s){ var h=HULLS[s.hull], tot=Math.max(1,h?h.days:1); return Math.max(0,Math.min(1,1-(s.t||0)/tot)) }
+ function forWorld(s){ return s.lineFor||(s.pend&&s.pend.from)||null }
+-function drawCards(){ var b=can('yard')?building():[], h=objCard()+ordBlock()+ordFlash()+ordCard(), hk=hackNext(G);   // v5.21: the objective is the first card
++function drawCards(){ var b=can('yard')?building():[], h=IM.beat<3?imCard():imOkBar()+objCard()+ordBlock()+ordFlash()+ordCard(), hk=IM.beat<3?null:hackNext(G);   // v5.21: the objective is the first card
+   if(hk&&!hackOn()) h+='<button class="bcard hk" type="button" data-act="hack"><b>'+esc(T('hk_card'))+'</b><span>'+esc(hackWho(hk))+'</span><i>'+esc(T('hk_cardGo'))+'</i></button>';   // v5.09 (Nikita 10.11): the hack never opens by itself — this card, the Tech tab or the Ark window start it
+   /* v5.44 (Nikita 19.11: «в правой части экрана показывает какие суда сейчас строятся. Хочу, чтобы это было в отдельном блоке что-то вроде shipyard progress/building»):
+      the yards' hulls are one block of their own under the objective's — BUILDING, the count, and a timer row for each (name, where to, years left, the bar), as the builder timers of Clash of Clans */
+@@ -1441,6 +1442,7 @@
+     if(t!==null){ var up=t>=0.05, dn=t<=-0.05; tt='<span class="'+(up?'up':(dn?'dn':'fl'))+'">'+(up?'▲ +':(dn?'▼ −':'— '))+Math.abs(t).toFixed(1)+esc(T('u_perYr'))+'</span>' }
+     var bad=(k==='food'&&(G.hungry||E.food/Math.max(0.1,nd.food)<25))||(k==='metal'&&(G.cold||E.metal/Math.max(0.1,nd.metal)<25))||(k==='fuel'&&E.fuel<30);
+     var fc=k==='food'?(G.foodFc||(G.day<200?foodForecast(G):null)):null, ends=fc?'<em>'+esc(fill(T('u_ends'),{y:fc.y}))+'</em>':'';   // v4.36: the core forecasts from year 200; the strip shows the end from year 0
++    if(k==='food'&&(!fc||fc.n>K.FOOD_HORIZON)&&IM.beat>=2&&(G.delivered.food||0)>0){ var tg_=trend('food'); ends='<em class="imgrow'+(Date.now()<IM.flash?' fl':'')+'">'+esc(tg_!==null&&tg_>0.05?'FED ▲ +'+tg_.toFixed(1)+'/yr':'FED')+'</em>' }   // MOCK: the red ENDS turns into the green number
+     if(k==='people'){ var bx=birthX(); ends='<em style="color:'+birthCol(bx)+'" title="'+attr(fill(T('u_birthsHint'),{lo:birthTxt(K.FED_MIN),hi:birthTxt(K.FED_MAX),n:K.FED_YEARS,y:Math.floor(E.food/Math.max(0.1,nd.food||1))}))+'">'+esc(fill(T('u_birthTop'),{x:birthTxt(bx)}))+'</em>' }
+     h+='<div class="rc'+(bad?' bad':'')+(U.gtick&&U.gtick[k]>Date.now()?' tk':'')+(U.pop==='flow:'+k?' on':'')+'" data-r="'+k+'" data-act="pop" data-v="flow:'+k+'"><small>'+resIc(k,13)+esc(T(k).toUpperCase())+ends+'</small><b style="color:'+C[k]+'">'+num(E[k])+'</b>'+tt+'</div>' });
+   setHTML('res',h) }
+@@ -1732,7 +1734,7 @@
+ /* ---------- big windows: language, the end, the Night, the shift, notes — one at a time, time stands ---------- */
+ var NOTE_CODES={drive_mark:'noteDrive',mutiny_warn:'noteArk',food_horizon:'noteEarth',night_near:'noteArk'};
+ function evName(t){ return T('ev'+t.charAt(0).toUpperCase()+t.slice(1)) }
+-function note(o){ U.notes.push(o) }
++function note(o){ if(IM.beat<3) return; U.notes.push(o) }   // MOCK: no window over the game in beats 1–2
+ function chronLines(k){ var out='', n=0;
+   for(var i=G.log.length-1;i>=0&&n<k;i--){ var e=G.log[i]; if(TONE[e.code]!=='ch') continue; var t=logText(e); if(!t) continue;
+     out='<div><b>'+String(e.day).padStart(4,'0')+'</b>'+esc(t)+'</div>'+out; n++ }
+@@ -1830,6 +1832,83 @@
+ function helpPref(){ return !TUTX.off }
+ var OPEN_ALL=['people','food','line','speed','fuel','earth','metal','order','yard','fleet','parts','machines','tech','advisor','worlds','sectors','events','ring2','zoom','ring3','night','ark','reserve','lift','evac'];
+ var TAB_KEYS={earth:1,worlds:1,tech:1,yard:1,fleet:1,ark:1};
++
++/* ===== INTRO MOCK (design/INTRO-v2.md, beats 1–2) — a copy of the interface, not the game =====
++   The helper (TMSG, GOT IT) and Alexandra's voice are off; only the objective card teaches. The card says WHAT; a player who makes no
++   progress for LADDER_WHERE_S real seconds sees the control pulse (WHERE); LADDER_HOW_S later, a line under the objective (HOW). */
++var LADDER_WHERE_S=30, LADDER_HOW_S=30;   // real seconds without progress; ?ladder=fast makes both 5
++var MOCK_YARD_YEAR=150;    // fallback: the Yard opens by this year at the latest (as today's yard step: day 150)
++var MOCK_END_YEAR=450;     // fallback: nobody stays in the beats for ever — the game goes on as it is today
++if(/[?&]ladder=fast/.test(location.search)){ LADDER_WHERE_S=5; LADDER_HOW_S=5 }
++var IM={beat:1,idle:0,level:0,sig:'',sub:'',flash:0,okMsg:'',okUntil:0,sawTrouble:false,built:[],started:false};
++window.LNIM=IM;   // hook for the check script
++function imReset(){ IM.beat=1; IM.idle=0; IM.level=0; IM.sig=''; IM.sub=''; IM.flash=0; IM.okMsg=''; IM.okUntil=0; IM.sawTrouble=false; IM.built=[]; IM.started=false }
++function imTransit(){ return G.ships.some(function(s){ return s.job==='colonize'&&s.mode==='transit' }) }
++function imBuilding(){ return G.ships.some(function(s){ return s.mode==='building' }) }
++function imLineless(){ return Object.keys(G.colonies).filter(function(k){ var p=planet(k); return p&&p.kind!=='works'&&!onLine(G,k).length&&G.reserves[k]>0 })[0]||null }
++function imOnLine(id){ var s=shipById(G,id); return !!s&&s.mode!=='dead'&&!!((s.from&&s.to)||s.pend) }
++function imW(pid){ return '#map .wd[data-p="'+pid+'"] circle[fill="transparent"]' }
++function imFarm(){ return freeWorld(G,'farm')||freeWorld(G) }
++/* what the card says now: {sub, bad (the trouble, red), goal, how, win (the window the target is in), at (selector or null), wait} */
++function imEval(){
++  var nc=reach(G), free=freeHullAtPier(), tr=imTransit(), W=imLineless(), first=firstCol(), pf, e;
++  if(IM.beat===1){
++    if(!nc&&!tr){ pf=imFarm();
++      return {sub:'1a',bad:fill('Rations run out in {y}.',{y:fcYear()}),goal:'Settle a farm.',how:U.win===pf?'Press SEND.':'Press the world, then SEND.',win:pf,at:U.win===pf?'#ovl [data-act="send"]':imW(pf)} }
++    if(!nc) return {sub:'1b',goal:'Settlers are sailing.',how:'Let time run.',wait:true};
++    if(first&&!onLine(G,first).length)
++      return {sub:'1c',goal:'Farm founded. Haul its food home.',how:U.win===first?'Press ASSIGN on a hull.':'Press the farm, then ASSIGN a hull.',win:first,at:U.win===first?'#ovl [data-act="assign"]':imW(first)};
++    return {sub:'1d',goal:'First food is on its way.',how:'Let time run.',wait:true} }
++  /* beat 2 */
++  if(IM.sawTrouble) G.ships.forEach(function(s){ if(s.mode==='building'&&IM.built.indexOf(s.id)<0) IM.built.push(s.id) });
++  var late=IM.built.filter(function(id){ return !imOnLine(id) }).length>0;   // a hull the player built that stands on no line yet
++  if(imBuilding()&&IM.sawTrouble) return {sub:'2d',goal:'A hull is being built.',how:'Let time run.',wait:true};
++  if(tr) return {sub:'2w',goal:'Settlers are sailing.',how:'Let time run.',wait:true};
++  if(free&&(W||late)){ var lw=W||lineless();
++    return {sub:'2c',bad:W?pname(W)+' has no hull.':'',goal:W?'Put a hull on its line.':'Hull built. Put it on a line.',how:U.win===lw?'Press ASSIGN on the hull.':(W?'Press '+pname(W)+', then ASSIGN a hull.':'Press a world, then ASSIGN the hull.'),win:lw,at:U.win===lw?'#ovl [data-act="assign"]':imW(lw)} }
++  if(!free&&(W||nc>=2)) return {sub:'2b',bad:'No free hull.',goal:'Build one.',how:U.win==='yard'?'Press BUILD on a hull.':'Open YARD, then press BUILD.',win:'yard',
++    at:U.win==='yard'?'#ovl [data-act="build"]:not([aria-disabled="true"])':'#tabs [data-v="yard"]'};
++  pf=freeWorld(G);
++  return {sub:'2a',goal:'Settle a second world.',how:U.win===pf?'Press SEND.':'Press the world, then SEND.',win:pf,at:pf?(U.win===pf?'#ovl [data-act="send"]':imW(pf)):null} }
++/* called from tutTick on every draw: moves the beats on, opens what a beat needs */
++function imTick(){ var t=U.tut, ev;
++  if(!IM.started&&!U.menu){ IM.started=true; U.paused=false }   // the terminal is over: the clock runs by itself from the first moment, 1×
++  if(IM.beat===1&&(G.delivered.food||0)>0){ IM.beat=2; IM.flash=Date.now()+4500; IM.okMsg='First harvest is home. Rations are safe.'; IM.okUntil=Date.now()+7000; IM.idle=0; IM.level=0 }
++  if(IM.beat===1&&(imTransit()||reach(G)>0)) tutOpen(['fuel']);   // as the SEND step did: the cost of the voyage is a thing to see
++  if(IM.beat<3&&G.day>=MOCK_YARD_YEAR) tutOpen(['metal','order','yard']);   // fallback: the Yard opens by this year whatever the player has done
++  if(IM.beat<3&&G.day>=MOCK_END_YEAR){ IM.beat=3; IM.okMsg=''; tutOpen(['earth','fuel','metal','order','yard']); t.step=4 }   // fallback: the beats end
++  if(IM.beat===2){
++    ev=imEval();
++    if(ev.sub==='2b'&&!IM.sawTrouble){ IM.sawTrouble=true; tutOpen(['metal','order','yard']) }   // the Yard opens at the moment of the trouble, not before
++    var done=IM.sawTrouble&&IM.built.length>0&&!imBuilding()&&IM.built.every(imOnLine);   // the built hull sails on a line
++    if(done){ IM.beat=3; IM.okMsg=done?'Hull is on its line.':''; IM.okUntil=Date.now()+7000; tutOpen(['earth','fuel','metal','order','yard']); t.step=4 } }
++  if(IM.beat<3) G.safe=true }
++/* the ladder clock: real seconds, only while the page is seen, no menu and no terminal; a progress or a change of the goal starts it again */
++setInterval(function(){ if(!G||IM.beat>=3||!U.langPicked||U.menu||G.over||document.visibilityState!=='visible') return;
++  var ev=imEval(), rel=ev.win!==undefined&&ev.win!==null&&U.win===ev.win, sig=ev.sub+'|'+(rel?1:0)+'|'+(ev.wait?(halted()?'h':'r'):'');
++  if(sig!==IM.sig){ IM.sig=sig; IM.idle=0; if(IM.level){ IM.level=0; draw() } return }
++  if(ev.wait&&!halted()){ IM.idle=0; if(IM.level){ IM.level=0; draw() } return }   // time is running and there is nothing to press: no hint
++  IM.idle+=0.25; var l=IM.idle>=LADDER_WHERE_S+LADDER_HOW_S?2:(IM.idle>=LADDER_WHERE_S?1:0);
++  if(l!==IM.level){ IM.level=l; draw() } },250);
++setInterval(function(){ if(G&&IM.beat<3) imPlace() },400);
++function imTarget(ev){ if(ev.wait) return halted()?'#top .spd':null; return ev.at }
++function imOkBar(){ return Date.now()<IM.okUntil&&IM.okMsg?'<div class="ocard im"><div class="imok"><i>✓</i>'+esc(IM.okMsg)+'</div></div>':'' }
++function imCard(){ var ev=imEval(), now=Date.now(), h='<div class="ocard im" id="imcard"><div class="hd"><span>'+HEXI+esc(T('o_head'))+'</span></div>';
++  if(now<IM.okUntil&&IM.okMsg) h+='<div class="imok"><i>✓</i>'+esc(IM.okMsg)+'</div>';
++  h+='<div class="tt">'+(ev.bad?'<span class="imbad">'+esc(ev.bad)+'</span> ':'')+esc(ev.goal)+'</div>';
++  if(IM.level>=2) h+='<div class="imhow">'+esc(ev.how)+'</div>';
++  return h+'</div>' }
++function imPlace(){ var R=el('imRing'), ev, tg, sel; if(!R) return;
++  if(!G||IM.beat>=3||IM.level<1||U.menu){ R.style.display='none'; return }
++  ev=imEval(); sel=imTarget(ev); tg=sel?tutTarget({at:sel}):null;
++  if(!tg){ R.style.display='none'; return }
++  var ar=el('app').getBoundingClientRect(), z=appZoom(), r=tg.getBoundingClientRect(), P=6, W=ar.width/z, H=ar.height/z;
++  var x0=Math.max(0,(r.left-ar.left)/z-P), y0=Math.max(0,(r.top-ar.top)/z-P), x1=Math.min(W,(r.right-ar.left)/z+P), y1=Math.min(H,(r.bottom-ar.top)/z+P);
++  var cc=el('imcard'), cov=false;   // a wide window (the Yard) lies over the card: the HOW line is said again under the ring
++  if(IM.level>=2&&cc){ var cr=cc.getBoundingClientRect(), hit=document.elementFromPoint(cr.left+24,cr.bottom-10); cov=!!hit&&!hit.closest('#cards') }
++  if(cov) R.setAttribute('data-how',ev.how); else R.removeAttribute('data-how');
++  R.style.display='block'; R.style.left=x0+'px'; R.style.top=y0+'px'; R.style.width=(x1-x0)+'px'; R.style.height=(y1-y0)+'px' }
++/* ===== end of the intro mock block ===== */
+ function tutBlank(){ return {lock:false,help:false,open:{},fresh:{},seen:{},step:-1,seq:0,q:[],msg:null,nar:null} }
+ function secVis(sec){ return sectorOpen(G,sec)&&!ringOut(G,sec)&&(!U.tut.lock||can('ring2')||sec<1) }
+ function visRings(){ return U.tut.lock&&!can('ring2')?Math.min(1,SECTORS.length):SECTORS.length }
+@@ -1952,8 +2031,7 @@
+ function evOn(){ return !!(G.dir&&G.dir.ev&&G.dir.ev.length) }   // v4.40: a soft step opened early has no sector to name — N07 said «Space over  flows…»
+ function partsHome(){ return (G.delivered.parts||0)>0||G.earth.parts>0 }
+ /* a new game: step 1 (the main menu and its terminal come before it) */
+-function tutNew(){ var on=helpPref(); U.tut=tutBlank(); var t=U.tut; t.lock=on; t.help=on;
+-  if(!on) tutOpenAll(); tutStep(0); t.seq=G.log.length?G.log[G.log.length-1].seq||0:0 }
++function tutNew(){ U.tut=tutBlank(); var t=U.tut; t.lock=true; t.help=false; imReset(); t.step=0; tutOpen(['people','food','line','speed']); t.seq=G.log.length?G.log[G.log.length-1].seq||0:0 }   // MOCK: no helper, no first step; the map, the clock, the larder
+ /* a run already under way (an old save, or the helper turned on in the middle): what has happened is not told again */
+ function tutQuiet(){ var t=U.tut, i;
+   i=Math.max(0,t.step); while(i+1<STEPS.length&&stepReady(i+1)) i++; t.step=i;
+@@ -2011,6 +2089,7 @@
+   t.q=t.q.filter(function(x){ return !TMSG[x.id] }); t.msg=null; act(G,'helper',{on:false}) }
+ function tutOn(){ var t=U.tut; if(t.help) return; t.help=true; tutQuiet(); act(G,'helper',{on:true}) }
+ function tutTick(){ var t=U.tut; if(!U.langPicked||G.over) return;
++  if(IM.beat<3){ imTick(); if(IM.beat<3) return }   // MOCK: the beats go before the old steps
+   tutLog();
+   if(t.step>=0&&stepReady(t.step+1)) tutStep(t.step+1);
+   if(t.lock&&t.step===0&&!t.msg&&!t.q.length&&!t.open.speed&&!G.ships.some(function(s){ return s.job==='colonize' })) tutOpen(['speed']);   // never stuck on a stopped clock
+@@ -2089,7 +2168,7 @@
+ function tutSave(){ var t=U.tut, o={}; TUT_KEEP.forEach(function(k){ if(t[k]!==undefined) o[k]=t[k] });
+   var sn={}; for(var k in t.seen) sn[k]=1; t.q.forEach(function(x){ delete sn[x.id] }); if(t.msg) delete sn[t.msg.id]; if(t.nar) delete sn[t.nar.id];
+   o.seen=sn; return o }
+-function tutLoad(o){ clearTimeout(NART); U.tut=tutBlank(); var t=U.tut;
++function tutLoad(o){ clearTimeout(NART); U.tut=tutBlank(); var t=U.tut; IM.beat=3;
+   if(!o){ tutOpenAll(); t.step=0; tutQuiet(); return }   // a save from before v4.36: everything open, no helper, the story goes on from here
+   TUT_KEEP.forEach(function(k){ if(o[k]!==undefined) t[k]=o[k] });
+   if(!t.lock) tutOpenAll();
+@@ -2131,7 +2210,7 @@
+   if(!G) return;
+   if(G.pathStep===undefined) G.pathStep=G.day>0?pathModel().step:1;   // PATH: a run already under way is not shown steps it passed long ago
+   voiceWatch(); watchRings(); tutTick();
+-  goalSync(); drawTop(); drawRes(); drawTabs(); drawMap(); drawNightFx(); drawEvBar(); drawCards(); drawSide(); drawWin(); drawPop(); drawBig(); drawPF(); focusFix(); flashFix(); pathAnim(); tutPlace(); noteSettle(); giftFlush();
++  goalSync(); drawTop(); drawRes(); drawTabs(); drawMap(); drawNightFx(); drawEvBar(); drawCards(); drawSide(); drawWin(); drawPop(); drawBig(); drawPF(); focusFix(); flashFix(); pathAnim(); tutPlace(); imPlace(); noteSettle(); giftFlush();
+   var m=el('map'); if(m.pauseAnimations){ if(halted()) m.pauseAnimations(); else m.unpauseAnimations() }
+ }
+ 
+@@ -2726,7 +2805,7 @@
+   return '<div class="menu"><button type="button" data-act="sfx">'+ic('speed',15)+esc(T('u_mSound'))+' <b>'+esc(T(SFX.isOn()?'u_on':'u_off'))+'</b></button>'+
+     (MUS.has()?'<button type="button" data-act="mus">'+ic('speed',15)+esc(T('u_mMusic'))+' <b>'+esc(T(MUS.isOn()?'u_on':'u_off'))+'</b></button><div class="mcred">'+esc(T('u_musCredit'))+'</div>':'')+
+     '<button type="button" data-act="uisize">'+ic('tWorlds',15)+esc(T('u_mSize'))+' <b>'+Math.round(uiScale()*100)+'%</b></button>'+
+-    '<button type="button" data-act="help">'+ic('peopleA',15)+esc(T('u_mHelp'))+' <b>'+esc(T(U.tut.help?'u_on':'u_off'))+'</b></button><hr>'+
++    '<hr>'+
+     '<button type="button" data-act="save">'+ic('unloading',15)+esc(T('u_mSave'))+'</button><button type="button" data-act="load">'+ic('loading',15)+esc(T('u_mLoad'))+'</button>'+
+     '<button type="button" data-act="export">'+ic('unloading',15)+esc(T('u_mExport'))+'</button>'+
+     (textsVisible()?'<button type="button" data-act="texts">'+ic('loading',15)+esc(T('textsReload'))+'</button>':'')+'<hr>'+
+@@ -2997,9 +3076,9 @@
+   requestAnimationFrame(frame);
+ }
+ /* everything open, no voices, no helper: the scenarios' hook and the menu's Test play */
+-function tutMute(){ TUTX.off=true; TUTX.story=false; clearTimeout(NART); var t=U.tut; t.nar=null; t.q=[]; t.msg=null; if(t.lock){ G.safe=false; t.lock=false; tutOpenAll() } t.help=false; draw() }
++function tutMute(){ IM.beat=3; TUTX.off=true; TUTX.story=false; clearTimeout(NART); var t=U.tut; t.nar=null; t.q=[]; t.msg=null; if(t.lock){ G.safe=false; t.lock=false; tutOpenAll() } t.help=false; draw() }
+ function start(seed){
+-  if(!TUTX.hook){ TUTX.off=false; TUTX.story=true }   // a new game: the helper and the voices again (Test play muted only its own run)
++  if(!TUTX.hook){ TUTX.off=false; TUTX.story=false }   // MOCK: no voice lines   // a new game: the helper and the voices again (Test play muted only its own run)
+   G=newGame(seed||undefined); tutNew();
+   G.hackGate=!TUTX.hook||!!window.LBHACKTEST; U.hackGo=false;   // the hack (Nikita 04.11): a player's run; the scenarios' hook «всё открыто» skips it unless a scenario asks
+   U.win=null; U.tab=null; U.pop=null; U.paused=true; U.acc=0; U.hist=[]; U.voiceSeq=0; U.voiceLast=0; U.voy={}; U.capt={}; U.founded=0; U.gifts=[]; U.giftBusy=0; U.notes=[]; U.who={}; U.scrapArm=null; U.gk=null; U.foodWarnAt=null; U.worksSeen=false; U.focusK=null; U.strips=[]; U.ltOpen=null; U.ordSel={}; lineWhy={}; HTMLCACHE={};
+--- a/work/web/ui.css
++++ b/work/web/ui.css
+@@ -636,3 +636,15 @@
+ .ah-fate.lv{padding-top:7px;padding-bottom:7px}.ah-leave{display:flex;align-items:center;gap:12px;font:normal 12.5px var(--h);color:var(--mid)}.ah-leave .lw{color:var(--red)}.ah-leave .b{white-space:nowrap;padding-top:5px;padding-bottom:5px}
+ #foundryblk>.sec:first-child{margin-top:14px}.fsw{margin:6px 0 4px}.fsw button{min-width:44px}
+ .wlost{display:flex;justify-content:space-between;align-items:center;gap:10px;border:1px solid var(--ppl);color:var(--ppl);padding:7px 10px;font-size:12.5px;margin:8px 0}.wlost span{display:flex;align-items:center;gap:8px}
++
++/* INTRO MOCK */
++#imRing{position:absolute;z-index:25;border:2px solid var(--ppl);pointer-events:none;display:none;animation:tr 1.3s infinite}
++.ocard.im{cursor:default}.ocard.im:hover{background:rgba(20,20,23,.94)}
++.ocard.im .imbad{color:var(--red)}
++.ocard.im .imhow{padding:8px 10px 10px;border-top:1px solid var(--ln);font:400 12.5px var(--h);color:var(--ppl);animation:tin .25s}
++.ocard.im .imok{padding:7px 10px;border-bottom:1px solid var(--ln);font:600 11px var(--h);letter-spacing:.06em;color:var(--food,#3ddc84)}
++.ocard.im .imok i{font-style:normal;margin-right:6px}
++.rc em.imgrow{color:#3ddc84}.rc em.imgrow.fl{animation:imfl 1.1s ease-in-out 4}
++@keyframes imfl{0%,100%{opacity:1}50%{opacity:.25}}
++#imTag{position:fixed;right:6px;bottom:44px;z-index:90;padding:3px 8px;background:#000;border:1px solid var(--ppl);color:var(--ppl);font:600 10px var(--h);letter-spacing:.14em;text-transform:uppercase;pointer-events:none}
++#imRing[data-how]::after{content:attr(data-how);position:absolute;left:-2px;top:100%;margin-top:8px;padding:5px 9px;background:#000;border:1px solid var(--ppl);color:var(--ppl);font:400 12.5px var(--h);white-space:nowrap}
+--- a/work/web/shell.html
++++ b/work/web/shell.html
+@@ -10,7 +10,7 @@
+ <div id="mapbox"><canvas id="map3d" aria-hidden="true"></canvas><svg id="map" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Star map"></svg><div id="nightfx" aria-hidden="true"><i class="nfd"></i><i class="nfr"></i><i class="nfn"></i><i class="nfs"></i><i class="nfb"></i><i class="nft"></i></div><div id="evbar"></div><div id="cards"></div><div id="zoom"></div><div id="tip"></div></div>
+ <div id="side"></div><div id="ovl"></div><div id="pop"></div><div id="toasts" role="status" aria-live="polite"></div>
+ <div id="pfL"></div><div id="noteL"></div>
+-<div id="voice"></div><div id="tutL"></div><div id="tutRing"></div><div id="tutRing2"></div><div id="helper" role="dialog" aria-live="polite"></div>
++<div id="voice"></div><div id="tutL"></div><div id="tutRing"></div><div id="tutRing2"></div><div id="imRing"></div><div id="helper" role="dialog" aria-live="polite"></div><div id="imTag">INTRO MOCK · beats 1–2 · not the game</div>
+ </div>
+ <div id="menu" hidden></div>
+ <div id="logbox" hidden><div id="logpane"><div class="loghead"><span id="loghead"></span><button class="b pri" type="button" data-act="savelog" id="b-savelog"></button><button class="b" type="button" data-act="copylog" id="b-copylog"></button><button class="b" type="button" data-act="closelog" id="b-closelog"></button></div><textarea id="logtxt" readonly spellcheck="false"></textarea></div></div>

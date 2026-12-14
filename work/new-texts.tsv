@@ -1304,3 +1304,9 @@ UI	u_leftEarly	Left before the Night
 UI	u_worksLost	Loses {n} parts/yr — not enough feed.	
 UI	u_worksLostM	Earth has the metal.	
 UI	h_earth_6	Foundry — turns idle metal into parts. Each level is paid once, in metal.	
+UI	u_fullRun	Full line · {n} / {m} years	
+UI	u_fullOn	Full line · hulls +{s}% faster, flights −{f}% fuel	
+UI	u_fullOnW	Full line · hulls +{s}% faster, flights −{f}% fuel, +{w}% parts	
+MSG	ok_fullFirst	Full line: {world}. Hulls fly faster there.	
+UI	h_world_7	Full line — a line that carries all the world makes, year after year, earns faster hulls and cheaper flights. One short year ends it.	
+UI	h_works_6	Full line — a works fed in full, year after year, earns faster hulls, cheaper flights and more parts. One short year ends it.	

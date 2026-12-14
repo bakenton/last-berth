@@ -29,8 +29,7 @@ function ui(p){
   const closeBig=async()=>{ for(let i=0;i<8;i++){ await p.evaluate(()=>LNdraw());   // окно могло открыться в ядре (botRun), а отрисовка ещё не прошла
       const k=await p.evaluate(()=>LNI.big());
       if(k==='shift') await tap('[data-act="shiftok"]'); else if(k==='night') await tap('[data-act="nightok"]'); else if(k==='note') await tap('[data-act="noteok"]'); else break } };
-  const clear=async()=>{ await closeBig();
-    for(let i=0;i<4&&await p.isVisible('#pfL [data-act="pfok"]');i++) await tap('#pfL [data-act="pfok"]') };
+  const clear=async()=>{ await closeBig() };   // v5.49: no personal file to close
   // v4.42: the player has 1/2/4 — a scenario's 10 is set through the hook (no button any more), the rest are pressed
   const speed=async v=>{ if(v===0){ if(!(await p.evaluate(()=>LNU.paused))) await tap('#top [data-act="spd"][data-v="0"]') } else if(v===10) await p.evaluate(()=>{ LNU.speed=10; LNU.paused=false; LNdraw() }); else await tap('#top [data-act="spd"][data-v="'+v+'"]') };
   const pause=()=>speed(0);

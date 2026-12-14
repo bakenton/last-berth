@@ -274,15 +274,6 @@ svg.gi{fill:currentColor}
 .nbtn{display:flex;gap:10px;justify-content:flex-end;align-items:center;margin-top:4px}.nbtn .b{padding:8px 22px}.nbtn label{margin-right:auto;font-size:12px;color:var(--mid);display:flex;gap:6px;align-items:center;cursor:pointer}
 .chron{border-top:1px solid var(--ln);padding-top:8px;font-size:12.5px;color:var(--mid)}.chron div{padding:2px 0}.chron b{color:var(--ink);font-weight:600;margin-right:6px}
 #lang .nwin{width:520px}.langrow{display:flex;gap:10px}.langrow .b{flex:1;padding:12px;font-size:13px}
-/* crew words: a strip at the foot of the map (v5.49: no whole-screen file, no archive) */
-#pfL{position:absolute;z-index:19;display:none}
-#pfL.low{display:flex;flex-direction:column;gap:4px;align-items:flex-start;left:96px;bottom:12px;width:430px}#pfL.low.beside{left:564px}
-.ltr{display:grid;grid-template-columns:36px 1fr;column-gap:10px;align-items:center;width:100%;text-align:left;background:rgba(20,20,23,.96);border:1px solid var(--ln);border-left:3px solid var(--dim);padding:4px 10px 4px 4px;margin-bottom:0}
-.ltr.fresh{animation:tin .3s,ltrp 1.2s ease-out 2}@keyframes ltrp{0%{background:rgba(255,210,63,.28)}100%{background:rgba(20,20,23,.96)}}
-.ltr canvas{grid-row:1/3;width:36px;height:36px;image-rendering:pixelated;border:1px solid var(--ln);align-self:start}
-.ltr .lth{display:flex;gap:8px;align-items:baseline;min-width:0}.ltr .lth b{font-size:12px;font-weight:600;letter-spacing:.08em}.ltr .lth i{font-style:normal;font-size:10.5px;color:var(--mid);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1}.ltr .lth em{font-style:normal;font:600 10px var(--n);color:var(--dim)}
-.ltr .ltl{grid-column:2;font-size:12.5px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
-.ltr.open .ltl{white-space:normal;overflow:visible;font-size:14px;line-height:1.4;margin:4px 0}.ltr u{grid-column:2;justify-self:end;text-decoration:none;font-size:10.5px;letter-spacing:.14em;font-weight:600;border:1px solid var(--mid);padding:2px 8px;text-transform:uppercase}
 /* v4.36: the tutorial and the story (design/ui-v7.html): the dark with a cut-out, the yellow ring, Alexandra's panel over the map,
    her voice at the foot of the map, her line under the Institute's in a big window (the launch screen gave way to the main menu in v4.40) */
 #tutL{position:absolute;inset:0;z-index:24;background:rgba(5,5,6,.8);display:none}#tutL.on{display:block}
@@ -636,3 +627,4 @@ button.yr:hover,button.yr.on{border-color:var(--ln);background:var(--pan)}
 .ah-fate.lv{padding-top:7px;padding-bottom:7px}.ah-leave{display:flex;align-items:center;gap:12px;font:normal 12.5px var(--h);color:var(--mid)}.ah-leave .lw{color:var(--red)}.ah-leave .b{white-space:nowrap;padding-top:5px;padding-bottom:5px}
 #foundryblk>.sec:first-child{margin-top:14px}.fsw{margin:6px 0 4px}.fsw button{min-width:44px}
 .wlost{display:flex;justify-content:space-between;align-items:center;gap:10px;border:1px solid var(--ppl);color:var(--ppl);padding:7px 10px;font-size:12.5px;margin:8px 0}.wlost span{display:flex;align-items:center;gap:8px}
+.fline{display:flex;align-items:center;gap:10px;font-size:12.5px;color:var(--mid);margin:8px 0}.fline span{display:flex;align-items:center;gap:8px}.fline .fb{flex:0 0 64px;height:4px;background:var(--pan2);position:relative}.fline .fb u{position:absolute;left:0;top:0;bottom:0;background:var(--mid)}.fline.on{color:var(--food)}

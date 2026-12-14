@@ -75,9 +75,9 @@ const out=[]; const ok=(n,c,x)=>out.push((c?'PASS ':'FAIL ')+n+(x!==undefined?' 
 
   // 6. physicist line without a forecast: a sentence, no "year —"
   await p.evaluate(()=>{ LN.night=null; LN.nightSeen=false; LN.arkMark=null; revealNight(LN); LNdraw() });
-  await U.closeBig(); await p.evaluate(()=>{ LNU.win=null; LNdraw() });   // v5.49: the physicist's word is a strip (no file window), hidden while a window stands
+  await U.closeBig(); await p.evaluate(()=>{ LNU.win=null; LNdraw() });   // v5.49: no strip
   const pf=await p.evaluate(()=>{ const e=document.getElementById('pfL'); return e?e.textContent.replace(/\s+/g,' '):'' });
-  ok('physicist: no "year —"; the sentence says why there is no year yet', !/year —/.test(pf)&&/(never ready|is ready in year \d+)/.test(pf), pf.slice(0,300));
+  ok('physicist: v5.49 — no strip; the word is a journal line only', pf.trim()===''&&(await p.evaluate(()=>LN.log.some(l=>l.code==='voice'&&l.d.role==='role_sci'&&/^night_dated/.test(l.d.k)))), pf.slice(0,300));
   await U.clear();
 
   // 7. 0 berths at the Night: no "ark left on schedule" chronicle line
