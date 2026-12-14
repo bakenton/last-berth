@@ -69,3 +69,12 @@
 4. Объём — «ok»: сначала кликабельный макет ударов 1–2, потом одна версия с ними, потом остальное.
 
 Объём подтверждён дважды (14.12: «lets design new inroduction» → «ok» на макет). Код игры — после макета.
+
+## Никита сыграл макет 14.12 (дословно)
+
+«isnt good / i dont know what to do at first. need any blinking indications for actions. Also i can spent all ships for first world and cant settle new world. YEs i can take off ship but, i think its not good. LIke at first you have 1 ship for settle, them back to earth after settle and you assign them and after you receive 2nd one for new world / if we give player opportunity - lets do this steady and slow. If player has a lot he cant use them properly at his first steps».
+
+Что меняется (макет v2, в работе):
+- Принцип 4 (лесенка с ожиданием 30 с) опровергнут игрой: в первом ударе мигание с первой секунды и ведёт нажатие за нажатием; строка «как» — позже. Со второго удара лесенка остаётся, но короткая (8 с / 20 с). Оценка Claude: мигание на каждое нажатие — только в первом ударе, иначе это снова «полный гид».
+- Новый принцип 8 — «постепенно»: одна возможность за раз. Старт с одним судном; оно везёт поселенцев, возвращается, игрок ставит его на линию; когда первая еда дома — игра даёт второе судно; третье — уже через верфь (удар 2 начинается сам, на третьем мире). Это меняет стартовое состояние игры (сейчас два свободных судна и док) — в игру только после ботов.
+- Первый файл макета (16 МБ с музыкой) у Никиты не открылся; дальше — только лёгкий без музыки.
