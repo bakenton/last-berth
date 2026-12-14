@@ -36,52 +36,65 @@
  function chronLines(k){ var out='', n=0;
    for(var i=G.log.length-1;i>=0&&n<k;i--){ var e=G.log[i]; if(TONE[e.code]!=='ch') continue; var t=logText(e); if(!t) continue;
      out='<div><b>'+String(e.day).padStart(4,'0')+'</b>'+esc(t)+'</div>'+out; n++ }
-@@ -1830,6 +1832,83 @@
+@@ -1830,6 +1832,98 @@
  function helpPref(){ return !TUTX.off }
  var OPEN_ALL=['people','food','line','speed','fuel','earth','metal','order','yard','fleet','parts','machines','tech','advisor','worlds','sectors','events','ring2','zoom','ring3','night','ark','reserve','lift','evac'];
  var TAB_KEYS={earth:1,worlds:1,tech:1,yard:1,fleet:1,ark:1};
 +
-+/* ===== INTRO MOCK (design/INTRO-v2.md, beats 1–2) — a copy of the interface, not the game =====
-+   The helper (TMSG, GOT IT) and Alexandra's voice are off; only the objective card teaches. The card says WHAT; a player who makes no
-+   progress for LADDER_WHERE_S real seconds sees the control pulse (WHERE); LADDER_HOW_S later, a line under the objective (HOW). */
-+var LADDER_WHERE_S=30, LADDER_HOW_S=30;   // real seconds without progress; ?ladder=fast makes both 5
-+var MOCK_YARD_YEAR=150;    // fallback: the Yard opens by this year at the latest (as today's yard step: day 150)
++/* ===== INTRO MOCK v2 (design/INTRO-v2.md, beats 1–2) — a copy of the interface, not the game =====
++   The helper (TMSG, GOT IT) and Alexandra's voice are off; only the objective card teaches, and the next thing to press blinks.
++   Beat 1: the blink is there from the first second and follows the player click by click; the HOW line comes after BEAT1_HOW_S.
++   Beat 2 on: a player who makes no progress sees the blink after LADDER_WHERE_S and the HOW line after LADDER_HOW_S (real seconds, from the last progress). */
++var BEAT1_HOW_S=12;                          // beat 1: seconds without progress before the HOW line
++var LADDER_WHERE_S=8, LADDER_HOW_S=20;       // beat 2 on: seconds without progress → blink (WHERE) / HOW line
++var MOCK_YARD_YEAR=250;    // fallback: the Yard opens by this year at the latest (as today's yard step: day 150)
 +var MOCK_END_YEAR=450;     // fallback: nobody stays in the beats for ever — the game goes on as it is today
-+if(/[?&]ladder=fast/.test(location.search)){ LADDER_WHERE_S=5; LADDER_HOW_S=5 }
-+var IM={beat:1,idle:0,level:0,sig:'',sub:'',flash:0,okMsg:'',okUntil:0,sawTrouble:false,built:[],started:false};
++if(/[?&]ladder=fast/.test(location.search)){ BEAT1_HOW_S=5; LADDER_WHERE_S=2; LADDER_HOW_S=5 }
++var IM={beat:1,idle:0,level:1,sig:'',sub:'',flash:0,okMsg:'',okUntil:0,sawTrouble:false,built:[],started:false};
 +window.LNIM=IM;   // hook for the check script
-+function imReset(){ IM.beat=1; IM.idle=0; IM.level=0; IM.sig=''; IM.sub=''; IM.flash=0; IM.okMsg=''; IM.okUntil=0; IM.sawTrouble=false; IM.built=[]; IM.started=false }
++function imReset(){ IM.beat=1; IM.idle=0; IM.level=1; IM.sig=''; IM.sub=''; IM.flash=0; IM.okMsg=''; IM.okUntil=0; IM.sawTrouble=false; IM.built=[]; IM.started=false }
 +function imTransit(){ return G.ships.some(function(s){ return s.job==='colonize'&&s.mode==='transit' }) }
 +function imBuilding(){ return G.ships.some(function(s){ return s.mode==='building' }) }
++/* a hull the player can assign now: free at the pier (the settlers' hull must first come home — the world window offers only hulls at the pier) */
++function imAssignable(){ return freeHullAtPier() }
++function imHoming(){ return G.ships.some(function(s){ return s.mode==='transit'&&s.job!=='colonize'&&!(s.from&&s.to)&&!s.pend&&!s.lineFor&&!s.mutiny }) }   // a hull flying home after it set settlers down
 +function imLineless(){ return Object.keys(G.colonies).filter(function(k){ var p=planet(k); return p&&p.kind!=='works'&&!onLine(G,k).length&&G.reserves[k]>0 })[0]||null }
 +function imOnLine(id){ var s=shipById(G,id); return !!s&&s.mode!=='dead'&&!!((s.from&&s.to)||s.pend) }
 +function imW(pid){ return '#map .wd[data-p="'+pid+'"] circle[fill="transparent"]' }
-+function imFarm(){ return freeWorld(G,'farm')||freeWorld(G) }
++/* the first farm: a farm of the first ring that is not a dock world (the dock's free hull would break «one hull at a time») */
++function imFarms(){ var f=ringFree(0,'farm').filter(function(q){ return dockWorld(G,q.sec)!==q.id }); return f.length?f:ringFree(0,'farm') }
++function imFarm(){ var f=imFarms()[0]; return f?f.id:freeWorld(G) }
++function imOkFarm(pid){ var f=imFarms(); return !f.length||f.some(function(q){ return q.id===pid }) }
++function imSpeedAt(){ return (U.speed===4&&!halted())?null:'#top [data-act="spd"][data-v="4"]' }
 +/* what the card says now: {sub, bad (the trouble, red), goal, how, win (the window the target is in), at (selector or null), wait} */
 +function imEval(){
-+  var nc=reach(G), free=freeHullAtPier(), tr=imTransit(), W=imLineless(), first=firstCol(), pf, e;
++  var nc=reach(G), tr=imTransit(), W=imLineless(), first=firstCol(), asg=imAssignable(), pf, e;
 +  if(IM.beat===1){
 +    if(!nc&&!tr){ pf=imFarm();
 +      return {sub:'1a',bad:fill('Rations run out in {y}.',{y:fcYear()}),goal:'Settle a farm.',how:U.win===pf?'Press SEND.':'Press the world, then SEND.',win:pf,at:U.win===pf?'#ovl [data-act="send"]':imW(pf)} }
-+    if(!nc) return {sub:'1b',goal:'Settlers are sailing.',how:'Let time run.',wait:true};
++    if(!nc) return {sub:'1b',goal:'Settlers are sailing.',how:'Press 4× to move time.',wait:true};
++    if(first&&!onLine(G,first).length&&!asg&&imHoming()) return {sub:'1h',goal:'Farm founded. Its hull flies home.',how:'Press 4× to move time.',wait:true};
 +    if(first&&!onLine(G,first).length)
-+      return {sub:'1c',goal:'Farm founded. Haul its food home.',how:U.win===first?'Press ASSIGN on a hull.':'Press the farm, then ASSIGN a hull.',win:first,at:U.win===first?'#ovl [data-act="assign"]':imW(first)};
-+    return {sub:'1d',goal:'First food is on its way.',how:'Let time run.',wait:true} }
++      return {sub:'1c',goal:'Farm founded. Haul its food home.',how:U.win===first?'Press ASSIGN on the hull.':'Press the farm, then ASSIGN the hull.',win:first,at:U.win===first?'#ovl [data-act="assign"]':imW(first)};
++    return {sub:'1d',goal:'First food is on its way.',how:'Press 4× to move time.',wait:true} }
 +  /* beat 2 */
 +  if(IM.sawTrouble) G.ships.forEach(function(s){ if(s.mode==='building'&&IM.built.indexOf(s.id)<0) IM.built.push(s.id) });
 +  var late=IM.built.filter(function(id){ return !imOnLine(id) }).length>0;   // a hull the player built that stands on no line yet
-+  if(imBuilding()&&IM.sawTrouble) return {sub:'2d',goal:'A hull is being built.',how:'Let time run.',wait:true};
-+  if(tr) return {sub:'2w',goal:'Settlers are sailing.',how:'Let time run.',wait:true};
-+  if(free&&(W||late)){ var lw=W||lineless();
-+    return {sub:'2c',bad:W?pname(W)+' has no hull.':'',goal:W?'Put a hull on its line.':'Hull built. Put it on a line.',how:U.win===lw?'Press ASSIGN on the hull.':(W?'Press '+pname(W)+', then ASSIGN a hull.':'Press a world, then ASSIGN the hull.'),win:lw,at:U.win===lw?'#ovl [data-act="assign"]':imW(lw)} }
-+  if(!free&&(W||nc>=2)) return {sub:'2b',bad:'No free hull.',goal:'Build one.',how:U.win==='yard'?'Press BUILD on a hull.':'Open YARD, then press BUILD.',win:'yard',
++  if(imBuilding()&&IM.sawTrouble) return {sub:'2d',goal:'A hull is being built.',how:'Press 4× to move time.',wait:true};
++  if(tr) return {sub:'2w',goal:'Settlers are sailing.',how:'Press 4× to move time.',wait:true};
++  if(!asg&&imHoming()) return {sub:'2h',goal:'A hull is flying home.',how:'Press 4× to move time.',wait:true};
++  if(asg&&(W||late)){ var lw=W||lineless();
++    return {sub:'2c',bad:W?pname(W)+' has no hull.':'',goal:W?'Put a hull on its line.':'Hull built. Put it on a line.',how:U.win===lw?'Press ASSIGN on the hull.':(W?'Press '+pname(W)+', then ASSIGN the hull.':'Press a world, then ASSIGN the hull.'),win:lw,at:U.win===lw?'#ovl [data-act="assign"]':imW(lw)} }
++  if(!asg&&(W||nc>=2)) return {sub:'2b',bad:'No free hull.',goal:'Build one.',how:U.win==='yard'?'Press BUILD on a hull.':'Open YARD, then press BUILD.',win:'yard',
 +    at:U.win==='yard'?'#ovl [data-act="build"]:not([aria-disabled="true"])':'#tabs [data-v="yard"]'};
++  if(!asg&&nc>=1){ var fw=Object.keys(G.colonies).sort(function(a,b){ return onLine(G,b).length-onLine(G,a).length })[0];   // both hulls work one line: take one off (no Yard needed)
++    return {sub:'2f',bad:'No hull is free.',goal:'Take one off its line.',how:U.win===fw?'Press TAKE OFF on a hull.':'Press '+pname(fw)+', then TAKE OFF.',win:fw,at:U.win===fw?'#ovl [data-act="unroute"]':imW(fw)} }
 +  pf=freeWorld(G);
-+  return {sub:'2a',goal:'Settle a second world.',how:U.win===pf?'Press SEND.':'Press the world, then SEND.',win:pf,at:pf?(U.win===pf?'#ovl [data-act="send"]':imW(pf)):null} }
++  return {sub:'2a',goal:nc<2?'Settle a second world.':'Settle a third world.',how:U.win===pf?'Press SEND.':'Press the world, then SEND.',win:pf,at:pf?(U.win===pf?'#ovl [data-act="send"]':imW(pf)):null} }
 +/* called from tutTick on every draw: moves the beats on, opens what a beat needs */
 +function imTick(){ var t=U.tut, ev;
 +  if(!IM.started&&!U.menu){ IM.started=true; U.paused=false }   // the terminal is over: the clock runs by itself from the first moment, 1×
-+  if(IM.beat===1&&(G.delivered.food||0)>0){ IM.beat=2; IM.flash=Date.now()+4500; IM.okMsg='First harvest is home. Rations are safe.'; IM.okUntil=Date.now()+7000; IM.idle=0; IM.level=0 }
++  if(IM.beat===1&&(G.delivered.food||0)>0){ IM.beat=2; IM.flash=Date.now()+4500; mockSecondHull(G); IM.okMsg='A second hull is at the pier.'; IM.okUntil=Date.now()+10000; IM.idle=0; IM.level=0; SFX.play('evgood') }   // the first food is home: the second hull comes
 +  if(IM.beat===1&&(imTransit()||reach(G)>0)) tutOpen(['fuel']);   // as the SEND step did: the cost of the voyage is a thing to see
 +  if(IM.beat<3&&G.day>=MOCK_YARD_YEAR) tutOpen(['metal','order','yard']);   // fallback: the Yard opens by this year whatever the player has done
 +  if(IM.beat<3&&G.day>=MOCK_END_YEAR){ IM.beat=3; IM.okMsg=''; tutOpen(['earth','fuel','metal','order','yard']); t.step=4 }   // fallback: the beats end
@@ -89,17 +102,19 @@
 +    ev=imEval();
 +    if(ev.sub==='2b'&&!IM.sawTrouble){ IM.sawTrouble=true; tutOpen(['metal','order','yard']) }   // the Yard opens at the moment of the trouble, not before
 +    var done=IM.sawTrouble&&IM.built.length>0&&!imBuilding()&&IM.built.every(imOnLine);   // the built hull sails on a line
-+    if(done){ IM.beat=3; IM.okMsg=done?'Hull is on its line.':''; IM.okUntil=Date.now()+7000; tutOpen(['earth','fuel','metal','order','yard']); t.step=4 } }
++    if(done){ IM.beat=3; IM.okMsg='Hull is on its line.'; IM.okUntil=Date.now()+7000; tutOpen(['earth','fuel','metal','order','yard']); t.step=4 } }
 +  if(IM.beat<3) G.safe=true }
-+/* the ladder clock: real seconds, only while the page is seen, no menu and no terminal; a progress or a change of the goal starts it again */
++/* the ladder clock: real seconds, only while the page is seen, no menu and no terminal; a progress or a change of the goal starts it again.
++   Beat 1 keeps the blink on from the first second (level 1); the HOW line is level 2 */
++function imBase(){ return IM.beat===1?1:0 }
 +setInterval(function(){ if(!G||IM.beat>=3||!U.langPicked||U.menu||G.over||document.visibilityState!=='visible') return;
 +  var ev=imEval(), rel=ev.win!==undefined&&ev.win!==null&&U.win===ev.win, sig=ev.sub+'|'+(rel?1:0)+'|'+(ev.wait?(halted()?'h':'r'):'');
-+  if(sig!==IM.sig){ IM.sig=sig; IM.idle=0; if(IM.level){ IM.level=0; draw() } return }
-+  if(ev.wait&&!halted()){ IM.idle=0; if(IM.level){ IM.level=0; draw() } return }   // time is running and there is nothing to press: no hint
-+  IM.idle+=0.25; var l=IM.idle>=LADDER_WHERE_S+LADDER_HOW_S?2:(IM.idle>=LADDER_WHERE_S?1:0);
++  if(sig!==IM.sig){ IM.sig=sig; IM.idle=0; if(IM.level!==imBase()){ IM.level=imBase(); draw() } return }
++  if(ev.wait&&!halted()){ IM.idle=0; if(IM.level!==imBase()){ IM.level=imBase(); draw() } return }   // time is running and there is nothing to press: no hint
++  IM.idle+=0.25; var l=IM.beat===1?(IM.idle>=BEAT1_HOW_S?2:1):(IM.idle>=LADDER_HOW_S?2:(IM.idle>=LADDER_WHERE_S?1:0));
 +  if(l!==IM.level){ IM.level=l; draw() } },250);
 +setInterval(function(){ if(G&&IM.beat<3) imPlace() },400);
-+function imTarget(ev){ if(ev.wait) return halted()?'#top .spd':null; return ev.at }
++function imTarget(ev){ if(ev.wait) return IM.beat===1?imSpeedAt():(halted()?'#top .spd':null); return ev.at }
 +function imOkBar(){ return Date.now()<IM.okUntil&&IM.okMsg?'<div class="ocard im"><div class="imok"><i>✓</i>'+esc(IM.okMsg)+'</div></div>':'' }
 +function imCard(){ var ev=imEval(), now=Date.now(), h='<div class="ocard im" id="imcard"><div class="hd"><span>'+HEXI+esc(T('o_head'))+'</span></div>';
 +  if(now<IM.okUntil&&IM.okMsg) h+='<div class="imok"><i>✓</i>'+esc(IM.okMsg)+'</div>';
@@ -120,7 +135,7 @@
  function tutBlank(){ return {lock:false,help:false,open:{},fresh:{},seen:{},step:-1,seq:0,q:[],msg:null,nar:null} }
  function secVis(sec){ return sectorOpen(G,sec)&&!ringOut(G,sec)&&(!U.tut.lock||can('ring2')||sec<1) }
  function visRings(){ return U.tut.lock&&!can('ring2')?Math.min(1,SECTORS.length):SECTORS.length }
-@@ -1952,8 +2031,7 @@
+@@ -1952,8 +2046,7 @@
  function evOn(){ return !!(G.dir&&G.dir.ev&&G.dir.ev.length) }   // v4.40: a soft step opened early has no sector to name — N07 said «Space over  flows…»
  function partsHome(){ return (G.delivered.parts||0)>0||G.earth.parts>0 }
  /* a new game: step 1 (the main menu and its terminal come before it) */
@@ -130,7 +145,7 @@
  /* a run already under way (an old save, or the helper turned on in the middle): what has happened is not told again */
  function tutQuiet(){ var t=U.tut, i;
    i=Math.max(0,t.step); while(i+1<STEPS.length&&stepReady(i+1)) i++; t.step=i;
-@@ -2011,6 +2089,7 @@
+@@ -2011,6 +2104,7 @@
    t.q=t.q.filter(function(x){ return !TMSG[x.id] }); t.msg=null; act(G,'helper',{on:false}) }
  function tutOn(){ var t=U.tut; if(t.help) return; t.help=true; tutQuiet(); act(G,'helper',{on:true}) }
  function tutTick(){ var t=U.tut; if(!U.langPicked||G.over) return;
@@ -138,7 +153,7 @@
    tutLog();
    if(t.step>=0&&stepReady(t.step+1)) tutStep(t.step+1);
    if(t.lock&&t.step===0&&!t.msg&&!t.q.length&&!t.open.speed&&!G.ships.some(function(s){ return s.job==='colonize' })) tutOpen(['speed']);   // never stuck on a stopped clock
-@@ -2089,7 +2168,7 @@
+@@ -2089,7 +2183,7 @@
  function tutSave(){ var t=U.tut, o={}; TUT_KEEP.forEach(function(k){ if(t[k]!==undefined) o[k]=t[k] });
    var sn={}; for(var k in t.seen) sn[k]=1; t.q.forEach(function(x){ delete sn[x.id] }); if(t.msg) delete sn[t.msg.id]; if(t.nar) delete sn[t.nar.id];
    o.seen=sn; return o }
@@ -147,7 +162,7 @@
    if(!o){ tutOpenAll(); t.step=0; tutQuiet(); return }   // a save from before v4.36: everything open, no helper, the story goes on from here
    TUT_KEEP.forEach(function(k){ if(o[k]!==undefined) t[k]=o[k] });
    if(!t.lock) tutOpenAll();
-@@ -2131,7 +2210,7 @@
+@@ -2131,7 +2225,7 @@
    if(!G) return;
    if(G.pathStep===undefined) G.pathStep=G.day>0?pathModel().step:1;   // PATH: a run already under way is not shown steps it passed long ago
    voiceWatch(); watchRings(); tutTick();
@@ -156,7 +171,7 @@
    var m=el('map'); if(m.pauseAnimations){ if(halted()) m.pauseAnimations(); else m.unpauseAnimations() }
  }
  
-@@ -2726,7 +2805,7 @@
+@@ -2726,7 +2820,7 @@
    return '<div class="menu"><button type="button" data-act="sfx">'+ic('speed',15)+esc(T('u_mSound'))+' <b>'+esc(T(SFX.isOn()?'u_on':'u_off'))+'</b></button>'+
      (MUS.has()?'<button type="button" data-act="mus">'+ic('speed',15)+esc(T('u_mMusic'))+' <b>'+esc(T(MUS.isOn()?'u_on':'u_off'))+'</b></button><div class="mcred">'+esc(T('u_musCredit'))+'</div>':'')+
      '<button type="button" data-act="uisize">'+ic('tWorlds',15)+esc(T('u_mSize'))+' <b>'+Math.round(uiScale()*100)+'%</b></button>'+
@@ -165,7 +180,15 @@
      '<button type="button" data-act="save">'+ic('unloading',15)+esc(T('u_mSave'))+'</button><button type="button" data-act="load">'+ic('loading',15)+esc(T('u_mLoad'))+'</button>'+
      '<button type="button" data-act="export">'+ic('unloading',15)+esc(T('u_mExport'))+'</button>'+
      (textsVisible()?'<button type="button" data-act="texts">'+ic('loading',15)+esc(T('textsReload'))+'</button>':'')+'<hr>'+
-@@ -2997,9 +3076,9 @@
+@@ -2847,6 +2941,7 @@
+   else if(a==='kit'){ var kct=kitCost(G.colonies[d.p]||{}).tier; res=orderKit(G,d.p); act(G,'kit',{p:d.p,t:kct},res); okc='ok_kit'; okp={p:pname(d.p),t:roman(kct-1)} }
+   else if(a==='ordtake'){ var oi=+d.i, oo=G.orders&&G.orders.offer&&G.orders.offer[oi]; res=orderTake(G,oi); act(G,'orderTake',{i:oi,k:oo&&oo.k},res); okc='ok_orderTake'; okp={t:oo?ordText(oo):''} }   // v5.37
+   else if(a==='hubfound'){ var hp=d.p, hs2=shipById(G,U.who[hp]); res=hs2?hubFound(G,hs2.id,hp):'nofree'; act(G,'hubFound',{p:hp,hull:hs2&&hs2.id},res); okc='ok_hubFound'; okp={p:pname(hp)} }   // v5.35 (p.21)
++  else if(a==='send'&&IM.beat===1&&!imOkFarm(d.p)){ toast(esc('Rations first: settle a farm.'),'warn',3500,false) }   // MOCK: beat 1 sends the only hull to a farm
+   else if(a==='send'){ var sp=d.p, ss=shipById(G,U.who[sp]); if(!ss){ res='nofree' } else { var np=foundParty(G,ss,sp), wasRes=ss.reserve; res=colonize(G,ss.id,sp,np,0); if(res==='ok'&&wasRes){ setReserve(G,ss.id,false); resLeft(ss.id) } act(G,'colonize',{p:sp,hull:ss.id,people:np},res); okc='ok_found'; okp={p:pname(sp),n:np} } }
+   else if(a==='drive'){ res=startDrive(G); act(G,'drive',{mark:(G.driveLvl||0)+1},res); okc='ok_drive'; okp={} }
+   else if(a==='survey'){ goalPress('ring'); var nsec=secName(SECTORS.length), seq0=G.logSeq||0; res=survey(G); act(G,'survey',{sector:SECTORS.length},res); okc='ok_survey'; okp={s:nsec};
+@@ -2997,9 +3092,9 @@
    requestAnimationFrame(frame);
  }
  /* everything open, no voices, no helper: the scenarios' hook and the menu's Test play */
@@ -177,6 +200,30 @@
    G=newGame(seed||undefined); tutNew();
    G.hackGate=!TUTX.hook||!!window.LBHACKTEST; U.hackGo=false;   // the hack (Nikita 04.11): a player's run; the scenarios' hook «всё открыто» skips it unless a scenario asks
    U.win=null; U.tab=null; U.pop=null; U.paused=true; U.acc=0; U.hist=[]; U.voiceSeq=0; U.voiceLast=0; U.voy={}; U.capt={}; U.founded=0; U.gifts=[]; U.giftBusy=0; U.notes=[]; U.who={}; U.scrapArm=null; U.gk=null; U.foodWarnAt=null; U.worksSeen=false; U.focusK=null; U.strips=[]; U.ltOpen=null; U.ordSel={}; lineWhy={}; HTMLCACHE={};
+--- a/work/core.js
++++ b/work/core.js
+@@ -692,6 +692,10 @@
+   if(nx<=K.KIT_GATE_DRIVE||nx<=(G.arkMark||0)||SECTORS.length>=ring) return 0;
+   return ring }
+ 
++/* MOCK: the second hull, given at the pier when the first food is home (same hull as a start hull) */
++function mockSecondHull(G){ G.earth.people-=HULLS[0].crew;
++  var s={id:G.nextShip++,hull:0,cap:HULLS[0].cap,crew:HULLS[0].crew,mode:'idle',t:0,at:'earth',target:null,route:null,auto:true,cargo:{metal:0,food:0,fuel:0,parts:0,people:0},out:{metal:0,food:0,parts:0,people:0},take:{metal:0,food:0,fuel:0,parts:0},missDays:0,bearing:null,job:null};
++  G.ships.push(s); return s }
+ function newGame(seed){
+   seed = seed||((Math.random()*1e9)|0);
+   var G={
+@@ -706,8 +710,8 @@
+   };
+   SECTORS.length=0; PLANETS.length=0; HULLS.length=0; ensureGen(0);
+   openSector(G); openSector(G);              // two sectors to start; the rest are surveyed
+-  G.earth.people-=HULLS[0].crew*2;             // the two hulls you start with are already manned
+-  for(var i=0;i<2;i++){G.ships.push({id:G.nextShip++,hull:0,cap:HULLS[0].cap,crew:HULLS[0].crew,mode:'idle',t:0,at:'earth',
++  G.earth.people-=HULLS[0].crew*1;             // MOCK (was *2 and i<2): ONE hull to start with, already manned; the second comes when the first food is home (giveHull)
++  for(var i=0;i<1;i++){G.ships.push({id:G.nextShip++,hull:0,cap:HULLS[0].cap,crew:HULLS[0].crew,mode:'idle',t:0,at:'earth',
+     target:null,route:null,auto:true, cargo:{metal:0,food:0,fuel:0,parts:0,people:0},out:{metal:0,food:0,parts:0,people:0}, take:{metal:0,food:0,fuel:0,parts:0},missDays:0,bearing:null,job:null});}
+   return G;
+ }
 --- a/work/web/ui.css
 +++ b/work/web/ui.css
 @@ -636,3 +636,15 @@
