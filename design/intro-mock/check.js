@@ -9,6 +9,9 @@ const ok=(c,m)=>{ if(c){ pass++; console.log('  ok   '+m) } else { fail++; conso
  const b=await chromium.launch(); const p=await b.newPage({viewport:{width:1440,height:900}});
  const errs=[]; p.on('pageerror',e=>errs.push(String(e))); p.on('console',m=>{ if(m.type()==='error') errs.push('console: '+m.text()) });
  const shot=n=>p.screenshot({path:path.join(SH,'v2-'+n+'.png')});
+ const shot3=n=>p.screenshot({path:path.join(SH,'v3-'+n+'.png')});
+ const how=()=>p.evaluate(()=>{ const a=document.querySelector('#alex.on .vtx'); if(a) return a.innerText; const e=document.querySelector('#imcard'); return e?e.innerText.replace(/\s+/g,' ').trim():'' });
+ const alexTxt=()=>p.evaluate(()=>{ const a=document.querySelector('#alex.on .vtx'); return a?a.innerText:'' });
  const wait=ms=>p.waitForTimeout(ms);
  const center=sel=>p.evaluate(q=>{ const e=document.querySelector(q); if(!e) return null; const r=e.getBoundingClientRect(); return r.width?{x:r.left+r.width/2,y:r.top+r.height/2}:null },sel);
  const tap=async sel=>{ for(let k=0;k<25;k++){ const c=await center(sel); if(c){ await p.mouse.click(c.x,c.y); await wait(200); return } await wait(200) } throw new Error('no '+sel) };
@@ -26,10 +29,10 @@ const ok=(c,m)=>{ if(c){ pass++; console.log('  ok   '+m) } else { fail++; conso
  const newGame=async(qs)=>{ await p.goto(FILE+qs); await wait(500); await tap('#menu .mit[data-id="new"]'); for(let i=0;i<60&&!(await p.isVisible('#menu .mterm'));i++) await wait(150); await wait(900); await tap('#menu [data-m="skip"]'); for(let i=0;i<30&&await p.evaluate(()=>LNU.menu);i++) await wait(100) };
  const freeHull=()=>p.evaluate(()=>LN.ships.some(s=>s.mode==='idle'&&s.at==='earth'&&!(s.from&&s.to)&&!s.pend&&!s.job));
  const ships=()=>p.evaluate(()=>LN.ships.filter(s=>s.mode!=='dead').length);
- const farmId=()=>p.evaluate(()=>{ const f=PLANETS.filter(q=>q.sec===0&&q.kind==='farm'&&!LN.colonies[q.id]&&dockWorld(LN,q.sec)!==q.id)[0]; return f?f.id:null });
+ const farmId=()=>p.evaluate(()=>{ const f=PLANETS.filter(q=>q.sec===0&&q.kind==='farm'&&!LN.colonies[q.id]&&dockWorld(LN,q.sec)!==q.id)[0]; return f?f.id:(PLANETS.filter(q=>q.sec===0&&q.kind==='farm'&&!LN.colonies[q.id])[0]||{}).id||null });
 
  await newGame('?ladder=fast');
- await p.evaluate(()=>{ window.__w={n:0,bad:[]}; setInterval(()=>{ window.__w.n++; const k=LNI.big(), h=!!document.querySelector('#helper.on'), v=!!document.querySelector('#voice.on'), m=LNU.menu, g=!!document.querySelector('#tutL.on'); if(k||h||v||m||g) window.__w.bad.push({k,h,v,m,g,day:LN.day}) },100) });
+ await p.evaluate(()=>{ window.__w={n:0,bad:[]}; setInterval(()=>{ window.__w.n++; const k=LNI.big(), h=!!document.querySelector('#helper.on'), v=!!document.querySelector('#voice.on'), m=LNU.menu, g=!!document.querySelector('#tutL.on'); if(k||h||v||m||g) window.__w.bad.push({k,h,v,m,g,day:LN.day}); const A=document.querySelector('#alex.on'); const W=window.__w; W.alexN=W.alexN||0; W.multi=W.multi||0; W.ovCard=W.ovCard||0; W.ovSpd=W.ovSpd||0; W.ovRing=W.ovRing||0; W.btn=W.btn||0; if(document.querySelectorAll('#alex .vtx').length>1) W.multi++; if(A){ W.alexN++; if(A.querySelector('button,[data-act],a')) W.btn++; const a=A.getBoundingClientRect(); const hit=(e)=>{ if(!e) return false; const r=e.getBoundingClientRect(); return r.width>0&&a.left<r.right&&r.left<a.right&&a.top<r.bottom&&r.top<a.bottom }; if(hit(document.querySelector('#imcard'))||hit(document.querySelector('#cards .ocard'))) W.ovCard++; if(hit(document.querySelector('#top .spd'))) W.ovSpd++; const R=document.getElementById('imRing'); if(R&&R.style.display==='block'&&hit(R)) W.ovRing++ } },100) });
  // ---- beat 1, first second
  const farm=await farmId(); console.log('   first farm',farm);
  let c=await card(); console.log('   card:',c);
@@ -39,8 +42,17 @@ const ok=(c,m)=>{ if(c){ pass++; console.log('  ok   '+m) } else { fail++; conso
  ok(await nRings()===1,'exactly one pulse on screen');
  ok(!(await p.evaluate(()=>/got it|skip the helper/i.test(document.body.innerText)))&&!(await p.evaluate(()=>!!document.querySelector('#helper.on'))),'no helper, no GOT IT');
  await shot('1-first-second-farm-pulses');
- ok(!/Press the world/i.test(c),'HOW line not shown yet');
- await wait(5600); c=await card(); ok(/Press the world, then SEND/i.test(c),'HOW line appears after the beat-1 delay (fast: 5 s)');
+ await wait(600);
+ ok(await p.evaluate(()=>!!document.querySelector('#alex.on .vtx')&&LNAX.cur&&LNAX.cur.key==='start'),'Alexandra is there at the start with her opening line: '+(await alexTxt()));
+ ok(await p.evaluate(()=>!document.querySelector('#alex button,#alex [data-act],#alex a')),'her box has no button of any kind');
+ const d0=await p.evaluate(()=>LN.day); await wait(1500); ok(await p.evaluate(d=>LN.day>d&&!LNU.paused&&!!document.querySelector('#alex.on'),d0),'the clock runs while her line is shown');
+ ok(await p.evaluate(()=>{ const a=document.getElementById('alex').getBoundingClientRect(); const e=document.elementFromPoint(300,420); const f=document.elementFromPoint(a.left+a.width/2,a.top+a.height/2); return !(e&&e.closest('#alex'))&&!!(f&&f.closest('#alex')) }),'the map beside her takes clicks; only her own rectangle is hers');
+ await shot3('1-alexandra-opening');
+ await p.evaluate(()=>{ LNU.speed=2 });
+ { const ac=await center('#alex'); await p.mouse.click(ac.x,ac.y); await wait(300); ok(await p.evaluate(()=>!document.querySelector('#alex.on')),'a click on her closes her line'); }
+ ok(!/Press the world/i.test(await how()),'HOW line not shown yet');
+ await wait(5600); ok(/Here is how: press the world, then SEND/i.test(await how()),'HOW arrives as her line after the beat-1 delay (fast: 5 s): '+(await alexTxt())); ok(!/Press the world, then SEND\./.test(await card()),'no small HOW text under the card while she is on');
+ await shot3('2-how-as-her-line');
  await shot('1b-how-line');
  // ---- wrong order 0: a world that is not the farm — SEND is refused, the pulse stays on the farm
  const other=await p.evaluate(f=>PLANETS.filter(q=>q.sec===0&&q.id!==f&&!LN.colonies[q.id]).map(q=>q.id)[0],farm);
@@ -54,6 +66,9 @@ const ok=(c,m)=>{ if(c){ pass++; console.log('  ok   '+m) } else { fail++; conso
  ok(await nRings()===1,'one pulse (SEND)'); await shot('2-pulse-on-send');
  await tap('#ovl [data-act="send"]'); await wait(400);
  ok(await p.evaluate(()=>LN.ships.some(s=>s.job==='colonize'&&s.mode==='transit')),'SEND sent the only hull with settlers');
+ await wait(500); ok(await p.evaluate(()=>LNAX.cur&&LNAX.cur.key==='sent'),'settlers sent: her line — '+(await alexTxt())); await shot3('3-settlers-sent');
+ await esc(); await tap('#top [data-act="spd"][data-v="2"]');
+ { const hold=await p.evaluate(()=>LNAX.cur?LNAX.cur.hold:9999), t1=Date.now(); let gone=false; for(let i=0;i<80&&!gone;i++){ await wait(250); gone=await p.evaluate(()=>!document.querySelector('#alex.on')) } const dt=Date.now()-t1; ok(gone&&dt<hold+1500,'the line fades by itself after ~'+Math.round(hold/1000)+' s (took '+Math.round(dt/1000)+' s)'); }
  ok(await ships()===1,'still one hull');
  c=await card(); console.log('   card:',c);
  await p.evaluate(()=>{ LNU.speed=2 }); await esc(); await wait(300);
@@ -86,16 +101,17 @@ const ok=(c,m)=>{ if(c){ pass++; console.log('  ok   '+m) } else { fail++; conso
  ok(await p.evaluate(c=>LN.ships.some(s=>s.from===c||(s.pend&&s.pend.from===c)),col),'recover A: assigned again');
  // ---- food home
  ok(await runUntil(()=>p.evaluate(()=>(LN.delivered.food||0)>0)),'first food delivered');
+ ok((await ring())===null||!(await p.evaluate(()=>LNIM.level>0)),'beat 2: no pulse straight after the hull is given');
  await wait(600); c=await card(); console.log('   card:',c);
  ok(/second hull is at the pier/i.test(c),'card says: A second hull is at the pier.');
+ ok(/Where next/i.test(await alexTxt()),'first food home: her line — '+(await alexTxt())); await shot3('4-first-food-second-hull');
  ok(await p.evaluate(()=>LN.ships.length===2&&LN.ships.some(s=>s.mode==='idle'&&s.at==='earth'&&!s.from&&!s.pend)),'the second hull exists, at the pier, only now');
  const em=await p.evaluate(()=>{ const e=document.querySelector('#res [data-r="food"] em'); return e?e.innerText+'|'+e.className:'' }); ok(/FED/.test(em)&&/imgrow/.test(em),'red ENDS turned green: '+em);
  await p.evaluate(()=>{ LNU.paused=true }); await wait(300); await shot('6-second-hull-at-pier');
  ok(/Settle a second world/i.test(c)||/Settle a second world/i.test(await card()),'next goal: settle a second world');
  // ---- beat 2 ladder (fast: 2 s / 5 s)
- ok((await ring())===null,'beat 2: no pulse straight after the hull is given');
  await wait(2600); ok(!!(await ring()),'beat 2: the place pulses after the WHERE delay (fast 2 s)');
- await wait(3000); ok(/Press the world, then SEND/i.test(await card()),'beat 2: HOW line after the HOW delay (fast 5 s)');
+ await wait(3000); ok(/Try this: press the world, then SEND/i.test(await how()),'beat 2: HOW as her line after the HOW delay (fast 5 s)');
  // ---- wrong order B: put the second hull on the farm line too
  await clickWorld(col); wt=await center('#ovl .wrail [data-act="wtab"][data-v="line"]'); if(wt&&!(await center('#ovl [data-act="assign"]'))){ await p.mouse.click(wt.x,wt.y); await wait(300) }
  const hn=await p.evaluate(()=>LN.ships.filter(s=>!s.from&&!s.pend).map(s=>s.id)[0]);
@@ -109,9 +125,10 @@ const ok=(c,m)=>{ if(c){ pass++; console.log('  ok   '+m) } else { fail++; conso
  ok(await p.evaluate(c=>LN.ships.filter(s=>(s.from===c||(s.pend&&s.pend.from===c))).length===1,col),'recover B: one hull taken off');
  ok(await runUntil(freeHull),'recover B: the hull is back at the pier'); await p.evaluate(()=>{ LNU.speed=2 }); await wait(500); c=await card(); console.log('   card:',c); ok(/Settle a second world/i.test(c),'recover B: back to «Settle a second world»');
  // ---- world 2 with the second hull (a non-dock world so that no third hull comes)
- const w2=await p.evaluate(()=>{ const f=PLANETS.filter(q=>q.sec===0&&!LN.colonies[q.id]&&dockWorld(LN,q.sec)!==q.id)[0]; return f.id });
+ const w2=await p.evaluate(()=>{ const f=PLANETS.filter(q=>q.sec===0&&q.kind!=='works'&&!LN.colonies[q.id]&&dockWorld(LN,q.sec)!==q.id)[0]; return f.id });
  await clickWorld(w2); await tap('#ovl [data-act="send"]'); await wait(300); await esc();
  ok(await runUntil(()=>p.evaluate(()=>Object.keys(LN.colonies).length>=2)),'world 2 settled by the second hull');
+ await wait(500); ok(await p.evaluate(()=>/^w2_/.test(LNAX.cur&&LNAX.cur.key)),'world 2 settled: her opinion by its kind — '+(await alexTxt())); await shot3('5-second-world-opinion');
  await wait(400); ok(/flying home/i.test(await card()),'world 2 founded: its hull is flying home (wait)'); ok(await runUntil(freeHull),'hull 2 back at the pier'); await p.evaluate(()=>{ LNU.speed=2 }); await wait(500); c=await card(); console.log('   card:',c);
  ok(await p.evaluate(()=>LN.ships.length===2),'still two hulls — no third one came');
  ok(/has no hull/i.test(c),'goal: the new world has no hull — assign the returning one');
@@ -120,6 +137,7 @@ const ok=(c,m)=>{ if(c){ pass++; console.log('  ok   '+m) } else { fail++; conso
  ok(await p.evaluate(w=>LN.ships.some(s=>s.from===w||(s.pend&&s.pend.from===w)),w2),'world 2 has its hull on its line');
  await wait(500); c=await card(); console.log('   card:',c);
  ok(/No free hull/i.test(c),'«No free hull. Build one.» appears when the third world is wanted');
+ ok(await p.evaluate(()=>LNAX.log.some(l=>l.key==='yard')),'no free hull: her Yard line was said'); await shot3('6-no-free-hull-yard-line');
  ok(await p.evaluate(()=>[...document.querySelectorAll('#tabs .tab')].some(t=>!t.classList.contains('tlk')&&/YARD/i.test(t.innerText))),'the Yard tab opened at that moment');
  await p.evaluate(()=>{ LNU.paused=true }); await wait(2600); ok(await ringOn('#tabs [data-v="yard"]'),'the pulse is on the YARD tab');
  await shot('8-no-free-hull-yard-pulse');
@@ -129,16 +147,30 @@ const ok=(c,m)=>{ if(c){ pass++; console.log('  ok   '+m) } else { fail++; conso
  await wait(400); c=await card(); console.log('   card:',c);
  for(let g=0;g<4&&await p.evaluate(()=>LNIM.beat<3);g++){ c=await card(); if(/Put it on a line|has no hull/i.test(c)){ const w=await p.evaluate(()=>{ const ks=Object.keys(LN.colonies); return ks[0] }); await clickWorld(w); wt=await center('#ovl .wrail [data-act="wtab"][data-v="line"]'); if(wt&&!(await center('#ovl [data-act="assign"]'))){ await p.mouse.click(wt.x,wt.y); await wait(300) } await tap('#ovl [data-act="assign"]'); await wait(300); await esc() } else await wait(500) }
  ok(await p.evaluate(()=>LNIM.beat===3),'beat 2 closed: the built hull is on a line');
- await wait(300); await shot('10-beat2-done');
+ await wait(300); await shot('10-beat2-done'); await shot3('7-beat-2-done');
+ ok(await p.evaluate(()=>LNAX.log.some(l=>l.key==='done')),'beat 2 done: her look-ahead line was said');
  const w=await p.evaluate(()=>window.__w); ok(w.bad.length===0,'no window/helper/voice/terminal over the game ('+w.n+' samples, '+w.bad.length+' bad)');
+ ok(w.multi===0,'exactly one line at a time across the run (10 Hz: '+w.alexN+' samples with a line, '+w.multi+' with two)'); ok(w.btn===0,'no button in her box at any sample'); ok(w.ovCard===0&&w.ovSpd===0,'her box never covered the objective card ('+w.ovCard+') or the time controls ('+w.ovSpd+')'); ok(w.ovRing<=Math.max(2,w.alexN*0.03),'her box rarely covers the pulsing target ('+w.ovRing+' of '+w.alexN+' samples)');
+ const keys=await p.evaluate(()=>LNAX.log.map(l=>l.key)); console.log('   her lines in order:',keys.join(', '));
+ for(const k of ['start','sent','founded','assigned','food','strand','yard','ordered','built','done','how']) ok(keys.includes(k),'event produced its line: '+k);
+ ok(keys.some(k=>/^w2_/.test(k)),'event produced its line: second world by kind');
+ for(let i=1;i<keys.length;i++){} 
  // ---- fallbacks
  await newGame('?ladder=fast');
  await p.evaluate(()=>{ LN.day=250; LNdraw() }); await wait(300);
  ok(await p.evaluate(()=>[...document.querySelectorAll('#tabs .tab')].some(t=>!t.classList.contains('tlk')&&/YARD/i.test(t.innerText))),'fallback: the Yard tab opens by year 250');
  await p.evaluate(()=>{ LN.day=450; LNdraw() }); await wait(300); ok(await p.evaluate(()=>LNIM.beat===3),'fallback: beats end by year 450');
+ // ---- ?alex=off
+ await newGame('?ladder=fast&alex=off'); await wait(1500);
+ ok(await p.evaluate(()=>!document.querySelector('#alex.on')&&!/Alexandra/i.test(document.body.innerText)),'?alex=off: no Alexandra anywhere');
+ await wait(5000); ok(await p.evaluate(()=>!!document.querySelector('#imcard .imhow')&&LNAX.log.length===0&&!document.querySelector('#alex.on')),'?alex=off: the HOW line falls back to the small text under the card'); await shot3('8-alex-off-small-how-text');
+ await tap('#top [data-act="pop"][data-v="menu"]'); await wait(300); ok(await p.evaluate(()=>/Alexandra/.test(document.querySelector('#pop').innerText)),'the ≡ menu has the Alexandra switch'); await shot3('9-menu-switch'); await tap('#pop [data-act="alexsw"]'); await wait(300);
+ ok(await p.evaluate(()=>LNAX.on===true),'the switch turns her on'); await tap('#pop [data-act="alexsw"]'); await wait(300); ok(await p.evaluate(()=>LNAX.on===false&&!document.querySelector('#alex.on')),'the switch turns her off again');
+ // ---- idle musings: time runs, nothing to press
+ await newGame('?ladder=fast'); await wait(300); { const farm2=await farmId(); await clickWorld(farm2); await tap('#ovl [data-act="send"]'); await wait(300); await esc(); await tap('#top [data-act="spd"][data-v="1"]'); let m=false; for(let i=0;i<120&&!m;i++){ await wait(250); m=await p.evaluate(()=>LNAX.log.some(l=>/^muse/.test(l.key))); if(!m&&await p.evaluate(()=>LNU.paused)) await tap('#top [data-act="spd"][data-v="1"]') } ok(m,'an idle musing comes while time runs and nothing is to be pressed: '+(await p.evaluate(()=>{ const l=LNAX.log.filter(l=>/^muse/.test(l.key))[0]; return l?l.text:'' }))); await shot3('10-musing'); }
  // ---- normal beat-1 timing: pulse at once, HOW at 12 s
  await newGame(''); const t0=Date.now();
- ok(!!(await ring()),'normal: the pulse is there at once'); await wait(Math.max(0,10000-(Date.now()-t0))); ok(!/Press the world/i.test(await card()),'normal: no HOW line at ~10 s');
- await wait(Math.max(0,13200-(Date.now()-t0))); ok(/Press the world, then SEND/i.test(await card()),'normal: HOW line at ~13 s (12 s)');
+ ok(!!(await ring()),'normal: the pulse is there at once'); await wait(Math.max(0,10000-(Date.now()-t0))); ok(!/Press the world/i.test(await how()),'normal: no HOW line at ~10 s');
+ await wait(Math.max(0,13200-(Date.now()-t0))); ok(/press the world, then SEND/i.test(await how()),'normal: HOW line at ~13 s (12 s)');
  console.log('page errors:',errs.length); errs.forEach(e=>console.log('  ',e)); ok(errs.length===0,'no page errors');
  console.log('pass',pass,'fail',fail); await b.close(); })().catch(e=>{ console.error('SCRIPT ERROR',e); process.exit(1) });

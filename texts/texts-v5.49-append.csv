@@ -1,0 +1,6 @@
+UI,u_fullRun,Full line · {n} / {m} years,,v5.49 full line,live,new
+UI,u_fullOn,"Full line · hulls +{s}% faster, flights −{f}% fuel",,v5.49 full line,live,new
+UI,u_fullOnW,"Full line · hulls +{s}% faster, flights −{f}% fuel, +{w}% parts",,v5.49 full line,live,new
+MSG,ok_fullFirst,Full line: {world}. Hulls fly faster there.,,v5.49 full line,live,new
+UI,h_world_7,"Full line — a line that carries all the world makes, year after year, earns faster hulls and cheaper flights. One short year ends it.",,v5.49 full line,live,new
+UI,h_works_6,"Full line — a works fed in full, year after year, earns faster hulls, cheaper flights and more parts. One short year ends it.",,v5.49 full line,live,new
