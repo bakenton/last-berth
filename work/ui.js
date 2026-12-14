@@ -283,7 +283,7 @@ function giftHtml(g){ var d=g.d, ring=g.code==='gift_ring';
     (!ring&&d.k>0&&d.c?'<span class="mgs">'+shipIc(d.c,26)+esc(giftHullTxt(d))+'</span>':'')+
     giftRes(d).map(function(r){ return '<span data-g="'+r.k+'">'+resIc(r.k,15)+'+'+num(r.n)+'<small>'+esc(T(r.k))+'</small></span>' }).join('')+'</div></div>' }
 function giftFlush(){ var q=U.gifts; if(!q||!q.length||!G||G.over) return;
-  if(bigKind()||U.pf||U.menu||hackOn()||(U.tut&&U.tut.msg)||Date.now()<(U.giftBusy||0)) return;   // a window or the helper first; one gift at a time
+  if(bigKind()||U.menu||hackOn()||(U.tut&&U.tut.msg)||Date.now()<(U.giftBusy||0)) return;   // a window or the helper first; one gift at a time
   var g=q.shift(); U.giftBusy=q.length?Date.now()+GIFT_MS:0; if(q.length) setTimeout(function(){ if(G) draw() },GIFT_MS+60);
   if(g.code==='ship') toast('<div class="pa-note" data-ship="1">'+ic('tShip',18)+'<b>'+esc(T('pa_noteShip'))+'</b></div>','good gift',GIFT_MS,'evgood');
   else toast(giftHtml(g),'good gift',GIFT_MS,'evgood',g.mark) }
@@ -386,15 +386,10 @@ function logText(e){ var tpl=LOG[U.lang][logKey(e)]; if(!tpl) return '';
   if(e.code==='voice'){ var v=voiceLine(e); return v.who+' '+v.name+': '+v.line }
   return fill(tpl,d) }
 /* v5.43 (Nikita 18.11: «уведомления либо незаметные, либо бесят, либо графоманские»): the log no longer pops up as toasts. What a
-   state of things says is the tabs' badges and the advisor; what was lost waits behind the LOSSES button (losses, popLoss); the toast
+   state of things says is the tabs' badges and the advisor; what was lost is the chronicle's and the sound's (v5.49: the LOSSES button is gone); the toast
    is left for the answer to the player's own press, one line at the top of the chart */
 var LOSS={ship_written_off:1,colony_failed:1,world_dark:1,ring_dark:1,hub_lost:1,depleted:1,pulse_short:1,earth_short:1};
 function isLoss(e){ return !!(e&&LOSS[e.code])&&!(e.code==='ring_dark'&&!(e.d&&(e.d.c||e.d.s))) }   // an empty ring going dark is no loss
-function losses(){ return G.log.filter(isLoss) }
-function lossNew(){ var s=G.lossSeen||0; return losses().filter(function(e){ return (e.seq||0)>s }).length }
-function popLoss(){ var l=losses().slice().reverse().slice(0,30);
-  G.lossSeen=Math.max(G.lossSeen||0,l.length?(l[0].seq||0):0);
-  return '<div class="ltrs lss">'+sec(esc(T('u_losses')),l.length+xb('x','pop'))+l.map(function(e){ return '<div class="lsr"><b>'+String(e.day).padStart(4,'0')+'</b><span>'+esc(logText(e))+'</span></div>' }).join('')+'</div>' }
 /* shift lines rotate between variants so a long calm run does not read as one sentence pasted ten times */
 function logKey(e){ if(e.code!=='shift') return e.code; var b='shift_'+e.d.k, v=(e.d.n||0)%3; return (v&&LOG[U.lang][b+(v+1)])?b+(v+1):b }
 
@@ -501,11 +496,10 @@ function voice(trigger,role,d,o){
     /* v4.30 (Nikita, 11.10: 'уведомления от экипажей норм, но пусть они не перекрывают весь экран, внизу вылазят'):
        a crew's word is a card at the foot of the chart and the clock runs on; only the Night, the ark drive and
        the last flights (force) still take the whole screen. */
-    if(!o.force&&U.pf) return;
     U.voiceLast=G.day;
     /* Nikita, 26.10 («занимают пол-экрана… появлялось только в своём месте»): a quiet word is a strip in its own corner, every word stays in the archive */
-    G.letters=G.letters||[]; var L0={id:G.letters.length+1,k:k,role:role,name:name,no:no,d:d||{},seed:seed,sub:o.sub||'',day:G.day,read:!!o.force}; G.letters.push(L0);
-    if(o.force) U.pf=L0; else { U.strips=(U.strips||[]).concat([{id:L0.id,until:Date.now()+STRIP_MS}]).slice(-STRIPS); setTimeout(function(){ if(G) drawPF() },STRIP_MS+50) }
+    G.letters=G.letters||[]; var L0={id:G.letters.length+1,k:k,role:role,name:name,no:no,d:d||{},seed:seed,sub:o.sub||'',day:G.day,read:true}; G.letters.push(L0);
+    U.strips=(U.strips||[]).concat([{id:L0.id,at:Date.now(),until:o.force?Infinity:Date.now()+STRIP_MS}]).slice(-STRIPS); setTimeout(function(){ if(G) drawPF() },STRIP_MS+50);   // v5.49: no personal-file window, no archive: a word is a strip that fades; the few forced ones (the date of the Night, the drive, the square) stay until pressed — nothing else keeps them
     SFX.play('voice');
   }
 }
@@ -528,7 +522,7 @@ function voiceWatch(){
     if(e.code==='colony_founded'&&d.gift) giftFly(d.p,d.gift);   // v5.27: what the world gave flies to the strip
     if(e.code==='gift_ring'||e.code==='gift_gen') (U.gifts=U.gifts||[]).push({code:e.code, d:d,
       mark:e.code==='gift_ring'&&PRESS?Object.assign({},PRESS,{ring:SECTORS.length-1,about:null}):null});   // v5.47: shown by giftFlush
-    if(isLoss(e)) SFX.play('warn');   // v5.43: a loss sounds once; its line waits behind LOSSES (was a toast for hub_lost, dock_hull, ark_gift, ring_tremor)
+    if(isLoss(e)) SFX.play('warn');   // v5.43: a loss sounds once (was a toast for hub_lost, dock_hull, ark_gift, ring_tremor)
     if(e.code.indexOf('order_done_')===0||e.code==='order_failed'){ var okO=e.code!=='order_failed';   // v5.44 (Nikita 19.11: «когда выполняется задание смены, игра об этом говорит как-то. Надо подизайнить»): not a toast any more — a flash on the card, with the reward as the chip
       U.ordFlash={ok:okO,rw:okO?ordFlashRw(e.code,d):'',until:Date.now()+ORDF_MS}; SFX.play(okO?'ok':'info'); setTimeout(function(){ if(G) draw() },ORDF_MS+60) }
    // v5.43 (reviewer): the order the player took answers with its result — the one line at the top
@@ -1313,7 +1307,7 @@ function ordCard(){ var O=G&&!G.over&&G.orders; if(!O||O.on||!O.offer||!O.offer.
    (U.seenGoal, by objective and target) and is quieter than the red alarms (thin, slow, green). Not while the helper holds the screen */
 function goalSync(){ var O=objectives(G); U.objO=O; U.objL=objNow(O); U.goalT=goalTargets() }
 function goalTargets(){ var out=[]; if(!G||G.over||tutHold()) return out; if(U.seenFor!==G||!U.seenGoal){ U.seenGoal={}; U.seenFor=G }
-  (U.objL||[]).slice(0,2).forEach(function(o){ var key=o.code+'|'+(o.p||o.n||''), g=OBJ_GO[o.code], t={key:key,p:o.p&&planet(o.p)?o.p:null,tab:(g==='tech'||g==='ark')&&can(g)?g:null,ring:o.code==='o_survey'&&nextRing()>=0};
+  (U.objL||[]).slice(0,2).forEach(function(o){ var key=o.code+'|'+(o.p||o.n||''), g=OBJ_GO[o.code], t={key:key,p:o.p&&planet(o.p)?o.p:null,tab:(g==='tech'||g==='ark')&&can(g)&&(g!=='ark'||pathOpen())?g:null,ring:o.code==='o_survey'&&nextRing()>=0};
     if(!U.seenGoal[key]&&(t.p||t.tab||t.ring)) out.push(t) });
   return out }
 function goalPress(kind,v){ (U.goalT||[]).forEach(function(t){ if((kind==='p'&&t.p===v)||(kind==='tab'&&t.tab===v)) U.seenGoal[t.key]=1; if(kind==='tab'&&v==='tech'&&t.ring) U.seenGoal[t.key]=1; if(kind==='ring'&&t.ring) U.seenGoal[t.key]=1 }) }
@@ -1376,7 +1370,7 @@ function drawCards(){ var b=can('yard')?building():[], h=objCard()+ordBlock()+or
 function winPause(){ return !!U.win }
 function winLight(){ return !!U.win&&!!planet(U.win) }
 function bigKind(){ if(!U.langPicked) return U.menu?null:'lang'; if(G.over) return 'over'; if(nightKnown(G)&&!G.nightSeen) return 'night'; if(U.notes.length) return 'note'; return null }   // v5.43: no shift window — its orders are on the objective card
-function modal(){ return !!U.menu||!!bigKind()||!!U.pf||!el('logbox').hidden||hackOn() }
+function modal(){ return !!U.menu||!!bigKind()||!el('logbox').hidden||hackOn() }
 /* the hack (web/hack.js, Nikita 04.11): a finished drive mark or a paid ark level waits for it (core.js «the hack»).
    v5.09 (Nikita 10.11: «взлом происходит как-то неожиданно… Игрок должен сам решить, когда взламывать»): it never opens by itself.
    A waiting hack shows a card top right (drawCards), a flag on the tab and a button in the Tech panel / the Ark window; any of them
@@ -1486,7 +1480,7 @@ function flags(){ var F={}, E=G.earth, nd=G.need||earthNeed(G);
   return F }
 function drawTabs(){ var F=flags(), h='';
   TABS.forEach(function(t){ var k=t[0], path=k==='path', ship=path&&pathShip();
-    if(!path&&!can(k)){ h+='<div class="tab tlk"></div>'; return }   // the PATH tab is there from year 0; the others stay blank until their step
+    if(path?!pathOpen():!can(k)){ h+='<div class="tab tlk"></div>'; return }   // v5.49 (Nikita 14.12: «path icon almost at start» — «2nd ring»): the PATH tab is blank until the second ring is charted; the others stay blank until their step
     /* the ship's own flags and card marks keep their old key (ark): the ship is reached through this tab */
     var key=path?'ark':k, on=path?(U.win==='path'||U.win==='ark'):(U.win===k||U.tab===k), f=F[key], col=ship?C.ark:t[3];
     /* v5.43 (Nikita 18.11, the notices after Clash of Clans): the flag is a badge on the button — a number, or «!»; red is an alarm,
@@ -1500,7 +1494,8 @@ function drawTabs(){ var F=flags(), h='';
    pair grows in (once, G.pathStep). The goal boxes name only the conditions that are not resources, with their numbers, and one line
    that says what is missing; prices live in Tech («no need amount of resources»). The gifts are counted by the core (mileRingDue,
    mileGenDue), and a resource the player has not met is not shown. The future is not shown: the stage names appear as they come */
-var PATH_MS=2900;
+var PATH_MS=2900, PATH_RINGS=3;
+function pathOpen(){ return !!G&&(SECTORS.length>=PATH_RINGS||pathShip()) }   // v5.49: SECTORS holds the rings on the chart and the core opens two at the start (rings 1, 2), so «the second ring» of the brief cannot be the test: the tab waits for the first ring the player charts herself
 function pathShip(){ return !!G&&nightKnown(G)&&can('ark') }
 function pathModel(){ var rings=SECTORS.length, lvl=G.driveLvl||0, step=Math.max(1,Math.min(rings-2,lvl)+1), r=step+2, g=step+1;
   var worlds=settledCount(G), host=0; for(var k in G.colonies){ if(planet(k).kind==='works') host=Math.max(host,Math.floor(G.colonies[k].pop)) }
@@ -1643,7 +1638,7 @@ window.addEventListener('click',function(ev){ if(GROW&&ev.isTrusted){ ev.stopPro
 /* ---------- window pieces ---------- */
 /* v5.24 (Nikita 13.11, a live player: «некоторые окна не понять, как закрываются… чтобы все окна, у них был крестик в правом верхнем углу…
    нажимаешь, и любое окно в игре закрывается»): one cross, the same place, every window. `what` says what it shuts: win | tab | pop, or
-   the acknowledging press of a whole-screen notice (nightok, shiftok, noteok, pfok). Yellow — red is the colour of an alarm here */
+   the acknowledging press of a whole-screen notice (nightok, shiftok, noteok). Yellow — red is the colour of an alarm here */
 function xb(act,v){ return '<button type="button" class="xb" data-act="'+(act||'x')+'"'+(v?' data-v="'+v+'"':'')+' aria-label="'+esc(T('u_close'))+'" title="'+esc(T('u_close'))+'"><svg viewBox="0 0 14 14" width="14" height="14" aria-hidden="true"><path d="M2 2 12 12M12 2 2 12" stroke="currentColor" stroke-width="2.2" fill="none"/></svg></button>' }
 /* v5.25 (Nikita 13.11, a live player: «хочу открыть какое-то меню, и там была какая-нибудь подсказка… что вот в этом меню происходит»;
    draft H1 of design/help; «в справке должны быть значки… в игре много значков и некоторые не ясно что значат»): a «?» in the header, by
@@ -1777,39 +1772,24 @@ function bigHtml(kind){
 function drawBig(){ var k=bigKind(), L0=el('noteL');
   var h=k?bigHtml(k):''; setHTML('noteL',h); L0.className=h?'on':'' }
 
-/* ---------- personal files: a face for a crew, at the foot of the map, or the whole screen for the moments that matter ---------- */
-/* a word from a crew: only the Night, the ark drive and the last flights still take the whole screen. The rest are strips
-   in the corner of the chart: a face, a name, the first line. A press opens the strip where it is; unread ones wait in the archive */
+/* ---------- crew words: a face for a crew, a strip at the foot of the map (v5.49: no personal-file window, no archive button) ---------- */
+/* a word from a crew: a strip in the corner of the chart — a face, a name, the first line; it fades after STRIP_MS.
+   A press opens the strip where it is. The clock never stops for it. */
 var STRIP_MS=30000, STRIPS=3;
 function letterById(id){ return (G.letters||[]).filter(function(l){ return l.id===id })[0]||null }
 function letterText(f){ var v=VOICE[U.lang]||{}, d={}; for(var q in f.d) d[q]=f.d[q]; if(d.p&&planet(d.p)) d.p=pname(d.p); return {who:v[f.role]||f.role,line:fill(v[f.k]||f.k,d)} }
 function letterRow(f,open,fresh){ var t=letterText(f);
-  return '<button type="button" class="ltr'+(open?' open':'')+(fresh?' fresh':'')+(f.read?'':' unread')+'" data-act="ltr" data-v="'+f.id+'"><canvas width="64" height="64" data-seed="'+f.seed+'"></canvas><span class="lth"><b>'+esc(f.name)+'</b><i>'+esc(t.who)+' · '+esc(fill(T('pfNo'),{n:f.no}))+(f.sub?' · '+esc(f.sub):'')+'</i><em>'+String(f.day).padStart(4,'0')+'</em></span><span class="ltl">'+esc(t.line)+'</span>'+(open?'<u>'+esc(T('pfOk'))+'</u>':'')+'</button>' }
+  return '<button type="button" class="ltr'+(open?' open':'')+(fresh?' fresh':'')+'" data-act="ltr" data-v="'+f.id+'"><canvas width="64" height="64" data-seed="'+f.seed+'"></canvas><span class="lth"><b>'+esc(f.name)+'</b><i>'+esc(t.who)+' · '+esc(fill(T('pfNo'),{n:f.no}))+(f.sub?' · '+esc(f.sub):'')+'</i><em>'+String(f.day).padStart(4,'0')+'</em></span><span class="ltl">'+esc(t.line)+'</span>'+(open?'<u>'+esc(T('pfOk'))+'</u>':'')+'</button>' }
 function paintLetters(box){ box.querySelectorAll('canvas[data-seed]').forEach(function(c){ if(!c._done){ c._done=true; drawPortrait(c,+c.getAttribute('data-seed')) } }) }
-function lettersUnread(){ return (G.letters||[]).filter(function(l){ return !l.read }).length }
 function drawPF(){
-  var L0=el('pfL'), f=U.pf;
-  if(f&&!bigKind()){
-    if(L0._f===f&&L0._lang===U.lang) return;
-    L0._f=f; L0._k=null; L0._lang=U.lang; L0.className='full';
-    var t=letterText(f);
-    L0.innerHTML='<div class="pfbox">'+xb('pfok')+'<canvas width="64" height="64"></canvas><div><div class="pfk"><span>'+esc(T('pfTitle'))+'</span><span>'+String(f.day!==undefined?f.day:G.day).padStart(4,'0')+'</span></div>'+
-      '<div class="pfn">'+esc(f.name)+'</div><div class="pfm">'+esc(t.who)+' · '+esc(fill(T('pfNo'),{n:f.no}))+(f.sub?' · '+esc(f.sub):'')+'</div>'+
-      '<div class="pfl">'+esc(t.line)+'</div>'+btn(esc(T('pfOk')),'pfok',null,'pri')+'</div></div>';
-    drawPortrait(L0.querySelector('canvas'),f.seed); return }
-  L0._f=null;
-  var now=Date.now(), all=G.letters||[]; U.strips=(U.strips||[]).filter(function(s){ return s.until>now||s.id===U.ltOpen });
-  var ls=losses().length, ln=ls?lossNew():0;   // v5.43: LOSSES stands beside the personal files
-  if(f||U.win||bigKind()||(!all.length&&!ls)){ if(L0.innerHTML){ L0.innerHTML=''; L0._k=null } L0.className=''; return }
-  var un=lettersUnread(), key=[U.lang,!!U.tab,un,all.length,U.ltOpen,U.pop==='letters',U.strips.map(function(s){ return s.id }).join(),ls,ln,U.pop==='loss'].join('|');
+  var L0=el('pfL'), now=Date.now();
+  U.strips=(U.strips||[]).filter(function(s){ return s.until>now||s.id===U.ltOpen });
+  if(!U.strips.length||U.win||bigKind()){ if(L0.innerHTML){ L0.innerHTML=''; L0._k=null } L0.className=''; return }
+  var key=[U.lang,!!U.tab,U.ltOpen,U.strips.map(function(s){ return s.id }).join()].join('|');
   if(L0._k===key) return;   // built only when something changed, or a press on a strip would be lost to the redraw
-  L0._k=key; L0.className=(U.strips.length?'low':'arch')+(U.tab?' beside':'');   // not «side»: the panel's own rule would stretch it to the full height (the card cut off under the top bar, 26.10)
-  L0.innerHTML=U.strips.map(function(s){ var l=letterById(s.id); return l?letterRow(l,U.ltOpen===l.id,now-(s.until-STRIP_MS)<2400):'' }).join('')+
-    '<div class="ltrow">'+(all.length?'<button type="button" class="ltarch'+(un?' new':'')+(U.pop==='letters'?' on':'')+'" data-act="pop" data-v="letters">'+ic('peopleA',14)+'<span>'+esc(T('u_letters'))+'</span><b>'+all.length+'</b>'+(un?'<em>'+esc(fill(T('u_lettersNew'),{n:un}))+'</em>':'')+'</button>':'')+
-    (ls?'<button type="button" class="ltarch loss'+(ln?' new':'')+(U.pop==='loss'?' on':'')+'" data-act="pop" data-v="loss"><i>✕</i><span>'+esc(T('u_losses'))+'</span><b>'+ls+'</b>'+(ln?'<em class="bdg red">'+ln+'</em>':'')+'</button>':'')+'</div>';
+  L0._k=key; L0.className='low'+(U.tab?' beside':'');   // not «side»: the panel's own rule would stretch it to the full height (the card cut off under the top bar, 26.10)
+  L0.innerHTML=U.strips.map(function(s){ var l=letterById(s.id); return l?letterRow(l,U.ltOpen===l.id,now-s.at<2400):'' }).join('');
   paintLetters(L0) }
-function popLetters(){ var all=(G.letters||[]).slice().reverse();
-  return '<div class="ltrs">'+sec(esc(T('u_letters')),all.length+xb('x','pop'))+all.map(function(l){ return letterRow(l,U.ltOpen===l.id) }).join('')+'</div>' }
 
 /* the Night stop, the no-free-worlds stop and the ring note — v4.30/v4.16, now as notes that open the Tech tab */
 function freeWorlds(){ var out=[]; for(var i=0;i<PLANETS.length;i++){ var p=PLANETS[i]; if(!sectorOpen(G,p.sec)||ringOut(G,p.sec)) continue; if(G.colonies[p.id]||(G.ghost&&G.ghost[p.id])) continue; out.push(p) } return out }
@@ -1908,7 +1888,8 @@ var TMSG={
  m18:{at:'#top .night',mode:'see',k:'tut_m18',pre:closeAll},
  m28:{at:'#topwake',mode:'see',k:'tut_m28',pre:closeAll},   // v5.10: WAKE · SLEEP ON in the top bar, told with the date of the Night
  m19:{at:'#tabs [data-v="path"]',mode:'see',k:'tut_m19',pre:function(){ closeAll(); return {} }},   // the ship is reached through the last tab
- mPath:{at:'#tabs [data-v="path"]',mode:'see',k:'tut_mPath',pre:closeAll},   // the PATH screen: told with the drive and the rings
+ mPath:{at:'#tabs [data-v="path"]',mode:'see',k:'tut_mPath',pre:function(){ if(!pathOpen()) return null; closeAll(); return {} }},   // v5.49: told when the tab appears (ring II charted), not with the Tech step
+   // the PATH screen: told with the drive and the rings
  /* by occasion: once each, when the thing first happens */
  m7:{at:'#ovl .wh small',mode:'see',k:'tut_m7'},
  mH:{at:'#ovl .wh .qb',mode:'see',k:'tut_mH'},   // v5.25: the «?» of a window
@@ -1953,7 +1934,7 @@ var STEPS=[
  {t:'yard',opens:['metal','order','yard'],q:['m8','mM','m9'],when:function(){ return (reach(G)>=2&&Object.keys(G.colonies).some(function(k){ return !onLine(G,k).length })&&!freeHullAtPier())||(reach(G)>0&&!offLine())||G.day>=150 }},
  {t:'fleet',opens:['fleet'],q:['m10'],soft:1,when:function(){ return builtHulls()>=4||G.day>=300 }},
  {t:'slow',opens:[],q:['m11'],soft:1,when:function(){ return !!halfWorld()||G.day>=400 }},
- {t:'parts',opens:['parts','machines','tech'],q:['m12','m14','mPath'],when:function(){ var h=currentHull(G,'hauler'); return (G.delivered.parts||0)>0||G.earth.parts>0||(h!==null&&reach(G)>=HULLS[h].reach)||G.day>=450 }},
+ {t:'parts',opens:['parts','machines','tech'],q:['m12','m14'],when:function(){ var h=currentHull(G,'hauler'); return (G.delivered.parts||0)>0||G.earth.parts>0||(h!==null&&reach(G)>=HULLS[h].reach)||G.day>=450 }},
  {t:'advisor',opens:['advisor','worlds'],q:['m15'],soft:1,when:function(){ return reach(G)>=5||advRows().length>0||G.day>=500 }},
  {t:'events',opens:['sectors','events'],q:['N07','m17'],soft:1,when:function(){ return evOn()||G.day>=700 }},
  {t:'ring2',opens:['ring2','zoom'],q:['N08','m16'],when:function(){ return !ringFree(0).length||settledCount(G)>=5||G.day>=700||!!G.night }},
@@ -2001,6 +1982,7 @@ function tutJit(){ var t=U.tut, w=U.win, quiet=!t.msg&&!t.nar&&!t.q.length;
     else if(!t.seen.mDark&&G.door) tutPush('mDark');
     else if(!t.seen.mOrd&&G.orders&&!G.orders.on&&G.orders.offer&&G.orders.offer.length&&!G.shiftOpen) tutPush('mOrd');
     else if(!t.seen.mGhost&&can('parts')&&hubCap(G)>=1){ var gk=Object.keys(G.ghost||{}).filter(function(k){ var q=planet(k); return q&&q.kind!=='works'&&secVis(q.sec) })[0]; if(gk&&document.querySelector('#map .wd.gh[data-p="'+gk+'"]')){ t.gh=gk; tutPush('mGhost') } }
+    else if(!t.seen.mPath&&pathOpen()&&can('tech')) tutPush('mPath');
     else if(!t.seen.mRare&&document.querySelector('#map .rsign')) tutPush('mRare') }
   if(!t.help||!quiet||!w) return;   // the window ones speak only while that window is up
   var c=planet(w)&&G.colonies[w], ll=c&&lastLift(G,w);
@@ -2129,9 +2111,9 @@ function popNight(){ var known=!!G.night;
     row(esc(T('u_nightKnows')),esc(known?fill(T('u_nightWhen'),{y:G.night,n:nightLeft(G)}):T('u_nightNo')),known?C.red:C.mid,'nightknown')+
     '<p class="nfrom">'+esc(T(known?'u_nightCame':'u_nightFrom'))+'</p></div>' }
 function drawPop(){ var p=U.pop, h='', cls='';
-  if(p==='night'){ h=popNight(); cls='p-night' } else if(p==='adv'){ h=popAdv(); cls='p-adv' } else if(p==='menu'){ h=popMenu(); cls='p-menu' } else if(p&&p.indexOf('pick:')===0){ h=picker(); cls='p-center' } else if(p==='letters'&&G.letters&&G.letters.length){ h=popLetters(); cls='p-letters' } else if(p==='loss'&&losses().length){ h=popLoss(); cls='p-letters' } else if(p&&p.indexOf('flow:')===0&&can(p.slice(5))&&RES.indexOf(p.slice(5))>=0){ h=popFlow(p.slice(5)); cls='p-flow f'+RES.indexOf(p.slice(5)) }
+  if(p==='night'){ h=popNight(); cls='p-night' } else if(p==='adv'){ h=popAdv(); cls='p-adv' } else if(p==='menu'){ h=popMenu(); cls='p-menu' } else if(p&&p.indexOf('pick:')===0){ h=picker(); cls='p-center' } else if(p&&p.indexOf('flow:')===0&&can(p.slice(5))&&RES.indexOf(p.slice(5))>=0){ h=popFlow(p.slice(5)); cls='p-flow f'+RES.indexOf(p.slice(5)) }
   if(!h) U.pop=null;
-  if(setHTML('pop',h,p)&&p==='letters') paintLetters(el('pop')); el('pop').className=h?'on '+cls:''
+  setHTML('pop',h,p); el('pop').className=h?'on '+cls:''
   var nt=p==='night'&&document.querySelector('#top .yr.night'); el('pop').style.left=nt?nt.offsetLeft+'px':'' }   // v5.47: the Night's card hangs under its tile
 /* v5.47: the covered line's bar flashes once; a redraw in the middle picks the flash up where it was */
 function flashFix(){ var F=U.flash; if(!F) return; var gone=Date.now()-F.t; if(gone>1400){ U.flash=null; return } if(U.win!==F.p) return;
@@ -2777,11 +2759,10 @@ function undump(t){ var o=JSON.parse(t,function(k,v){ return v==='__inf'?Infinit
   G=o.G; arkFix(G); if(G.drive) G.drive=1;   // v5.44: an older save holds the works world's id here — the programme goes on, it just belongs to nobody now
   G.rnd=mulberry32((G.seed^0x51ED27)+G.day*131);   // the dice after a load are not the original ones
   if(!G.clock){ clockOn('save'); G.clock.year=G.day }   // a save from before v4.46: the clock counts from the load
-  if(G.lossSeen===undefined) G.lossSeen=G.log.reduce(function(m,e){ return Math.max(m,e.seq||0) },0);   // v5.43 (reviewer): a save from before LOSSES has seen its old losses
   U.gifts=[]; U.giftBusy=0;
   var u=o.U||{}; ['hist','voiceSeq','voiceLast','voy','capt','founded','speed'].forEach(function(k){ if(u[k]!==undefined) U[k]=u[k] }); if(SPEEDS.indexOf(U.speed)<0) U.speed=4;   // a save from before v4.42 may hold 10×
   tutLoad(u.tut);
-  U.win=null; U.tab=null; U.pop=null; U.notes=[]; U.pf=null; U.paused=true; U.acc=0; U.gk=G; U.noFreeAt=SECTORS.length; U.ringNoted=undefined; U.foodWarnAt=null; U.worksSeen=true; U.who={}; U.focusK=null; U.scrapArm=null; U.strips=[]; U.ltOpen=null; U.ordSel={}; lineWhy={}; U.langPicked=true; HTMLCACHE={};
+  U.win=null; U.tab=null; U.pop=null; U.notes=[]; U.paused=true; U.acc=0; U.gk=G; U.noFreeAt=SECTORS.length; U.ringNoted=undefined; U.foodWarnAt=null; U.worksSeen=true; U.who={}; U.focusK=null; U.scrapArm=null; U.strips=[]; U.ltOpen=null; U.ordSel={}; lineWhy={}; U.langPicked=true; HTMLCACHE={};
   CFIT=true; CFITK=''; P3N=-1; window.LN=G; draw() }
 function autosave(){ try{ localStorage.setItem(SAVE_KEY,dump()) }catch(e){} }
 function loadAuto(){ var t0=null; try{ t0=localStorage.getItem(SAVE_KEY) }catch(e){} if(!t0) return false;
@@ -2887,8 +2868,7 @@ function doAct(a,b){
   else if(a==='gotech'){ goalPress('tab','tech'); noteClear(); U.win=null; U.pop=null; U.help=null; U.tab='tech'; U.ttab='over'; U.paused=true; SFX.play('tab') }   // v5.47: from the refusal plate; pinned like notego
   else if(a==='gosurvey'){ noteClear(); U.win=null; U.pop=null; U.help=null; U.tab='tech'; U.ttab='over'; U.focus='#side [data-act="survey"]'; SFX.play('tab') }   // v5.47: to the survey the drive waits for, lit
   else if(a==='notego'){ U.notes.shift(); if(v==='ark'){ U.tab=null; U.win='ark' } else { U.win=null; U.tab=v||null; if(U.tab) U.paused=true } }   // v4.50 (Claude's playtest 04.11): a side tab does not hold the clock — the note's way there pins the pause (~80 years lost at 4×). The ark is a window, not a tab: it holds the clock itself
-  else if(a==='pfok') U.pf=null;
-  else if(a==='ltr'){ var lid=+v, lt=letterById(lid); if(lt){ lt.read=true; if(U.ltOpen===lid){ U.ltOpen=null; U.strips=(U.strips||[]).filter(function(s){ return s.id!==lid }) } else U.ltOpen=lid } }
+  else if(a==='ltr'){ var lid=+v, lt=letterById(lid); if(lt){ if(U.ltOpen===lid){ U.ltOpen=null; U.strips=(U.strips||[]).filter(function(s){ return s.id!==lid }) } else U.ltOpen=lid } }
   else if(a==='ordgen'){ var og=v.split(':'); U.ordSel=U.ordSel||{}; U.ordSel[og[0]]=+og[1] }
   else if(a==='export'){ U.pop=null; showLog(); draw(); return }
   else if(a==='savelog'){ saveLog(); return }
@@ -3003,7 +2983,7 @@ function frame(ts){
       while(U.acc>=step){ U.acc-=step; tick(G); did=true;
         if(G.shiftOpen){ G.shiftOpen=false; autosave() }   // v5.43: the shift does not stop the clock; its orders come to the card
         if(nightKnown(G)&&!G.nightSeen){ SFX.play('crit'); U.acc=0; break }
-        G.pauseNow=false;   // v5.43: core's «say it now» — no toast any more: losses wait behind LOSSES, states are the badges
+        G.pauseNow=false;   // v5.43: core's «say it now» — no toast any more: states are the badges
         if(G.day%20===0) autosave();
         if(G.over) break }
       if(did) draw();
@@ -3023,7 +3003,7 @@ function start(seed){
   if(!TUTX.hook){ TUTX.off=false; TUTX.story=true }   // a new game: the helper and the voices again (Test play muted only its own run)
   G=newGame(seed||undefined); tutNew();
   G.hackGate=!TUTX.hook||!!window.LBHACKTEST; U.hackGo=false;   // the hack (Nikita 04.11): a player's run; the scenarios' hook «всё открыто» skips it unless a scenario asks
-  U.win=null; U.tab=null; U.pop=null; U.paused=true; U.acc=0; U.hist=[]; U.pf=null; U.voiceSeq=0; U.voiceLast=0; U.voy={}; U.capt={}; U.founded=0; U.gifts=[]; U.giftBusy=0; U.notes=[]; U.who={}; U.scrapArm=null; U.gk=null; U.foodWarnAt=null; U.worksSeen=false; U.focusK=null; U.strips=[]; U.ltOpen=null; U.ordSel={}; lineWhy={}; HTMLCACHE={};
+  U.win=null; U.tab=null; U.pop=null; U.paused=true; U.acc=0; U.hist=[]; U.voiceSeq=0; U.voiceLast=0; U.voy={}; U.capt={}; U.founded=0; U.gifts=[]; U.giftBusy=0; U.notes=[]; U.who={}; U.scrapArm=null; U.gk=null; U.foodWarnAt=null; U.worksSeen=false; U.focusK=null; U.strips=[]; U.ltOpen=null; U.ordSel={}; lineWhy={}; HTMLCACHE={};
   CFIT=true; CFITK=''; P3N=-1;
   window.LN=G; window.LNU=U; window.LNdraw=draw; window.LNmus=MUS;   // dev hooks for the Playwright scenarios
   window.LNsky={get:function(){ return M3D.SKY||null }, ang:function(){ return skyAng(performance.now()/1000) }, still:skyStill,

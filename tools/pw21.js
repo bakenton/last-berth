@@ -12,8 +12,9 @@ const out=[]; const ok=(n,c,x)=>out.push((c?'PASS ':'FAIL ')+n+(x!==undefined?' 
     const p=await UI.newPage(b); const U=UI.ui(p);
     await U.start(lang,309573272); await p.addScriptTag({content:BOT});
     p.U=U;
-    p.pf=async()=>{ await U.closeBig(); if(!(await p.isVisible('#pfL .pfbox'))) return null;   // личное дело на весь экран ждёт, пока закроется смена
-       return (await p.textContent('#pfL')).replace(/\s+/g,' ') };
+    // v5.49: no personal-file window — a forced word is a strip (stays until pressed), hidden while a window stands over the chart: the last strip is read
+    p.pf=async()=>{ await U.closeBig(); await p.evaluate(()=>{ LNU.win=null; LNdraw() }); if(!(await p.isVisible('#pfL .ltr'))) return null;
+       return await p.evaluate(()=>{ const e=[...document.querySelectorAll('#pfL .ltr')].pop(); return e.textContent.replace(/\s+/g,' ') }) };
     p.big=async()=>p.evaluate(()=>document.getElementById('noteL').textContent.replace(/\s+/g,' '));
     p.redraw=async()=>{ await p.evaluate(()=>LNdraw()) };
     return p;

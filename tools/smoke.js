@@ -35,7 +35,7 @@ const WORK=process.env.LB_WORK||require('path').resolve(__dirname,'..','work');
   ok('SKIP: the menu is gone, the run begins', await p.evaluate(()=>!LNU.menu&&LNU.langPicked&&LNI.big()===null&&LNU.lang==='en'));
   ok('first rule of the helper', await p.isVisible('#helper.on [data-act="tutskip"]'));
   await tap('#helper [data-act="tutskip"]');
-  ok('helper skipped: everything open', await p.evaluate(()=>!LNI.tut().lock&&!LNI.tut().msg&&document.querySelectorAll('#tabs [data-act="tab"]').length===6));
+  ok('helper skipped: everything open', await p.evaluate(()=>!LNI.tut().lock&&!LNI.tut().msg&&document.querySelectorAll('#tabs [data-act="tab"]').length===5&&!document.querySelector('#tabs [data-v="path"]')));   // v5.49: the PATH tab waits for the first ring the player charts
   // фиксированный сид — через меню ≡, как игрок
   await tap('[data-act="pop"][data-v="menu"]'); await p.fill('#seedin','309573272'); await tap('[data-act="new"]');
   await p.waitForTimeout(200);
@@ -85,6 +85,7 @@ const WORK=process.env.LB_WORK||require('path').resolve(__dirname,'..','work');
   ok('200 years at x10', reached&&d1-d0>=200, d0+'→'+d1);
   ok('game still running', !(await p.evaluate(()=>LN.over)));
   // 6. вкладки: Worlds / Earth / Tech / Yard / Fleet / Path — открываются и закрываются (повторный клик)
+  await p.evaluate(()=>{ openSector(LN); LNdraw() }); await p.waitForTimeout(300);   // v5.49: ring 3 charted — the PATH tab comes
   const tabs=[['worlds','side'],['earth','ovl'],['tech','side'],['yard','ovl'],['fleet','side'],['path','ovl']];
   for(const [v,where] of tabs){
     await clear();

@@ -45,22 +45,19 @@ const out=[]; const ok=(n,c,x)=>out.push((c?'PASS ':'FAIL ')+n+(x!==undefined?' 
   await p.waitForTimeout(4200);   // the answer to TAKE has faded
   const l1=await p.evaluate(()=>{ log(LN,'ship_written_off',{n:77,c:4}); log(LN,'depleted',{p:Object.keys(LN.colonies)[0]}); log(LN,'ring_dark',{r:'VII',c:0,h:0,s:0,k:0}); LN.pauseNow=true; LNdraw(); return 1 });
   await U.play(2); await p.waitForTimeout(700); await U.pause();
-  const l2=await p.evaluate(()=>{ const bt=document.querySelector('#pfL .ltarch.loss'); const e=bt&&bt.querySelector('.bdg'); return {btn:!!bt,n:bt?bt.querySelector('b').textContent:'',badge:e?e.textContent:'',toasts:[...document.querySelectorAll('#toasts .toast')].map(t=>t.textContent)} });
-  await shot('g3-losses-button');
-  ok('3: a hull written off and a dry seam — LOSSES with a red badge 2; the empty ring is not counted; no toast', l1&&l2.btn&&l2.n==='2'&&l2.badge==='2'&&!l2.toasts.length, JSON.stringify(l2));
-  await U.tap('#pfL .ltarch.loss'); await p.waitForTimeout(300);
-  const l3=await p.evaluate(()=>({rows:[...document.querySelectorAll('#pop .lss .lsr')].map(r=>r.textContent),badge:!!document.querySelector('#pfL .ltarch.loss .bdg')}));
-  await shot('g3-losses-list');
-  ok('3: the list opens with the two lines; the badge is gone once seen', l3.rows.length===2&&/77/.test(l3.rows.join('|'))&&!l3.badge, JSON.stringify(l3));
+  // v5.49 (Nikita 14.12): the LOSSES button is gone — a loss is a sound and a chronicle line, nothing on the screen
+  const l2=await p.evaluate(()=>({btn:!!document.querySelector('.ltarch,[data-v="loss"]'),word:/LOSSES/.test(document.body.innerText),badge:!!document.querySelector('#pfL .bdg'),toasts:[...document.querySelectorAll('#toasts .toast')].map(t=>t.textContent)}));
+  await shot('g3-no-losses-button');
+  ok('3: a hull written off and a dry seam — no LOSSES button, no badge, no toast (v5.49)', l1&&!l2.btn&&!l2.word&&!l2.badge&&!l2.toasts.length, JSON.stringify(l2));
   // 4 (the reviewer): the order taken answers with its result — the one line at the top; a save from before LOSSES has seen its old losses
   await U.clear(); await p.waitForTimeout(300);
   await p.evaluate(()=>{ const o=LN.orders.on; log(LN,'order_done_people',{k:o?o.k:'hulls',n:37,t:o?o.k:''}); LNdraw() }); await U.play(2); await p.waitForTimeout(500); await U.pause();
   // v5.44 (Nikita 19.11): the result is a flash on the card (a green strip with the reward chip), not a toast
   const od=await p.evaluate(()=>({toasts:document.querySelectorAll('#toasts .toast').length,flash:(document.querySelector('#cards .ordf.ok')||{}).textContent||null,chip:!!document.querySelector('#cards .ordf.ok .rw svg')}));
   ok('4: an order done — a green flash on the card with the reward chip, no toast', od.toasts===0&&/Order done/.test(od.flash||'')&&od.chip, JSON.stringify(od));
-  const sv=await p.evaluate(()=>{ log(LN,'ship_written_off',{n:78,c:2}); const s=JSON.parse(LNsave()); delete s.G.lossSeen; LNload(JSON.stringify(s)); LNU.pop=null; LNdraw();
-    const bt=document.querySelector('#pfL .ltarch.loss'); return {btn:!!bt,badge:!!(bt&&bt.querySelector('.bdg'))} });
-  ok('4: a save from before LOSSES loads with its old losses seen (no red badge)', sv.btn&&!sv.badge, JSON.stringify(sv));
+  const sv=await p.evaluate(()=>{ log(LN,'ship_written_off',{n:78,c:2}); const s=JSON.parse(LNsave()); LNload(JSON.stringify(s)); LNU.pop=null; LNdraw();
+    return {btn:!!document.querySelector('.ltarch,[data-v="loss"]'),badge:!!document.querySelector('#pfL .bdg')} });
+  ok('4: a loaded save has no LOSSES button and no badge (v5.49)', !sv.btn&&!sv.badge, JSON.stringify(sv));
   ok('no page errors', !p.errs.length, p.errs.join(' | '));
   await b.close();
 }catch(e){ out.push('FAIL crash — '+(e&&e.stack||e)) }

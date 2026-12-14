@@ -110,29 +110,20 @@ const out=[]; const ok=(n,c,x)=>out.push((c?'PASS ':'FAIL ')+n+(x!==undefined?' 
   await U.tap('#pfL .ltr');
   const bo=await box('#pfL .ltr .ltl');
   const whole=await p.evaluate(()=>{ const e=document.querySelector('#pfL .ltr .ltl'); return {line:e.innerText,ov:e.scrollWidth-e.clientWidth,read:LN.letters[LN.letters.length-1].read,ok:!!document.querySelector('#pfL .ltr u')} });
-  ok('a press opens it where it is, the line is whole and read', whole.read&&whole.ov<=0&&whole.ok&&whole.line.length>5,JSON.stringify(whole));
+  ok('a press opens it where it is, the line is whole', whole.ov<=0&&whole.ok&&whole.line.length>5,JSON.stringify(whole));   // v5.49: «and read» went with the archive
   await shot('letter-open');
   await U.tap('#pfL .ltr');
-  ok('a second press puts it away, the archive stays', !(await p.isVisible('#pfL .ltr'))&&await p.isVisible('#pfL .ltarch'));
+  ok('a second press puts it away; v5.49: no archive button, no counter', !(await p.isVisible('#pfL .ltr'))&&!(await p.$('#pfL .ltarch'))&&!(await p.$('#pfL .bdg')));
   await say(); await p.evaluate(()=>{ LNU.strips=[]; LNdraw() });
-  const arch=await p.evaluate(()=>document.querySelector('#pfL .ltarch').innerText.replace(/\s+/g,' '));
-  ok('an unread letter gone from the corner is counted on the archive', /1 new/i.test(arch),arch);
-  await U.tap('#pfL .ltarch');
-  const al=await p.evaluate(()=>({n:document.querySelectorAll('#pop .ltr').length,all:LN.letters.length,painted:[...document.querySelectorAll('#pop canvas')].every(c=>c._done)}));
-  ok('archive: every letter, faces drawn', al.n===al.all&&al.n>=2&&al.painted,JSON.stringify(al));
-  await U.tap('#pop .ltr');
-  ok('archive: a press opens the letter, nothing unread is left', await p.isVisible('#pop .ltr.open')&&await p.evaluate(()=>LN.letters.every(l=>l.read)));
-  await shot('letter-archive');
-  await U.tap('#pfL .ltarch');
-  ok('archive: its button closes it', !(await p.isVisible('#pop .ltrs')));
+  ok('v5.49: a word gone from the corner leaves nothing behind — no archive, no «new» count', !(await p.$('#pfL .ltarch'))&&!(await p.evaluate(()=>document.getElementById('pfL').innerText.trim())));
   ok('saved with the run', await p.evaluate(()=>JSON.parse(JSON.stringify(LN)).letters.length===LN.letters.length));
   await p.evaluate(()=>{ LN.letters=[]; LN.night=LN.day+500; LN.nightSeen=true; LNU.voiceLast=-1000; log(LN,'ark_drive',{g:3,w:60,y:LN.night}); LNdraw() });
-  // v5.34: a one-time note (the ark ring within reach, sig.ark) is queued in front of the forced word and takes the screen first — closed here, the word then takes it
+  // v5.34: a one-time note (the ark ring within reach, sig.ark) is queued in front of the word and takes the screen first — closed here
   for(let i=0;i<4;i++){ await p.evaluate(()=>LNdraw()); if(await p.evaluate(()=>LNI.big()!=='note')) break; await U.tap('[data-act="noteok"]') }
-  const full=await p.evaluate(()=>({pf:!!LNU.pf,cls:document.getElementById('pfL').className}));
-  if(full.pf){ ok('a forced word still takes the screen and stops the clock', full.cls==='full'&&await p.isVisible('#pfL.full [data-act="pfok"]')); await U.tap('#pfL [data-act="pfok"]');
-    ok('and stays in the archive, read', await p.evaluate(()=>LN.letters.length===1&&LN.letters[0].read)) }
-
+  // v5.49: the forced word is no window and no stop of the clock: a strip that stays until pressed
+  const full=await p.evaluate(()=>({pf:!!LNU.pf,big:LNI.big(),cls:document.getElementById('pfL').className,strip:!!document.querySelector('#pfL.low .ltr'),paused:LNU.paused}));
+  ok('v5.49: a forced word is a strip, not a window: no whole-screen card, the clock is not stopped by it', !full.pf&&!full.big&&full.cls.indexOf('full')<0&&full.strip,JSON.stringify(full));
+  ok('and stays in LN.letters', await p.evaluate(()=>LN.letters.length===1));
   // === 7. Russian
   await p.evaluate(()=>{ LNU.lang='ru'; LNU.pop='adv'; LNdraw() });
   const ru=await p.evaluate(()=>document.querySelector('.advl').innerText);

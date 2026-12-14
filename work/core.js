@@ -464,6 +464,12 @@ var K={
      orders. Only the breakers will have it. Far lines break first. Claude — awaiting review. */
   MUTINY_MIN:1.0, MUTINY_SPREAD:0.5,   // v5.32 (Nikita 16.11: «мне кажется дырой за 400 лет до ночи начинают бунтовать экипажи»): 1-1.5 round trips, was 1.5-3 (MIN 1.5, SPREAD 1.5)
   LIFT_WARN:80,        // v4.33 (Nikita, 13.10): years before a world's last lift that the desk starts saying so
+  /* v5.49 (Nikita, 10-14.12: «i think could be good if line carry 100% of mining player could get something. Its like your effectivity is high. Motivation for player» ·
+     «could running on the line faster?» · 14.12: «both, faster ships and plus parts on factories»): the FULL LINE. A world whose line carried everything it gave (a works: was
+     fed in full at the base rate) for FULL_YEARS years running (c.fullY) gets, until the first year it is not full:
+     B (every world) its hulls fly FULL_SPEED times faster and each line departure burns that much less fuel (so the yearly bill does not rise);
+     A (works only) the parts output is x(1+FULL_PARTS), the metal and rations per part unchanged. Settler, search and evacuation flights are not touched. */
+  FULL_YEARS:10, FULL_SPEED:1.15, FULL_PARTS:0.15,
   MUTINY_WARN:100,     // v4.27 (Nikita, 07.10: 'за 100 лет до начала бунтов сказать игроку, что дата идёт и суда начнут саботировать'): years before the first refusal the desk is told
   /* v4.4 — extraction kits (Nikita, 25.09, run 381774366: a mine gives 15/yr, Earth burns 20/yr, the ark
      wants 15.7k; the hauler IV at 3318 never fills because a stockyard holds 1200; sector-5 seams last
@@ -607,6 +613,13 @@ function pulseDrain(G,res){
 function lobeCount(G,lobe){ var n=0; for(var k in G.colonies){ var p=planet(k); if(p&&lobeOf(p.ang)===lobe) n++ } return n }
 function lobeEvents(G,lobe){ var out=[]; var E=(G.dir&&G.dir.ev)||[]; for(var i=0;i<E.length;i++) if(E[i].lobe===lobe) out.push(E[i]); return out }
 function activeCrisis(G){ var E=(G.dir&&G.dir.ev)||[]; for(var i=0;i<E.length;i++) if((E[i].type==='crisis'||E[i].type==='spoil')&&E[i].state==='active') return E[i]; return null }
+/* v5.49 the full line: what the interface reads. on — the streak has reached FULL_YEARS; years — the streak; speed / parts — the multipliers applied now (parts is 1 for a world that is not a works) */
+function fullOn(c){ return !!c&&(c.fullY||0)>=K.FULL_YEARS }
+function fullCount(G,on,works){ var st=G.stats; st.fcy=(st.fcy||0)+1; if(on) st.fcyOn=(st.fcyOn||0)+1; if(works){ st.fwy=(st.fwy||0)+1; if(on) st.fwyOn=(st.fwyOn||0)+1 } }   // counters for the designer only: colony-years, and those with the bonus on
+function lineFull(G,pid){ var c=G.colonies[pid], p=planet(pid), on=fullOn(c);
+  return {on:on, years:c?(c.fullY||0):0, need:K.FULL_YEARS, speed:on?K.FULL_SPEED:1, parts:(on&&p&&p.kind==='works')?1+K.FULL_PARTS:1} }
+/* the factor a hull flies and burns by on a full line: only a hull working her line (no settler / search / evacuation job) */
+function lineBoost(G,s){ if(s.job||!s.from||!s.to) return 1; var pid=s.from==='earth'?s.to:s.from; return fullOn(G.colonies[pid])?K.FULL_SPEED:1 }
 /* how fast a hull moves right now: set by the lobe of the world at the other end of its trip */
 function shipSpeed(G,s){
   var node=s.dest==='earth'?s.origin:s.dest; if(!node||node==='earth') return 1;
@@ -967,6 +980,7 @@ function sail(G,s){
   }
   var d=legDist(here,dest);
   var f=Math.max(1,Math.round(d*K.FUEL_PER_DIST*((HULLS[s.hull]&&HULLS[s.hull].burn)||1)/Math.sqrt(driveSpeed(G))));   // v4.5: by class
+  f/=lineBoost(G,s);   // v5.49: a full line flies faster and burns less per departure — the yearly bill stays put (no re-rounding, or a 2-ton run would not get cheaper)
   if(G.earth.fuel<f&&here==='earth') return 'fuel';
   if(here==='earth'){ G.earth.fuel-=f; fl(G,'fuel.run',-f) } else { fl(G,'fuel.run',-Math.min(G.earth.fuel,f*0.5)); G.earth.fuel=Math.max(0,G.earth.fuel-f*0.5) }
   if(f>0) openRes(G,'fuel');
@@ -1945,7 +1959,7 @@ function tickCore(G){
       var hz = (pd ? pd.haz : 0.02) * Math.pow(0.7, hullGen(s)) * (pd&&ringShakes(G,pd.sec)?K.TREMOR_HAZ:1);   // v5.42
       if(!G.safe&&R()<hz*0.085){ s.mode='missing'; s.missDays=0; G.pauseNow=true; log(G,'ship_missing',{n:s.id,p:s.dest==='earth'?s.origin:s.dest}); continue; }
     }
-    var sp=shipSpeed(G,s);                                    // v4.21: folded or thickened space
+    var sp=shipSpeed(G,s)*lineBoost(G,s);                     // v4.21: folded or thickened space; v5.49: a full line
     if(sp===1&&!s.acc) s.t--;
     else { s.acc=(s.acc||0)+sp; var stp=Math.floor(s.acc); s.acc-=stp; if(stp<1) continue; s.t-=stp }
     if(s.t>0) continue;
@@ -2064,9 +2078,11 @@ function tickCore(G){
     if(p.kind==='works'){
       c.store.metal=(c.store.metal||0)+c.pop*K.WORKS_LOCAL; fl(G,'s.metal.local',c.pop*K.WORKS_LOCAL);
       c.store.food=(c.store.food||0)+c.pop*K.WORKS_LOCAL*0.6; fl(G,'s.food.local',c.pop*K.WORKS_LOCAL*0.6);
-      var want=c.pop*p.rich*K.REFINE*mult;
+      var want0=c.pop*p.rich*K.REFINE*mult, wOn=fullOn(c), want=wOn?want0*(1+K.FULL_PARTS):want0;   // v5.49: base demand decides the streak, the bonus is throughput on top
       var canM=(c.store.metal||0)/K.REFINE_METAL, canF=(c.store.food||0)/K.REFINE_FOOD;
       var made=Math.min(want,canM,canF);
+      c.fullY=(want0>0.0001&&made>=want0*0.99)?(c.fullY||0)+1:0;   // v5.49: fed in full at the BASE rate — so the bonus never cuts its own streak
+      fullCount(G,wOn,true);
       if(made>0.0001){
         c.store.metal-=made*K.REFINE_METAL; c.store.food-=made*K.REFINE_FOOD; fl(G,'s.metal.refine',-made*K.REFINE_METAL); fl(G,'s.food.refine',-made*K.REFINE_FOOD); if((c.idleWorks||0)>90) forgeEv(G,k,'feed_back'); c.idleWorks=0; partsMade+=made;
         if(G.drive){
@@ -2074,13 +2090,16 @@ function tickCore(G){
           if(G.driveWork>=driveWorkFor(G)) driveDone(G);
         } else { c.store.parts=(c.store.parts||0)+made; fl(G,'s.parts.refine',made) }
       } else { c.idleWorks=(c.idleWorks||0)+1; if(c.idleWorks===91) forgeEv(G,k,'feed_slow'); if(c.idleWorks===120){ log(G,'works_idle',{p:k}) } }
-      forgeTally(G,k,c,p,want,made);
+      forgeTally(G,k,c,p,want0,made);   // v5.49: the shortfall is read against the base demand
     } else {
       if(kitTier(c)>0) forgeTally(G,k,c,p,0,0);
       var out=Math.min(c.pop*p.rich*prodOf(p)*mult, G.reserves[k]);
       G.reserves[k]-=out;
       c.store[p.dep]=(c.store[p.dep]||0)+out; fl(G,'s.'+p.dep+'.mine',out); c.mined=(c.mined||0)+out;
       if(G.reserves[k]<=0&&!c.dry){c.dry=true;G.pauseNow=true;log(G,'depleted',{p:k})}
+      /* v5.49: full = the line carries all the world gives, by the same numbers the card shows (lineRate: makes against carries); a dead seam, or no hull on the line, is not full */
+      var lrF=lineRate(G,k); fullCount(G,fullOn(c),false);
+      c.fullY=(lrF&&lrF.hulls>0&&lrF.makes>0.0001&&!lrF.piling)?(c.fullY||0)+1:0;
       /* v4.11 (Nikita, 28.09: 'судно снимается с линии, хотя на складе ещё что-то лежит'): the seam is dead but the
          pile is carried out to the last ton; a hull stands down only when it lands and finds nothing (loadAt) */
     }

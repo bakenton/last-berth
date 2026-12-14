@@ -1,4 +1,4 @@
-// pw77 — v5.43 (Nikita 18.11, «уведомления»: the log no longer pops up; the losses wait behind LOSSES). Переписан под новое правило.
+// pw77 — (v5.49: the LOSSES button is gone — the counts are read from the log) v5.43 (Nikita 18.11, «уведомления»: the log no longer pops up; the losses wait behind LOSSES). Переписан под новое правило.
 //  1  кольцо VII пусто → дрожь, предупреждение и погасание в журнале; в LOSSES ничего не добавилось; тостов нет;
 //  2  кольцо VI с миром → в LOSSES строки ring_dark (c≥1) и world_dark того мира; тостов нет;
 //  3  кольцо V пусто, на него летит одно судно → в LOSSES строка ring_dark (s≥1), судно погибло; тостов нет.
@@ -28,7 +28,9 @@ const TREMOR_BEFORE=52;   // K.TREMOR_YEARS (50) + запас: с этого г�
   const run=async(from,to)=>{ await p.evaluate(d=>{ LN.day=d; LNU.notes=[]; LNdraw() },from); await U.until(async()=>(await p.evaluate(()=>LN.day))>=to,400); await U.pause();
     await p.evaluate(()=>{ LNU.notes=[]; LNdraw() }); return p.evaluate(()=>window.__T.splice(0)) };
   // число строк LOSSES: кнопка с <b> (всего), красный бейдж — непросмотренные; нет кнопки = 0
-  const lossN=()=>p.evaluate(()=>{ const bt=document.querySelector('#pfL .ltarch.loss'); return bt?+bt.querySelector('b').textContent:0 });
+  // v5.49: the LOSSES button is gone (Nikita 14.12) — what it counted is counted here straight from the log (same list of codes as ui.js LOSS, an empty ring going dark is no loss)
+  const lossN=()=>p.evaluate(()=>{ const L={ship_written_off:1,colony_failed:1,world_dark:1,ring_dark:1,hub_lost:1,depleted:1,pulse_short:1,earth_short:1};
+    return LN.log.filter(e=>L[e.code]&&!(e.code==='ring_dark'&&!(e.d&&(e.d.c||e.d.s)))).length });
   const ringLog=(code,r)=>p.evaluate(([c,rr])=>LN.log.filter(e=>e.code===c&&e.d.r===rr).map(e=>e.d),[code,r]);
 
   // 1: ring VII, empty — tremor, warning and dark in the journal; nothing in LOSSES; no toast
@@ -57,11 +59,9 @@ const TREMOR_BEFORE=52;   // K.TREMOR_YEARS (50) + запас: с этого г�
   ok('3: empty ring V with a hull bound there — ring_dark (s≥1) is in LOSSES and the hull is lost', rd5.some(d=>d.s>=1)&&hull==='dead'&&n3>=n3a+1, JSON.stringify({rd5,hull,n3a,n3}));
   ok('3: no toast while ring V goes dark with a hull on the way', t.length===0, JSON.stringify(t));
 
-  // LOSSES: the list opens with the lines; the ring lines are there
-  await U.tap('#pfL .ltarch.loss'); await p.waitForTimeout(300);
-  const rows=await p.evaluate(()=>[...document.querySelectorAll('#pop .lss .lsr')].map(r=>r.textContent.replace(/\s+/g,' ').trim()));
-  await shot('g3-losses-list');
-  ok('LOSSES list has a line per loss (rows = count on the button)', rows.length===n3, JSON.stringify({rows:rows.length,n3}));
+  // v5.49: no LOSSES button, no list, no badge anywhere
+  const gone=await p.evaluate(()=>({btn:!!document.querySelector('.ltarch,[data-v="loss"]'),list:!!document.querySelector('#pop .lss'),txt:/LOSSES/.test(document.body.innerText)}));
+  ok('no LOSSES button, list or word on the screen (v5.49)', !gone.btn&&!gone.list&&!gone.txt, JSON.stringify(gone));
   ok('no page errors', !p.errs.length, p.errs.join(' | '));
   await b.close();
 }catch(e){ out.push('FAIL crash — '+(e&&e.stack||e)) }
