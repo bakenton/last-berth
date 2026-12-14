@@ -36,7 +36,7 @@
  function chronLines(k){ var out='', n=0;
    for(var i=G.log.length-1;i>=0&&n<k;i--){ var e=G.log[i]; if(TONE[e.code]!=='ch') continue; var t=logText(e); if(!t) continue;
      out='<div><b>'+String(e.day).padStart(4,'0')+'</b>'+esc(t)+'</div>'+out; n++ }
-@@ -1830,6 +1832,153 @@
+@@ -1830,6 +1832,235 @@
  function helpPref(){ return !TUTX.off }
  var OPEN_ALL=['people','food','line','speed','fuel','earth','metal','order','yard','fleet','parts','machines','tech','advisor','worlds','sectors','events','ring2','zoom','ring3','night','ark','reserve','lift','evac'];
  var TAB_KEYS={earth:1,worlds:1,tech:1,yard:1,fleet:1,ark:1};
@@ -52,7 +52,7 @@
 +if(/[?&]ladder=fast/.test(location.search)){ BEAT1_HOW_S=5; LADDER_WHERE_S=2; LADDER_HOW_S=5 }
 +var IM={beat:1,idle:0,level:1,sig:'',sub:'',flash:0,okMsg:'',okUntil:0,sawTrouble:false,built:[],started:false};
 +window.LNIM=IM;   // hook for the check script
-+function imReset(){ IM.beat=1; IM.idle=0; IM.level=1; IM.sig=''; IM.sub=''; IM.flash=0; IM.okMsg=''; IM.okUntil=0; IM.sawTrouble=false; IM.built=[]; IM.started=false; AX.prev=null; AX.muse=0; AX.quiet=0; AX.cur=null; AX.log=[]; alexDraw() }
++function imReset(){ IM.beat=1; IM.idle=0; IM.level=1; IM.sig=''; IM.sub=''; IM.flash=0; IM.okMsg=''; IM.okUntil=0; IM.sawTrouble=false; IM.built=[]; IM.started=false; AX.prev=null; AX.muse=0; AX.quiet=0; AX.cur=null; AX.log=[]; AX.heard={}; AX.said2=[]; AX.lastExpAt=0; AX.last=null; AX.everWin=false; alexDraw() }
 +function imTransit(){ return G.ships.some(function(s){ return s.job==='colonize'&&s.mode==='transit' }) }
 +function imBuilding(){ return G.ships.some(function(s){ return s.mode==='building' }) }
 +/* a hull the player can assign now: free at the pier (the settlers' hull must first come home — the world window offers only hulls at the pier) */
@@ -94,7 +94,7 @@
 +/* called from tutTick on every draw: moves the beats on, opens what a beat needs */
 +function imTick(){ var t=U.tut, ev;
 +  if(!IM.started&&!U.menu){ IM.started=true; U.paused=false }   // the terminal is over: the clock runs by itself from the first moment, 1×
-+  if(IM.beat===1&&(G.delivered.food||0)>0){ IM.beat=2; IM.flash=Date.now()+4500; mockSecondHull(G); IM.okMsg='A second hull is at the pier.'; IM.okUntil=Date.now()+10000; IM.idle=0; IM.level=0; SFX.play('evgood'); alexSay('food') }   // the first food is home: the second hull comes
++  if(IM.beat===1&&(G.delivered.food||0)>0){ IM.beat=2; IM.flash=Date.now()+4500; mockSecondHull(G); IM.okMsg='A second hull is at the pier.'; IM.okUntil=Date.now()+10000; IM.idle=0; IM.level=0; SFX.play('evgood') }   // the first food is home: the second hull comes
 +  if(IM.beat===1&&(imTransit()||reach(G)>0)) tutOpen(['fuel']);   // as the SEND step did: the cost of the voyage is a thing to see
 +  if(IM.beat<3&&G.day>=MOCK_YARD_YEAR) tutOpen(['metal','order','yard']);   // fallback: the Yard opens by this year whatever the player has done
 +  if(IM.beat<3&&G.day>=MOCK_END_YEAR){ IM.beat=3; IM.okMsg=''; tutOpen(['earth','fuel','metal','order','yard']); t.step=4 }   // fallback: the beats end
@@ -103,14 +103,15 @@
 +    if(ev.sub==='2b'&&!IM.sawTrouble){ IM.sawTrouble=true; tutOpen(['metal','order','yard']) }   // the Yard opens at the moment of the trouble, not before
 +    var done=IM.sawTrouble&&IM.built.length>0&&!imBuilding()&&IM.built.every(imOnLine);   // the built hull sails on a line
 +    if(done){ IM.beat=3; alexSay('done'); IM.okMsg='Hull is on its line.'; IM.okUntil=Date.now()+7000; tutOpen(['earth','fuel','metal','order','yard']); t.step=4 } }
-+  if(IM.beat<3){ alexWatch(); G.safe=true } }
++  if(IM.beat<3){ expTry(); alexWatch(); G.safe=true } }
 +
 +/* ===== ALEXANDRA (mock v3): a friendly voice that never blocks. One box, one line at a time, no button, no pause; a click on it closes it.
 +   A line stays ALEX_LINE_S plus ALEX_CHAR_S per character, then fades; a new line replaces the old one at once (so two lines within 4 s: the later wins).
 +   The HOW step of the ladder is her line. ?alex=off (or the ≡ menu) hides her: the HOW line is then the small text under the card, as in v2. ===== */
++var ALEX_EXPLAIN_S=20, EXP_GAP_S=10, MUSE_AFTER_EXP_S=30;   // an explanation stays until the next action or ALEX_EXPLAIN_S; one per EXP_GAP_S (unless the player's click opened the thing); no musing within MUSE_AFTER_EXP_S of one
 +var ALEX_LINE_S=7, ALEX_CHAR_S=0.05, ALEX_HOW_X=2, ALEX_MUSE_S=14;   // seconds; a HOW line stays ALEX_HOW_X times longer; a musing comes after ALEX_MUSE_S s of quiet waiting
 +if(/[?&]ladder=fast/.test(location.search)) ALEX_MUSE_S=4;
-+var AX={on:!/[?&]alex=off/.test(location.search),cur:null,quiet:0,muse:0,prev:null,said:{},log:[]};
++var AX={on:!/[?&]alex=off/.test(location.search),cur:null,quiet:0,muse:0,prev:null,said:{},log:[],heard:{},said2:[],lastExpAt:0,last:null,everWin:false};
 +window.LNAX=AX;
 +var ALEX={   // the lines, by event: [pose, text]
 + start:['talk','Our rations will run out long before we are ready. A farm would help.'],
@@ -131,29 +132,110 @@
 + muse2:['talk','Most of our people are still asleep. Somebody has to keep watch for them.'],
 + muse3:['eureka','Look at the map. All that dark, and somewhere in it, a place to live.']
 +};
-+function alexSay(key,text,pose,mult){ if(!AX.on) return; var t=text||ALEX[key][1], n=Date.now(); pose=pose||(ALEX[key]&&ALEX[key][0])||'talk';
-+  AX.cur={key:key,text:t,pose:pose,t0:n,hold:(ALEX_LINE_S+ALEX_CHAR_S*t.length)*(mult||1)*1000}; AX.quiet=0; AX.log.push({key:key,t:n,text:t}); alexDraw() }
++function alexSay(key,text,pose,mult,o){ if(!AX.on) return; o=o||{}; var c0=AX.cur;
++  if(!o.exp&&c0&&c0.exp&&c0.def&&c0.def.end){ var dn=false; try{ dn=!!c0.def.end(c0) }catch(x){} if(dn){ AX.cur=null; c0=null } }   // its action has just happened: it is over, the reaction may speak
++  if(!o.exp&&!o.force&&c0&&c0.exp) return;   // a reaction never replaces an explanation: it is dropped, not queued
++  var t=text||ALEX[key][1], n=Date.now(); pose=pose||(ALEX[key]&&ALEX[key][0])||'talk';
++  AX.cur={key:key,text:t,pose:pose,t0:n,hold:o.exp?ALEX_EXPLAIN_S*1000:(ALEX_LINE_S+ALEX_CHAR_S*t.length)*(mult||1)*1000,exp:!!o.exp,sel:o.sel||null,def:o.def||null}; AX.cur.w0=AX.winN||0; if(o.def&&o.def.start) o.def.start(AX.cur);
++  AX.quiet=0; AX.log.push({key:key,t:n,text:t,exp:!!o.exp,click:!!o.click});
++  if(o.exp&&!o.replay){ AX.lastExpAt=n; AX.heard[key]=true; AX.said2.push({k:key,title:o.title||key,text:t,why:o.why||''}); AX.last={key:key,text:t,sel:o.sel||null,pose:pose,title:o.title||key} }
++  alexDraw() }
 +function alexHide(){ AX.cur=null; alexDraw() }
 +function alexDraw(){ var e=el('alex'); if(!e) return; var c=AX.cur;
-+  if(!c||!AX.on){ e.className=''; e._k=''; e.innerHTML=''; return }
-+  var k=c.t0+c.key; if(e._k!==k){ e._k=k; e.innerHTML='<div class="'+faceCls(c.pose)+'"></div><div><div class="hnm">'+esc(T('tut_name'))+'</div><div class="vtx">'+esc(c.text)+'</div></div><i class="vbar" style="animation-duration:'+(c.hold/1000).toFixed(1)+'s"></i>'; e.className='on' }
++  if(!c||!AX.on){ e.className=''; e._k=''; e.innerHTML=''; alexFrame(); return }
++  var k=c.t0+c.key; e.classList.toggle('exp',!!c.exp); if(e._k!==k){ e._k=k; e.innerHTML='<div class="'+faceCls(c.pose)+'"></div><div><div class="hnm">'+esc(T('tut_name'))+'</div><div class="vtx">'+esc(c.text)+'</div></div><i class="vbar" style="animation-duration:'+(c.hold/1000).toFixed(1)+'s"></i>'; e.className='on'+(c.exp?' exp':'') }
 +  alexPlace() }
-+function alexPlace(){ var e=el('alex'); if(!e||!AX.cur) return; var R=el('imRing'), top=false;   // she stands at the foot of the map; above, when the pulse is down there
-+  e.classList.remove('top'); if(R&&R.style.display==='block'){ var a=e.getBoundingClientRect(), r=R.getBoundingClientRect(); if(a.left<r.right&&r.left<a.right&&a.top<r.bottom&&r.top<a.bottom) top=true }
-+  e.classList.toggle('top',top) }
++function alexFrame(){ var F=el('alexFrame'); if(!F) return; var c=AX.cur, tg=(c&&c.exp&&c.sel&&AX.on)?tutTarget({at:c.sel}):null;
++  if(!tg){ F.style.display='none'; return }
++  var cr=tg.getBoundingClientRect(), hit=document.elementFromPoint(cr.left+cr.width/2,cr.top+cr.height/2);
++  if(hit&&!tg.contains(hit)&&!hit.contains(tg)&&!(tg.closest&&tg.closest('#map'))===false&&(el('ovl').className||'').indexOf('on')>=0){ F.style.display='none'; return }   // covered by a window: no outline over the window
++  var ar=el('app').getBoundingClientRect(), z=appZoom(), r=tg.getBoundingClientRect(), P=5, W=ar.width/z, H=ar.height/z;
++  var x0=Math.max(0,(r.left-ar.left)/z-P), y0=Math.max(0,(r.top-ar.top)/z-P), x1=Math.min(W,(r.right-ar.left)/z+P), y1=Math.min(H,(r.bottom-ar.top)/z+P);
++  F.style.display='block'; F.style.left=x0+'px'; F.style.top=y0+'px'; F.style.width=(x1-x0)+'px'; F.style.height=(y1-y0)+'px' }
++/* she stands at the foot of the map; if that spot is taken (the pulse, the outline, a window, the card column) she moves to the top, then to the right */
++function alexPlace(){ var e=el('alex'); if(!e||!AX.cur) return; alexFrame(); var obs=[], hit=function(a,r){ return a.left<r.right&&r.left<a.right&&a.top<r.bottom&&r.top<a.bottom };
++  ['imRing','alexFrame'].forEach(function(id){ var r=el(id); if(r&&r.style.display==='block') obs.push(r.getBoundingClientRect()) });
++  var w=document.querySelector('#ovl .win'); if(w&&w.getClientRects().length) obs.push(w.getBoundingClientRect()); var cd=el('cards'); if(cd) obs.push(cd.getBoundingClientRect());
++  var cands=['','top','right'], pick='', best=1e12;   // the first spot with nothing under her (4 px of grace); else the one with the least
++  for(var i=0;i<cands.length;i++){ e.classList.remove('top','right'); if(cands[i]) e.classList.add(cands[i]); var a=e.getBoundingClientRect(), ov=0;
++    obs.forEach(function(r){ var w=Math.min(a.right,r.right)-Math.max(a.left,r.left)-4, h=Math.min(a.bottom,r.bottom)-Math.max(a.top,r.top)-4; if(w>0&&h>0) ov+=w*h });
++    if(ov<best){ best=ov; pick=cands[i] } if(!ov) break }
++  e.classList.remove('top','right'); if(pick) e.classList.add(pick) }
 +document.addEventListener('click',function(ev){ var t=ev.target; if(t&&t.closest&&t.closest('#alex')){ ev.stopPropagation(); alexHide() } },true);
-+setInterval(function(){ var c=AX.cur, e=el('alex'); if(!c||!e) return; var age=Date.now()-c.t0;
++/* an explanation clears on the action it talks about (its end()), on a click on her box, or after ALEX_EXPLAIN_S; an unrelated click does not clear it */
++setInterval(function(){ var c=AX.cur, e=el('alex'); if(!e) return; if(!c){ if(e.className) alexDraw(); return } var age=Date.now()-c.t0;
++  if(c.exp&&c.def&&c.def.end&&age>600){ var done=false; try{ done=!!c.def.end(c) }catch(x){} if(done){ alexHide(); return } }
 +  if(age>=c.hold){ alexHide(); return } e.classList.toggle('out',age>c.hold-600); alexPlace() },200);
++
++/* ===== EXPLANATIONS (mock v4): said once per game, at the first contact, with a calm steady outline around the thing she talks about.
++   {k, title, pose, when(), text(), sel() (the thing outlined), click (the player's own click opened it: no rate limit)} ===== */
++function imKindOpen(){ var w=U.win; if(!w||!planet(w)||G.colonies[w]) return null; return planet(w).kind }
++function imFirst(){ return firstCol() }
++window.LNEXPF=function(){ return EXP };
++var EXP=[
++ /* text: ONE sentence, what the thing is and why it matters (≤16 words); why: the extra sentence kept for the ≡ list; end(): the action it talks about, which clears it */
++ {k:'rations',title:'Rations',pose:'talk',when:function(){ return IM.beat===1&&reach(G)===0&&!imTransit()&&!AX.everWin },sel:function(){ return '#res [data-r="food"]' },
++  text:function(){ return 'These are our rations, and the red year is when they run out.' },why:'Earth eats more every year, so only a farm can stop it.',
++  end:function(){ return AX.everWin||reach(G)>0||imTransit() }},
++ {k:'map',title:'The map',pose:'smile',when:function(){ var f=imFarm(); return IM.beat===1&&reach(G)===0&&!imTransit()&&!AX.everWin&&!!AX.heard.rations&&!!f&&!!document.querySelector(imW(f)) },sel:function(){ return imW(imFarm()) },
++  text:function(){ return 'Grey circles are empty worlds, and the outlined one is a farm that can feed us.' },why:'Settling worlds is how we grow.',
++  end:function(){ return AX.everWin||reach(G)>0||imTransit() }},
++ {k:'send',title:'The world window',pose:'talk',click:true,when:function(){ return IM.beat===1&&reach(G)===0&&!imTransit()&&U.win===imFarm()&&!!document.querySelector('#ovl [data-act="send"]') },sel:function(){ return '#ovl [data-act="send"]' },
++  text:function(){ return 'This shows how long the seam lasts; settlers leave Earth for good, so choose well.' },why:'Their number is on the button, and Earth cannot get them back.',
++  end:function(){ return imTransit()||reach(G)>0||!U.win }},
++ {k:'time',title:'Time',pose:'talk',when:function(){ return IM.beat===1&&imEval().sub==='1b' },sel:function(){ return '#top .spd' },
++  text:function(){ return 'The flight takes years, so the 1×, 2× and 4× buttons move time faster.' },why:'Nothing is lost by waiting.',
++  start:function(c){ c.sp0=U.speed; c.pz0=U.paused }, end:function(c){ return U.speed!==c.sp0||U.paused!==c.pz0||imEval().sub!=='1b' }},
++ {k:'pier',title:'The returning hull',pose:'talk',when:function(){ return IM.beat===1&&imEval().sub==='1h' },sel:function(){ return '#map g.wd[data-v="earth"]' },
++  text:function(){ return 'The hull that carried the settlers returns to Earth and waits there for its next job.' },why:'A hull at the pier is a hull we can use.',
++  end:function(){ return imEval().sub!=='1h' }},
++ {k:'line',title:'A line',pose:'talk',click:true,when:function(){ var f=imFirst(); return IM.beat===1&&!!f&&U.win===f&&!!document.querySelector('#ovl [data-act="assign"]') },sel:function(){ return '#ovl [data-act="assign"]' },
++  text:function(){ return 'A hull on a line carries what this world makes home to Earth.' },why:'It flies back and forth for ever, so one hull can feed Earth for ages.',
++  end:function(){ var f=imFirst(); return !f||onLine(G,f).length>0||U.win!==f }},
++ {k:'seam',title:'The percentage',pose:'smile',when:function(){ var f=imFirst(); return !!f&&IM.beat<3&&onLine(G,f).length>0&&!U.win&&!!document.querySelector('#map .wd[data-p="'+f+'"] text.nm tspan') },sel:function(){ return '#map .wd[data-p="'+imFirst()+'"] text.nm' },
++  text:function(){ return 'The percentage is how much of the world\'s seam is left before it runs dry.' },why:'At zero the world is worked out and its line stops.',
++  end:function(c){ return (AX.winN||0)!==c.w0 }},
++ {k:'fed',title:'The green number',pose:'happy',when:function(){ return IM.beat===2&&(G.delivered.food||0)>0&&!!document.querySelector('#res [data-r="food"] em.imgrow') },sel:function(){ return '#res [data-r="food"] em' },
++  text:function(){ return 'Rations now grow instead of shrinking, so Earth\'s people can grow too.' },why:'That is what the green number says.',
++  end:function(c){ return (AX.winN||0)!==c.w0||imTransit() }},
++ {k:'hull2',title:'The second hull',pose:'happy',when:function(){ return IM.beat===2&&G.ships.length===2&&freeHullAtPier() },sel:function(){ return '#map g.wd[data-v="earth"]' },
++  text:function(){ return 'A second hull is a gift this once; later ones we must build.' },why:'One farm will not feed us for long, so we will need more worlds.',
++  end:function(c){ return (AX.winN||0)!==c.w0||imTransit() }},
++ {k:'kind_mine',title:'A mine',pose:'talk',click:true,when:function(){ return imKindOpen()==='mine' },sel:function(){ return '#ovl .wh small' },text:function(){ return 'A mine digs metal, and every hull we build is made of metal.' },why:'More mines mean more hulls.',end:function(){ return !U.win||imTransit() }},
++ {k:'kind_well',title:'A well',pose:'talk',click:true,when:function(){ return imKindOpen()==='well' },sel:function(){ return '#ovl .wh small' },text:function(){ return 'A well pumps fuel, and no ship can fly without it.' },why:'Every voyage costs fuel.',end:function(){ return !U.win||imTransit() }},
++ {k:'kind_works',title:'A works',pose:'surprised',click:true,when:function(){ return imKindOpen()==='works' },sel:function(){ return '#ovl .wh small' },text:function(){ return 'A works turns food and metal into parts, which better hulls will need.' },why:'It needs feeding, so give it a line.',end:function(){ return !U.win||imTransit() }},
++ {k:'yardtab',title:'The Yard',pose:'talk',when:function(){ return IM.beat===2&&imEval().sub==='2b'&&!U.win&&!!document.querySelector('#tabs [data-v="yard"]') },sel:function(){ return '#tabs [data-v="yard"]' },
++  text:function(){ return 'The Yard builds hulls, and we have none free, so we must build one.' },why:'Building takes years, so it is best to start early.',
++  end:function(c){ return U.win==='yard'||(AX.winN||0)!==c.w0 }},
++ {k:'yard',title:'The Yard window',pose:'talk',click:true,when:function(){ return U.win==='yard'&&!!document.querySelector('#ovl [data-act="build"]') },sel:function(){ return '#ovl .oc' },
++  text:function(){ var b=document.querySelector('#ovl [data-act="build"]'), m=b&&/(\d+)/.exec(b.innerText); return 'A hull costs what is shown here and takes '+(m?m[1]:'some')+' years to build.' },why:'We pay in metal, fuel and people.',
++  end:function(){ return imBuilding()||U.win!=='yard' }},
++ {k:'metal',title:'Metal',pose:'talk',when:function(){ return !!document.querySelector('#res [data-r="metal"]') },sel:function(){ return '#res [data-r="metal"]' },
++  text:function(){ return 'Metal is what hulls are made of; Earth makes a little and mines bring more.' },why:'Without metal the Yard stands idle.',
++  end:function(){ return imBuilding() }}
++];
++/* her explanations: the first contact decides; a click-opened thing is said at once, the rest wait EXP_GAP_S since the last one and for the current one to end */
++/* after the beats only the metal tile, which the Yard brings, may still be told */
++function expTry(){ if(!AX.on||!G||U.menu) return;
++  if(U.win&&planet(U.win)) AX.everWin=true;
++  var now=Date.now(), showing=AX.cur&&(AX.cur.exp||AX.cur.key==='how');   // a HOW hint is not pushed away by an explanation
++  for(var i=0;i<EXP.length;i++){ var e=EXP[i]; if(AX.heard[e.k]) continue; if(IM.beat>=3&&e.k!=='metal') continue; var ok=false; try{ ok=!!e.when() }catch(x){ ok=false } if(!ok) continue;
++    if(!e.click&&(showing||now-AX.lastExpAt<EXP_GAP_S*1000)) continue;
++    if(!e.click&&U.win&&/^#map/.test(e.sel())) continue;   // a thing on the map is not told while a window lies over it
++    alexSay(e.k,e.text(),e.pose,1,{exp:true,click:!!e.click,sel:e.sel(),title:e.title,why:e.why,def:e}); return } }
++function alexReplay(){ var L=AX.last; if(!AX.on||!L) return; var d0=EXP.filter(function(e){ return e.k===L.key })[0]||null; alexSay('replay:'+L.key,L.text,L.pose,1,{exp:true,replay:true,sel:L.sel,title:L.title,def:d0}) }
++setInterval(function(){ if(G&&(IM.beat<3||!AX.heard.metal)) expTry() },400);
++function popAlexSaid(){ var h='<div class="menu alxs"><div class="alxh">What Alexandra said</div>';
++  h+=AX.said2.length?AX.said2.map(function(x){ return '<div class="alxi"><b>'+esc(x.title)+'</b><span>'+esc(x.text)+'</span>'+(x.why?'<span class="why">'+esc(x.why)+'</span>':'')+'</div>' }).join(''):'<div class="alxi"><span>Nothing yet.</span></div>';
++  return h+'</div>' }
 +/* her reactions: read from the state, at most one per frame; the later of two events replaces the earlier */
 +function alexWatch(){ if(!AX.on||!G||U.menu) return; var nc=reach(G), ks=Object.keys(G.colonies), lined=ks.filter(function(k){ return onLine(G,k).length }).length, tr=imTransit(), ev=imEval(), bld=imBuilding(), P=AX.prev, key=null;
-+  if(!P){ AX.prev={nc:nc,lined:lined,tr:tr,sub:ev.sub,bld:bld,beat:IM.beat}; if(IM.beat===1&&!U.menu) alexSay('start'); return }
++  if(!P){ AX.prev={nc:nc,lined:lined,tr:tr,sub:ev.sub,bld:bld,beat:IM.beat}; return }
 +  if(IM.beat===1){
-+    if(tr&&!P.tr&&nc===0) key='sent'; else if(nc>P.nc) key='founded'; else if(lined>P.lined) key='assigned' }
++    if(tr&&!P.tr&&nc===0) key='sent'; else if(nc>P.nc) key='founded' }
 +  else if(IM.beat===2){
-+    if(nc>P.nc&&nc===2){ var kd=planet(ks[ks.length-1]).kind; key='w2_'+(ALEX['w2_'+kd]?kd:'farm') }
++    if(nc>P.nc&&nc===2){ var kd=planet(ks[ks.length-1]).kind; if(!AX.heard['kind_'+kd]) key='w2_'+(ALEX['w2_'+kd]?kd:'farm') }   // one line about a world, not two: the kind was explained when its window opened
 +    else if(ev.sub==='2f'&&P.sub!=='2f') key='strand';
-+    else if(ev.sub==='2b'&&P.sub!=='2b') key='yard';
-+    else if(bld&&!P.bld&&IM.sawTrouble) key='ordered';
 +    else if(!bld&&P.bld&&IM.sawTrouble) key='built' }
 +  if(key) alexSay(key);
 +  AX.prev={nc:nc,lined:lined,tr:tr,sub:ev.sub,bld:bld,beat:IM.beat} }
@@ -165,13 +247,13 @@
 +  if(sig!==IM.sig){ IM.sig=sig; IM.idle=0; if(IM.level!==imBase()){ IM.level=imBase(); draw() } return }
 +  if(ev.wait&&!halted()){ IM.idle=0; if(IM.level!==imBase()){ IM.level=imBase(); draw() } return }   // time is running and there is nothing to press: no hint
 +  IM.idle+=0.25; var l=IM.beat===1?(IM.idle>=BEAT1_HOW_S?2:1):(IM.idle>=LADDER_HOW_S?2:(IM.idle>=LADDER_WHERE_S?1:0));
-+  if(l!==IM.level){ IM.level=l; if(l===2&&AX.on&&ev.how) alexSay('how',(IM.beat===1?'Here is how: ':'Try this: ')+ev.how.charAt(0).toLowerCase()+ev.how.slice(1),'talk',ALEX_HOW_X); draw() } },250);
++  if(l!==IM.level){ IM.level=l; if(l===2&&AX.on&&ev.how) alexSay('how',(IM.beat===1?'Here is how: ':'Try this: ')+ev.how.charAt(0).toLowerCase()+ev.how.slice(1),'talk',ALEX_HOW_X,{force:true}); draw() } },250);
 +setInterval(function(){ if(!G||IM.beat>=3||!AX.on||U.menu||document.visibilityState!=='visible'||AX.cur) { AX.quiet=0; return }   // a musing: only while time runs, nothing is to be pressed, and no hint is due
-+  var ev=imEval(); if(!(ev.wait&&!halted())||AX.muse>=3){ AX.quiet=0; return } AX.quiet+=0.25; if(AX.quiet>=ALEX_MUSE_S){ AX.muse++; alexSay('muse'+AX.muse) } },250);
++  var ev=imEval(); if(!(ev.wait&&!halted())||AX.muse>=3||Date.now()-AX.lastExpAt<MUSE_AFTER_EXP_S*1000){ AX.quiet=0; return } AX.quiet+=0.25; if(AX.quiet>=ALEX_MUSE_S){ AX.muse++; alexSay('muse'+AX.muse) } },250);
 +setInterval(function(){ if(G&&IM.beat<3) imPlace() },400);
 +function imTarget(ev){ if(ev.wait) return IM.beat===1?imSpeedAt():(halted()?'#top .spd':null); return ev.at }
 +function imOkBar(){ return Date.now()<IM.okUntil&&IM.okMsg?'<div class="ocard im"><div class="imok"><i>✓</i>'+esc(IM.okMsg)+'</div></div>':'' }
-+function imCard(){ var ev=imEval(), now=Date.now(), h='<div class="ocard im" id="imcard"><div class="hd"><span>'+HEXI+esc(T('o_head'))+'</span></div>';
++function imCard(){ var ev=imEval(), now=Date.now(), h='<div class="ocard im" id="imcard"><div class="hd"><span>'+HEXI+esc(T('o_head'))+'</span>'+(AX.on&&AX.last?'<em class="imdots" data-act="alexreplay" title="What Alexandra said last">…</em>':'')+'</div>';
 +  if(now<IM.okUntil&&IM.okMsg) h+='<div class="imok"><i>✓</i>'+esc(IM.okMsg)+'</div>';
 +  h+='<div class="tt">'+(ev.bad?'<span class="imbad">'+esc(ev.bad)+'</span> ':'')+esc(ev.goal)+'</div>';
 +  if(IM.level>=2&&!AX.on) h+='<div class="imhow">'+esc(ev.how)+'</div>';
@@ -190,7 +272,7 @@
  function tutBlank(){ return {lock:false,help:false,open:{},fresh:{},seen:{},step:-1,seq:0,q:[],msg:null,nar:null} }
  function secVis(sec){ return sectorOpen(G,sec)&&!ringOut(G,sec)&&(!U.tut.lock||can('ring2')||sec<1) }
  function visRings(){ return U.tut.lock&&!can('ring2')?Math.min(1,SECTORS.length):SECTORS.length }
-@@ -1952,8 +2101,7 @@
+@@ -1952,8 +2183,7 @@
  function evOn(){ return !!(G.dir&&G.dir.ev&&G.dir.ev.length) }   // v4.40: a soft step opened early has no sector to name — N07 said «Space over  flows…»
  function partsHome(){ return (G.delivered.parts||0)>0||G.earth.parts>0 }
  /* a new game: step 1 (the main menu and its terminal come before it) */
@@ -200,7 +282,7 @@
  /* a run already under way (an old save, or the helper turned on in the middle): what has happened is not told again */
  function tutQuiet(){ var t=U.tut, i;
    i=Math.max(0,t.step); while(i+1<STEPS.length&&stepReady(i+1)) i++; t.step=i;
-@@ -2011,6 +2159,7 @@
+@@ -2011,6 +2241,7 @@
    t.q=t.q.filter(function(x){ return !TMSG[x.id] }); t.msg=null; act(G,'helper',{on:false}) }
  function tutOn(){ var t=U.tut; if(t.help) return; t.help=true; tutQuiet(); act(G,'helper',{on:true}) }
  function tutTick(){ var t=U.tut; if(!U.langPicked||G.over) return;
@@ -208,7 +290,7 @@
    tutLog();
    if(t.step>=0&&stepReady(t.step+1)) tutStep(t.step+1);
    if(t.lock&&t.step===0&&!t.msg&&!t.q.length&&!t.open.speed&&!G.ships.some(function(s){ return s.job==='colonize' })) tutOpen(['speed']);   // never stuck on a stopped clock
-@@ -2089,7 +2238,7 @@
+@@ -2089,7 +2320,7 @@
  function tutSave(){ var t=U.tut, o={}; TUT_KEEP.forEach(function(k){ if(t[k]!==undefined) o[k]=t[k] });
    var sn={}; for(var k in t.seen) sn[k]=1; t.q.forEach(function(x){ delete sn[x.id] }); if(t.msg) delete sn[t.msg.id]; if(t.nar) delete sn[t.nar.id];
    o.seen=sn; return o }
@@ -217,7 +299,16 @@
    if(!o){ tutOpenAll(); t.step=0; tutQuiet(); return }   // a save from before v4.36: everything open, no helper, the story goes on from here
    TUT_KEEP.forEach(function(k){ if(o[k]!==undefined) t[k]=o[k] });
    if(!t.lock) tutOpenAll();
-@@ -2131,7 +2280,7 @@
+@@ -2110,7 +2341,7 @@
+     row(esc(T('u_nightKnows')),esc(known?fill(T('u_nightWhen'),{y:G.night,n:nightLeft(G)}):T('u_nightNo')),known?C.red:C.mid,'nightknown')+
+     '<p class="nfrom">'+esc(T(known?'u_nightCame':'u_nightFrom'))+'</p></div>' }
+ function drawPop(){ var p=U.pop, h='', cls='';
+-  if(p==='night'){ h=popNight(); cls='p-night' } else if(p==='adv'){ h=popAdv(); cls='p-adv' } else if(p==='menu'){ h=popMenu(); cls='p-menu' } else if(p&&p.indexOf('pick:')===0){ h=picker(); cls='p-center' } else if(p&&p.indexOf('flow:')===0&&can(p.slice(5))&&RES.indexOf(p.slice(5))>=0){ h=popFlow(p.slice(5)); cls='p-flow f'+RES.indexOf(p.slice(5)) }
++  if(p==='night'){ h=popNight(); cls='p-night' } else if(p==='adv'){ h=popAdv(); cls='p-adv' } else if(p==='menu'){ h=popMenu(); cls='p-menu' } else if(p==='alexsaid'){ h=popAlexSaid(); cls='p-menu p-alex' } else if(p&&p.indexOf('pick:')===0){ h=picker(); cls='p-center' } else if(p&&p.indexOf('flow:')===0&&can(p.slice(5))&&RES.indexOf(p.slice(5))>=0){ h=popFlow(p.slice(5)); cls='p-flow f'+RES.indexOf(p.slice(5)) }
+   if(!h) U.pop=null;
+   setHTML('pop',h,p); el('pop').className=h?'on '+cls:''
+   var nt=p==='night'&&document.querySelector('#top .yr.night'); el('pop').style.left=nt?nt.offsetLeft+'px':'' }   // v5.47: the Night's card hangs under its tile
+@@ -2131,7 +2362,7 @@
    if(!G) return;
    if(G.pathStep===undefined) G.pathStep=G.day>0?pathModel().step:1;   // PATH: a run already under way is not shown steps it passed long ago
    voiceWatch(); watchRings(); tutTick();
@@ -226,16 +317,34 @@
    var m=el('map'); if(m.pauseAnimations){ if(halted()) m.pauseAnimations(); else m.unpauseAnimations() }
  }
  
-@@ -2726,7 +2875,7 @@
+@@ -2175,7 +2406,7 @@
+ function stepOrder(pid){ var col=!!G.colonies[pid];
+   return PLANETS.filter(function(p){ return secVis(p.sec)&&!(G.ghost&&G.ghost[p.id])&&(!!G.colonies[p.id])===col })
+     .sort(function(a,b){ return a.sec-b.sec||a.ang-b.ang }).map(function(p){ return p.id }) }
+-function openWorld(pid,focus){ goalPress('p',pid); U.pop=null; U.win=pid; U.scrapArm=null; var f=(focus||'').split(':');
++function openWorld(pid,focus){ AX.winN=(AX.winN||0)+1; goalPress('p',pid); U.pop=null; U.win=pid; U.scrapArm=null; var f=(focus||'').split(':');
+   if(f[1]&&(f[0]==='free'||f[0]==='other')) U.addTab=f[0];   // v4.38: the advisor names a hull — open the tab she is on and light her
+   U.focus=!focus?null:f[1]?'#'+{free:'ah',other:'ah',oc:'oc',hr:'hr'}[f[0]]+'-'+f[1]:FOCUS[focus];
+   if(focus) U.wtab=f[1]?'world':({evac:'world',lift:'world',add:'world',ord:'world',mach:'up'}[focus]||U.wtab) }   // v5.13: the card's tabs
+@@ -2726,7 +2957,7 @@
    return '<div class="menu"><button type="button" data-act="sfx">'+ic('speed',15)+esc(T('u_mSound'))+' <b>'+esc(T(SFX.isOn()?'u_on':'u_off'))+'</b></button>'+
      (MUS.has()?'<button type="button" data-act="mus">'+ic('speed',15)+esc(T('u_mMusic'))+' <b>'+esc(T(MUS.isOn()?'u_on':'u_off'))+'</b></button><div class="mcred">'+esc(T('u_musCredit'))+'</div>':'')+
      '<button type="button" data-act="uisize">'+ic('tWorlds',15)+esc(T('u_mSize'))+' <b>'+Math.round(uiScale()*100)+'%</b></button>'+
 -    '<button type="button" data-act="help">'+ic('peopleA',15)+esc(T('u_mHelp'))+' <b>'+esc(T(U.tut.help?'u_on':'u_off'))+'</b></button><hr>'+
-+    '<button type="button" data-act="alexsw">'+ic('peopleA',15)+'Alexandra <b>'+esc(T(AX.on?'u_on':'u_off'))+'</b></button><hr>'+
++    '<button type="button" data-act="alexsw">'+ic('peopleA',15)+'Alexandra <b>'+esc(T(AX.on?'u_on':'u_off'))+'</b></button>'+(AX.on?'<button type="button" data-act="pop" data-v="alexsaid">'+ic('peopleA',15)+'What Alexandra said</button>':'')+'<hr>'+
      '<button type="button" data-act="save">'+ic('unloading',15)+esc(T('u_mSave'))+'</button><button type="button" data-act="load">'+ic('loading',15)+esc(T('u_mLoad'))+'</button>'+
      '<button type="button" data-act="export">'+ic('unloading',15)+esc(T('u_mExport'))+'</button>'+
      (textsVisible()?'<button type="button" data-act="texts">'+ic('loading',15)+esc(T('textsReload'))+'</button>':'')+'<hr>'+
-@@ -2847,6 +2996,7 @@
+@@ -2798,7 +3029,7 @@
+   if(a!=='allhome') U.homeArm=false;
+   if(a==='whelp'){ U.help=U.help===v?null:v; SFX.play('tab') }
+   else if(a==='x'){ U.scrapArm=null; U.help=null; if(v==='pop') U.pop=null; else if(v==='tab'){ U.tab=null; U.pop=null } else { U.win=null; U.pop=null } SFX.play('tab') }
+-  else if(a==='tab'){ goalPress('tab',v); if(v==='path') goalPress('tab','ark'); U.pop=null; U.scrapArm=null; U.help=null; if(v==='worlds'||v==='tech'||v==='fleet'){ U.tab=U.tab===v?null:v; U.win=null; if(v==='tech') U.ttab='over' } else U.win=U.win===v?null:v; SFX.play('tab') }
++  else if(a==='tab'){ AX.winN=(AX.winN||0)+1; goalPress('tab',v); if(v==='path') goalPress('tab','ark'); U.pop=null; U.scrapArm=null; U.help=null; if(v==='worlds'||v==='tech'||v==='fleet'){ U.tab=U.tab===v?null:v; U.win=null; if(v==='tech') U.ttab='over' } else U.win=U.win===v?null:v; SFX.play('tab') }
+   else if(a==='toship'){ G.pathShipRead=1; U.win='ark'; SFX.play('tab') }
+   else if(a==='topath'){ U.win='path'; SFX.play('tab') }
+   else if(a==='totech'){ U.win=null; U.tab='tech'; U.ttab='over'; U.paused=true;   // as a note's way to a side tab: the clock stays stopped
+@@ -2847,6 +3078,7 @@
    else if(a==='kit'){ var kct=kitCost(G.colonies[d.p]||{}).tier; res=orderKit(G,d.p); act(G,'kit',{p:d.p,t:kct},res); okc='ok_kit'; okp={p:pname(d.p),t:roman(kct-1)} }
    else if(a==='ordtake'){ var oi=+d.i, oo=G.orders&&G.orders.offer&&G.orders.offer[oi]; res=orderTake(G,oi); act(G,'orderTake',{i:oi,k:oo&&oo.k},res); okc='ok_orderTake'; okp={t:oo?ordText(oo):''} }   // v5.37
    else if(a==='hubfound'){ var hp=d.p, hs2=shipById(G,U.who[hp]); res=hs2?hubFound(G,hs2.id,hp):'nofree'; act(G,'hubFound',{p:hp,hull:hs2&&hs2.id},res); okc='ok_hubFound'; okp={p:pname(hp)} }   // v5.35 (p.21)
@@ -243,15 +352,16 @@
    else if(a==='send'){ var sp=d.p, ss=shipById(G,U.who[sp]); if(!ss){ res='nofree' } else { var np=foundParty(G,ss,sp), wasRes=ss.reserve; res=colonize(G,ss.id,sp,np,0); if(res==='ok'&&wasRes){ setReserve(G,ss.id,false); resLeft(ss.id) } act(G,'colonize',{p:sp,hull:ss.id,people:np},res); okc='ok_found'; okp={p:pname(sp),n:np} } }
    else if(a==='drive'){ res=startDrive(G); act(G,'drive',{mark:(G.driveLvl||0)+1},res); okc='ok_drive'; okp={} }
    else if(a==='survey'){ goalPress('ring'); var nsec=secName(SECTORS.length), seq0=G.logSeq||0; res=survey(G); act(G,'survey',{sector:SECTORS.length},res); okc='ok_survey'; okp={s:nsec};
-@@ -2878,6 +3028,7 @@
+@@ -2878,6 +3110,8 @@
    else if(a==='doorwin'){ U.win='door'; U.tab=null; U.pop=null; SFX.play('tab') }
    else if(a==='uisize'){ uiScaleNext() }   // v5.03: the desk's size; the ≡ list stays open, its number follows
    else if(a==='help'){ if(U.tut.help) tutOff(); else tutOn() }
++  else if(a==='alexreplay'){ alexReplay() }
 +  else if(a==='alexsw'){ AX.on=!AX.on; if(!AX.on) alexHide() }
    else if(a==='save'){ U.pop=null; autosave(); saveFile() }
    else if(a==='load'){ U.pop=null; el('loadin').click() }
    else if(a==='loadauto'){ loadAuto(); return }
-@@ -2997,9 +3148,9 @@
+@@ -2997,9 +3231,9 @@
    requestAnimationFrame(frame);
  }
  /* everything open, no voices, no helper: the scenarios' hook and the menu's Test play */
@@ -299,7 +409,7 @@
        if(s.hubFound){ var nc=G.colonies[node]; nc.hub=true; nc.hubPaid=s.hubFound; nc.exHub=false; s.hubFound=null; if(G.ghost) delete G.ghost[node]; log(G,'hub_built',{p:node,m:nc.hubPaid.metal,t:nc.hubPaid.parts}) }   // v5.35
 --- a/work/web/ui.css
 +++ b/work/web/ui.css
-@@ -636,3 +636,17 @@
+@@ -636,3 +636,23 @@
  .ah-fate.lv{padding-top:7px;padding-bottom:7px}.ah-leave{display:flex;align-items:center;gap:12px;font:normal 12.5px var(--h);color:var(--mid)}.ah-leave .lw{color:var(--red)}.ah-leave .b{white-space:nowrap;padding-top:5px;padding-bottom:5px}
  #foundryblk>.sec:first-child{margin-top:14px}.fsw{margin:6px 0 4px}.fsw button{min-width:44px}
  .wlost{display:flex;justify-content:space-between;align-items:center;gap:10px;border:1px solid var(--ppl);color:var(--ppl);padding:7px 10px;font-size:12.5px;margin:8px 0}.wlost span{display:flex;align-items:center;gap:8px}
@@ -315,8 +425,14 @@
 +@keyframes imfl{0%,100%{opacity:1}50%{opacity:.25}}
 +#imTag{position:fixed;right:6px;bottom:44px;z-index:90;padding:3px 8px;background:#000;border:1px solid var(--ppl);color:var(--ppl);font:600 10px var(--h);letter-spacing:.14em;text-transform:uppercase;pointer-events:none}
 +#imRing[data-how]::after{content:attr(data-how);position:absolute;left:-2px;top:100%;margin-top:8px;padding:5px 9px;background:#000;border:1px solid var(--ppl);color:var(--ppl);font:400 12.5px var(--h);white-space:nowrap}
-+#alex{position:absolute;z-index:19;left:540px;bottom:16px;width:500px;display:none;grid-template-columns:96px 1fr;gap:12px;background:rgba(20,20,23,.95);border:1px solid var(--ln);border-left:3px solid var(--ppl);padding:10px 14px 12px 10px;cursor:pointer;overflow:hidden;opacity:1;transition:opacity .6s;animation:tin .3s}
-+#alex.on{display:grid}#alex.top{bottom:auto;top:108px}#alex.out{opacity:0}#alex .hav{width:96px;height:120px}#alex .vtx{font-size:15px;line-height:1.4;margin-top:4px}
++#alex{position:absolute;z-index:19;left:540px;bottom:3px;width:500px;display:none;grid-template-columns:80px 1fr;gap:12px;background:rgba(20,20,23,.95);border:1px solid var(--ln);border-left:3px solid var(--ppl);padding:8px 14px 10px 8px;cursor:pointer;overflow:hidden;opacity:1;transition:opacity .6s;animation:tin .3s}
++#alex.on{display:grid}#alex.top{bottom:auto;top:108px}#alex.out{opacity:0}#alex .hav{width:80px;height:100px}#alex .vtx{font-size:15px;line-height:1.4;margin-top:4px}
++#alexFrame{position:absolute;z-index:18;border:1px solid rgba(255,210,63,.8);pointer-events:none;display:none}
++#alex.right{left:800px}#alex.exp .vbar{display:none}
++.ocard.im .imdots{cursor:pointer;color:var(--mid);font-style:normal;letter-spacing:.2em;padding:0 4px}.ocard.im .imdots:hover{color:var(--ppl)}
++#pop.p-alex{width:420px;max-height:70vh;overflow:auto}.alxs .alxh{font:600 10px var(--h);letter-spacing:.18em;text-transform:uppercase;color:var(--ppl);padding:6px 4px 8px}
++.alxi{display:block;padding:7px 4px;border-top:1px solid var(--ln)}.alxi b{display:block;font:600 11px var(--h);letter-spacing:.1em;text-transform:uppercase}.alxi span{display:block;font:400 13px var(--h);color:var(--mid);line-height:1.35;margin-top:2px}
++.alxi .why{color:var(--ink)!important;opacity:.7}
 --- a/work/web/shell.html
 +++ b/work/web/shell.html
 @@ -10,7 +10,7 @@
@@ -324,7 +440,7 @@
  <div id="side"></div><div id="ovl"></div><div id="pop"></div><div id="toasts" role="status" aria-live="polite"></div>
  <div id="pfL"></div><div id="noteL"></div>
 -<div id="voice"></div><div id="tutL"></div><div id="tutRing"></div><div id="tutRing2"></div><div id="helper" role="dialog" aria-live="polite"></div>
-+<div id="voice"></div><div id="tutL"></div><div id="tutRing"></div><div id="tutRing2"></div><div id="imRing"></div><div id="alex"></div><div id="helper" role="dialog" aria-live="polite"></div><div id="imTag">INTRO MOCK · beats 1–2 · not the game</div>
++<div id="voice"></div><div id="tutL"></div><div id="tutRing"></div><div id="tutRing2"></div><div id="imRing"></div><div id="alex"></div><div id="alexFrame"></div><div id="helper" role="dialog" aria-live="polite"></div><div id="imTag">INTRO MOCK · beats 1–2 · not the game</div>
  </div>
  <div id="menu" hidden></div>
  <div id="logbox" hidden><div id="logpane"><div class="loghead"><span id="loghead"></span><button class="b pri" type="button" data-act="savelog" id="b-savelog"></button><button class="b" type="button" data-act="copylog" id="b-copylog"></button><button class="b" type="button" data-act="closelog" id="b-closelog"></button></div><textarea id="logtxt" readonly spellcheck="false"></textarea></div></div>
