@@ -80,14 +80,10 @@ const out=[]; const ok=(n,c,x)=>out.push((c?'PASS ':'FAIL ')+n+(x!==undefined?' 
   ok('helper, year 0: the Night is in the top bar, no date', !!t&&t.nd&&t.seen&&t.b==='????'&&/^date unknown$/i.test(t.span)&&!t.wake, JSON.stringify(t));
   const sil=await q.evaluate(()=>{ const e=document.querySelector('#tabs').lastElementChild; const r=e.getBoundingClientRect();
     return {tag:e.tagName,v:e.getAttribute('data-v'),text:e.innerText.trim(),x:r.left+r.width/2,y:r.top+r.height/2,tabs:document.querySelectorAll('#tabs [data-act="tab"]').length,blank:document.querySelectorAll('#tabs .tab.tlk').length} });
-  ok('helper, year 0: the last tab is PATH, a button; the other tabs are still blank', sil.tag==='BUTTON'&&sil.v==='path'&&/^path$/i.test(sil.text)&&sil.tabs===1&&sil.blank===5, JSON.stringify(sil));
+  // v5.49 (Nikita 14.12, «path icon almost at start»): with the helper the PATH tab is blank at year 0 — all six slots — and comes with the ring2 step
+  ok('helper, year 0: no PATH tab — all six slots blank (v5.49: it comes with the second ring)', sil.tag==='DIV'&&sil.tabs===0&&sil.blank===6&&!(await q.$('#tabs [data-v="path"]')), JSON.stringify(sil));
   await shot('B1-helper-year0',q);
-  // the helper's first word is taken off the screen through the hook (it waits for a press on a farm), then a press on PATH: the screen, no ship, Tech still shut
   await q.evaluate(()=>{ LNU.tut.msg=null; LNU.tut.q=[]; LNdraw() });
-  await shot('B1b-helper-year0-clear',q);
-  await q.mouse.click(sil.x,sil.y); await q.waitForTimeout(150);
-  ok('helper, year 0: PATH opens with no ship, TO TECH is shut with its reason', await q.evaluate(()=>{ const g=[...document.querySelectorAll('#ovl [data-act="totech"]')]; return LNU.win==='path'&&!document.querySelector('#ovl .pa-ship')&&g.length===2&&g.every(e=>e.getAttribute('aria-disabled')==='true'&&e.dataset.why==='path_notech') }));
-  await shot('B1c-helper-path',q);
   await q.keyboard.press('Escape'); await q.waitForTimeout(100);
   // the date comes: the notice, then the Night step — the rule about the cell (m18) speaks of a year that is there now
   // (the steps before it open by their years: the run is moved to year 700 with a full larder)

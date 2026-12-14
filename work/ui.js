@@ -1494,8 +1494,8 @@ function drawTabs(){ var F=flags(), h='';
    pair grows in (once, G.pathStep). The goal boxes name only the conditions that are not resources, with their numbers, and one line
    that says what is missing; prices live in Tech («no need amount of resources»). The gifts are counted by the core (mileRingDue,
    mileGenDue), and a resource the player has not met is not shown. The future is not shown: the stage names appear as they come */
-var PATH_MS=2900, PATH_RINGS=3;
-function pathOpen(){ return !!G&&(SECTORS.length>=PATH_RINGS||pathShip()) }   // v5.49: SECTORS holds the rings on the chart and the core opens two at the start (rings 1, 2), so «the second ring» of the brief cannot be the test: the tab waits for the first ring the player charts herself
+var PATH_MS=2900;
+function pathOpen(){ return !!G&&(visRings()>=2||pathShip()) }   // v5.49 (Nikita 14.12: «2nd ring»): the tab is blank until the second ring is on the player's chart — visRings(): the helper keeps ring 2 back until its ring2 step; with the helper skipped the core's two rings are both open from year 0, and so is the tab
 function pathShip(){ return !!G&&nightKnown(G)&&can('ark') }
 function pathModel(){ var rings=SECTORS.length, lvl=G.driveLvl||0, step=Math.max(1,Math.min(rings-2,lvl)+1), r=step+2, g=step+1;
   var worlds=settledCount(G), host=0; for(var k in G.colonies){ if(planet(k).kind==='works') host=Math.max(host,Math.floor(G.colonies[k].pop)) }
@@ -1888,7 +1888,7 @@ var TMSG={
  m18:{at:'#top .night',mode:'see',k:'tut_m18',pre:closeAll},
  m28:{at:'#topwake',mode:'see',k:'tut_m28',pre:closeAll},   // v5.10: WAKE · SLEEP ON in the top bar, told with the date of the Night
  m19:{at:'#tabs [data-v="path"]',mode:'see',k:'tut_m19',pre:function(){ closeAll(); return {} }},   // the ship is reached through the last tab
- mPath:{at:'#tabs [data-v="path"]',mode:'see',k:'tut_mPath',pre:function(){ if(!pathOpen()) return null; closeAll(); return {} }},   // v5.49: told when the tab appears (ring II charted), not with the Tech step
+ mPath:{at:'#tabs [data-v="path"]',mode:'see',k:'tut_mPath',pre:function(){ if(!pathOpen()) return null; closeAll(); return {} }},   // v5.49: told when the tab appears (the ring2 step), not with the Tech step
    // the PATH screen: told with the drive and the rings
  /* by occasion: once each, when the thing first happens */
  m7:{at:'#ovl .wh small',mode:'see',k:'tut_m7'},
@@ -1937,7 +1937,7 @@ var STEPS=[
  {t:'parts',opens:['parts','machines','tech'],q:['m12','m14'],when:function(){ var h=currentHull(G,'hauler'); return (G.delivered.parts||0)>0||G.earth.parts>0||(h!==null&&reach(G)>=HULLS[h].reach)||G.day>=450 }},
  {t:'advisor',opens:['advisor','worlds'],q:['m15'],soft:1,when:function(){ return reach(G)>=5||advRows().length>0||G.day>=500 }},
  {t:'events',opens:['sectors','events'],q:['N07','m17'],soft:1,when:function(){ return evOn()||G.day>=700 }},
- {t:'ring2',opens:['ring2','zoom'],q:['N08','m16'],when:function(){ return !ringFree(0).length||settledCount(G)>=5||G.day>=700||!!G.night }},
+ {t:'ring2',opens:['ring2','zoom'],q:['N08','m16','mPath'],when:function(){ return !ringFree(0).length||settledCount(G)>=5||G.day>=700||!!G.night }},
  {t:'night',opens:['ring3','night','ark','reserve','lift','evac'],q:['m18','m28','m19'],when:function(){ return nightKnown(G)&&!!G.nightSeen }}
 ];
 function stepReady(i){ var s=STEPS[i]; if(!s) return false; return s.when()||(!!s.soft&&stepReady(i+1)) }
@@ -1982,7 +1982,6 @@ function tutJit(){ var t=U.tut, w=U.win, quiet=!t.msg&&!t.nar&&!t.q.length;
     else if(!t.seen.mDark&&G.door) tutPush('mDark');
     else if(!t.seen.mOrd&&G.orders&&!G.orders.on&&G.orders.offer&&G.orders.offer.length&&!G.shiftOpen) tutPush('mOrd');
     else if(!t.seen.mGhost&&can('parts')&&hubCap(G)>=1){ var gk=Object.keys(G.ghost||{}).filter(function(k){ var q=planet(k); return q&&q.kind!=='works'&&secVis(q.sec) })[0]; if(gk&&document.querySelector('#map .wd.gh[data-p="'+gk+'"]')){ t.gh=gk; tutPush('mGhost') } }
-    else if(!t.seen.mPath&&pathOpen()&&can('tech')) tutPush('mPath');
     else if(!t.seen.mRare&&document.querySelector('#map .rsign')) tutPush('mRare') }
   if(!t.help||!quiet||!w) return;   // the window ones speak only while that window is up
   var c=planet(w)&&G.colonies[w], ll=c&&lastLift(G,w);

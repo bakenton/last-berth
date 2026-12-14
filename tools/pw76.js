@@ -21,7 +21,7 @@ const out=[]; const ok=(n,c,x)=>out.push((c?'PASS ':'FAIL ')+n+(x!==undefined?' 
   ok('1: one ark ring paid — one courier of the yards\' generation at the pier, with her own crew; Earth\'s people untouched', g1.r1==='ok'&&g1.one===1&&g1.cls.length===1&&g1.cls[0].indexOf('courier:'+g1.yard+':idle:earth:')===0&&+g1.cls[0].split(':').pop()>0&&g1.dp===0, JSON.stringify(g1));
   ok('1: two rings at once — two couriers; one ark_gift line a purchase (with the count)', g1.r3==='ok'&&g1.two===2&&g1.gl.join(',')==='1x1,3x2', JSON.stringify(g1));
   await p.evaluate(()=>{ LNU.notes=[]; LNdraw() }); await p.waitForTimeout(300);
-  const t1=await p.evaluate(()=>[...document.querySelectorAll('#toasts .toast, #toast')].map(e=>e.textContent).join(' | '));
+  const t1=await p.evaluate(()=>[...document.querySelectorAll('#toasts .toast, #toast')].map(e=>e.textContent).filter(x=>!/expansion ship is open/.test(x)).join(' | '));   // v5.49: the PATH plate «ship is open» is no answer to a press — the personal-file window used to hold it back
   await shot('g1-ark-gift');
   const fb=await p.evaluate(()=>{ const t=document.querySelector('#tabs [data-v="fleet"]'), e=t&&t.querySelector('.bdg'); return {b:e?e.textContent:'',title:t?t.getAttribute('title')||'':''} });
   ok('1: v5.43 — no toast; the Fleet tab badge counts the couriers at the pier', !t1&&+fb.b>=3&&/pier/i.test(fb.title), JSON.stringify(fb)+' '+t1.slice(0,100));

@@ -20,7 +20,7 @@ const TREMOR_BEFORE=52;   // K.TREMOR_YEARS (50) + запас: с этого г�
     const w6=PLANETS.filter(q=>q.sec===5&&q.kind!=='works')[0], w5=PLANETS.filter(q=>q.sec===4&&q.kind!=='works')[0];
     openDoor(LN); LN.nightSeen=true;
     window.__T=[]; const seen=new WeakSet();
-    new MutationObserver(()=>{ document.querySelectorAll('#toasts .toast').forEach(t=>{ if(!seen.has(t)){ seen.add(t); window.__T.push(t.textContent.replace(/\s+/g,' ').trim()) } }) })
+    new MutationObserver(()=>{ document.querySelectorAll('#toasts .toast').forEach(t=>{ if(!seen.has(t)){ seen.add(t); const tx=t.textContent.replace(/\s+/g,' ').trim(); if(!/expansion ship is open/.test(tx)) window.__T.push(tx) } /* v5.49: the PATH plate «ship is open» is no loss; the personal-file window used to hold it back, now it shows at once */ }) })
       .observe(document.body,{childList:true,subtree:true});
     return {w6:w6.id,w5:w5.id,d7:LN.door.dark[6],d6:LN.door.dark[5],d5:LN.door.dark[4]} });
   // колонию на кольце VI ставим после прохода мимо тревоги VII (как было: мир появляется до его дня)
