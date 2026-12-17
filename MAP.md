@@ -811,7 +811,7 @@
  2171  imOkBar() [1]  ≈ return Date.now()<IM.okUntil&&IM.okMsg?'<div class="ocard im"><div class="imok"><i>✓</i>'+
  2172  imCard() [5]  ≈ var ev=imEval(), now=Date.now(), h='<div class="ocard im" id="imcard"><div class="hd"><spa
  2178  dotsMark() [1]  the «…» mark on the objective card: what she said last, again
- 2179  imPlace() [10]  ≈ var R=el('imRing'), ev, tg, sel; if(!R) return;
+ 2179  imPlace() [10]  the ≡ menu is open: the ring and its hint do not draw over it
 
  2190  ## RENDER
  2191  appZoom() [1]  ≈ return +(el('app').dataset.z||1) }
