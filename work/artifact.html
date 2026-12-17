@@ -5018,7 +5018,7 @@ function imCard(){ var ev=imEval(), now=Date.now(), h='<div class="ocard im" id=
 /* the «…» mark on the objective card: what she said last, again */
 function dotsMark(){ return axLive()&&AX.last?'<em class="imdots" data-act="alexreplay" title="'+attr(T('im_replay'))+'">…</em>':'' }
 function imPlace(){ var R=el('imRing'), ev, tg, sel; if(!R) return;
-  if(!G||IM.beat>=3||IM.level<1||U.menu){ R.style.display='none'; return }
+  if(!G||IM.beat>=3||IM.level<1||U.menu||U.pop==='menu'||U.pop==='alexsaid'){ R.style.display='none'; return }   // the ≡ menu is open: the ring and its hint do not draw over it
   ev=imEval(); sel=imTarget(ev); tg=sel?tutTarget({at:sel}):null;
   if(!tg){ R.style.display='none'; return }
   var ar=el('app').getBoundingClientRect(), z=appZoom(), r=tg.getBoundingClientRect(), P=6, W=ar.width/z, H=ar.height/z;
