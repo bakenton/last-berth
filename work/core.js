@@ -421,6 +421,7 @@ var K={
   GIFT_FUEL_RINGS:2,   // ...fuel only from the worlds of the first rings (I–II): further out Earth's stock outgrows it, parts stay short the whole run (bots 13.11, design/START.md)
   MILE_RING:1,         // v5.47 (Nikita 30.11: «i wanna receive anything when i reach new ring, new engine gen and etc… there are duty without sweet thing», «resources and next gen ship»; later «reward … must be big like a sum what you paid for or more»): a ring charted gives Earth back this share of the survey's metal and fuel (not the food, not the people) — mileGift
   MILE_GEN:1,          // v5.47 (Nikita 30.11): a drive mark gives back this share of the programme's launch price (metal and fuel)
+  START_HULLS:1,       // v5.50 (Nikita 14.12: «i can spent all ships for first world and cant settle new world… if we give player opportunity - lets do this steady and slow. If player has a lot he cant use them properly at his first steps»): one hull at the start; the second comes with the first food home (hull2Gift)
   MILE_GEN_HULLS:2,    // v5.47 (Nikita 30.11): ...and this many free haulers of the new generation, with crews, idle at Earth (was 1 until the «big like a sum» word)
   DEAD_DAYS:260,       // days of famine before the home world is finished
   DRIVE_STEP:1.55,     // each drive mark cuts crossing times again
@@ -706,11 +707,18 @@ function newGame(seed){
   };
   SECTORS.length=0; PLANETS.length=0; HULLS.length=0; ensureGen(0);
   openSector(G); openSector(G);              // two sectors to start; the rest are surveyed
-  G.earth.people-=HULLS[0].crew*2;             // the two hulls you start with are already manned
-  for(var i=0;i<2;i++){G.ships.push({id:G.nextShip++,hull:0,cap:HULLS[0].cap,crew:HULLS[0].crew,mode:'idle',t:0,at:'earth',
-    target:null,route:null,auto:true, cargo:{metal:0,food:0,fuel:0,parts:0,people:0},out:{metal:0,food:0,parts:0,people:0}, take:{metal:0,food:0,fuel:0,parts:0},missDays:0,bearing:null,job:null});}
+  G.earth.people-=HULLS[0].crew*K.START_HULLS;   // the hull you start with is already manned: her crew is taken from Earth's people
+  for(var i=0;i<K.START_HULLS;i++) startHull(G);
+  G.hull2Given=false;                          // v5.50: false = the gift hull is still to come; undefined (an old save) = nobody gets a surprise hull
   return G;
 }
+function startHull(G){ var s={id:G.nextShip++,hull:0,cap:HULLS[0].cap,crew:HULLS[0].crew,mode:'idle',t:0,at:'earth',
+    target:null,route:null,auto:true, cargo:{metal:0,food:0,fuel:0,parts:0,people:0},out:{metal:0,food:0,parts:0,people:0}, take:{metal:0,food:0,fuel:0,parts:0},missDays:0,bearing:null,job:null};
+  G.ships.push(s); return s }
+/* v5.50 (Nikita 14.12, 17.12): the second hull. The first food delivered to Earth from a colony brings one more hull of the starting class to the pier,
+   free, once per game. Its crew is taken from Earth's people exactly as the start hull's is (so the pier is manned and Earth pays in people, not the gift). */
+function hull2Gift(G){ if(G.hull2Given!==false||!(G.delivered.food>0)) return null;
+  G.hull2Given=true; G.earth.people-=HULLS[0].crew; fl(G,'people.crew',-HULLS[0].crew); var s=startHull(G); log(G,'hull_gift'); return s }
 
 /* reach = live settlements. The relay used to add +2; it is gone (Nikita, 23.09: orders no longer carry anything, so halving lag bought nothing). */
 function reach(G){var r=0;for(var k in G.colonies){r+=1}return r}
@@ -884,6 +892,7 @@ function unload(G,s,node){
     G.ledger.metalIn+=s.cargo.metal;
     G.delivered.metal+=s.cargo.metal; G.delivered.food+=s.cargo.food;
     G.delivered.fuel+=s.cargo.fuel; G.delivered.parts+=s.cargo.parts; G.delivered.people+=s.cargo.people;
+    hull2Gift(G);   // v5.50
     if(any>0) log(G,'delivered',{n:s.id,m:Math.round(s.cargo.metal),f:Math.round(s.cargo.food),u:Math.round(s.cargo.fuel),t:Math.round(s.cargo.parts),p:Math.round(s.cargo.people)});
   } else {
     var c=G.colonies[node];
@@ -1980,7 +1989,7 @@ function tickCore(G){
       G.stats.founded++; (G.settled=G.settled||{})[node]=G.day;
       log(G,'colony_founded',gf?{p:node,pop:Math.round(s.cargo.people),gift:gf}:{p:node,pop:Math.round(s.cargo.people)});
       if(G.stats.founded===1) log(G,'first_landfall',{p:node});
-      if(gf&&gf.dock) dockHull(G,node,gf.dock);   // v5.29: the hull that stood in the dock takes this world's line
+      if(gf&&gf.dock&&G.stats.founded>1) dockHull(G,node,gf.dock);   // v5.29: the hull that stood in the dock takes this world's line; v5.50: not on the very first founding of a game (one hull at a time; was: if(gf&&gf.dock))
       if(gf&&gf.folk){ G.earth.people+=gf.folk; fl(G,'people.gift',gf.folk); G.stats.folk=(G.stats.folk||0)+gf.folk; log(G,'rare_folk',{p:node,k:gf.folk}) }   // v5.35
       if(gf&&gf.core){ if(G.drive){ G.driveWork=(G.driveWork||0)+gf.core; if(G.driveWork>=driveWorkFor(G)) driveDone(G) } else G.driveBank=(G.driveBank||0)+gf.core; log(G,'rare_core',{p:node,k:gf.core}) }
       if(s.hubFound){ var nc=G.colonies[node]; nc.hub=true; nc.hubPaid=s.hubFound; nc.exHub=false; s.hubFound=null; if(G.ghost) delete G.ghost[node]; log(G,'hub_built',{p:node,m:nc.hubPaid.metal,t:nc.hubPaid.parts}) }   // v5.35

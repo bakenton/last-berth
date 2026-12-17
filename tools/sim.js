@@ -35,7 +35,7 @@ function load(path){
     'setVia','lineOk','isHub','lineTo','hubCheck','feedersOf','buildHub','hubBuildCheck','hubCount','hubCap','hubCost',   // hubs (nodes-1.00, in work/ since v5.01)
     'exchange','exchangeCheck','exchangeCost',
     'nightKnown','canDoor','openDoor','worldLeft','ringOut','orderTake','ordersOf',
-    'foundryOf','foundryCost','canFoundry','buildFoundry','setFoundry','foundryRate','canLeave','leaveNow','endNight','worksLost','arkHold','forgeOf','lineFull','lineBoost','foundFuel','driveSpeed'];   // v5.41: the door   // exchange (nodes-1.02, in work/ since v5.01)
+    'foundryOf','foundryCost','canFoundry','buildFoundry','setFoundry','foundryRate','canLeave','leaveNow','endNight','worksLost','arkHold','forgeOf','lineFull','lineBoost','foundFuel','driveSpeed','dockWorld','giftFor','hull2Gift'];   // v5.41: the door   // exchange (nodes-1.02, in work/ since v5.01)
   const f=new Function(src+'\n;return {'+names.map(n=>n+':(typeof '+n+'!=="undefined"?'+n+':undefined)').join(',')+'};');
   return f();
 }
