@@ -36,7 +36,8 @@ const terminalDone=async p=>{ for(let i=0;i<200&&await p.evaluate(()=>LNU.menu);
     ok(W+': her box — the portrait 80×100 with the pose of the line', hv&&hv.img&&/\bfc-talk\b/.test(hv.cls)&&hv.w>=80&&hv.h>=100, JSON.stringify(hv)+' '+JSON.stringify(await p.evaluate(()=>({menu:LNU.menu,tut:LNI.tut(),lang:LNU.langPicked}))));
     await shot('helper');
     // 3. her story lines: the pose by the line's key (the queue is cleared, the story block pushed as the step would; i — the line of the block)
-    const voice=async(id,par,i,want)=>{ await p.evaluate(([id,par,i])=>{ const t=LNU.tut; t.q=[]; LNAX.cur=null; LNAX.lastExpAt=0; delete t.seen[id]; t.q.push({id:id,p:par,i:i}); LNdraw() },[id,par,i]);
+    const voice=async(id,par,i,want)=>{ await p.evaluate(([id,par,i])=>{ const t=LNU.tut; LNIM.beat=3; t.q=[]; LNAX.cur=null; LNAX.lastExpAt=0;   // the old story lines are said only after the beats (v5.50)
+       delete t.seen[id]; t.q.push({id:id,p:par,i:i}); LNdraw() },[id,par,i]);
       for(let k=0;k<20&&!(await p.isVisible('#alex.on'));k++) await p.waitForTimeout(100);
       await p.waitForTimeout(400); const v=await pic(p,'#alex .hav');
       ok(W+': line '+id+(i?'_'+i:'')+' — '+want+' 80×100', v&&v.img&&v.vis&&v.cls.includes('fc-'+want)&&v.w>=80&&v.h>=100, JSON.stringify(v));
