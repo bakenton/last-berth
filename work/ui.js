@@ -227,7 +227,7 @@ function btn(label,act,data,kind,icon,dis){ var d=''; for(var k in (data||{})) d
 /* ---------- v5.27: what a world gives when it is first settled ---------- */
 /* Nikita 13.11 («как минимум тупо за открытие планеты надо давать немного ресурсов»; the look — draft «A · on two rings» of
    design/start/rewards.html, «Да, годится»; «когда нажимаешь на саму планету, там показывается, какие конкретно награды, в каких
-   количествах»): giftFor(G,pid) of the core is the one number — the window of a world not settled yet (FOUND HERE), the chips by the world on the chart
+   количествах»): giftUi(pid) of the core is the one number — the window of a world not settled yet (FOUND HERE), the chips by the world on the chart
    and the landing itself all read it. Said in the signs of the strip, and only in those the strip shows (can). */
 var GIFT_RES=['parts','fuel'];
 function giftKeys(g){ return g?GIFT_RES.filter(function(k){ return g[k]>0&&can(k) }):[] }
@@ -238,6 +238,8 @@ function giftChip(k,v){ return resIc(k,12)+'+'+num(v) }
    the chart by every world that holds it until it is settled, and the first line of FOUND HERE) */
 var RARE_HEX='M24 3 L42.2 13.5 V34.5 L24 45 L5.8 34.5 V13.5 Z';
 function rareIc(k,px){ return '<svg class="ric" viewBox="0 0 48 48" width="'+px+'" height="'+px+'" style="color:'+C.people+'" aria-hidden="true"><path d="'+RARE_HEX+'" fill="'+C.bg+'" stroke="'+C.people+'" stroke-width="1.6" stroke-linejoin="round"/><g transform="translate(12 12)">'+I[k]+'</g></svg>' }
+/* v5.50: the first founding of a game gives no dock hull (core), so no world shows the dock before it: the badge, the row and the hint wait */
+function giftUi(pid){ var g=giftFor(G,pid); if(g&&g.dock&&!(G.stats.founded>0)){ delete g.dock; if(!Object.keys(g).length) g=null } return g }
 function dockRow(g){ return g&&g.dock?'<div class="gfr" data-g="dock"><span class="gi">'+rareIc('dock',26)+'</span><b>'+esc(T('u_dock'))+'</b><small>'+esc(fill(T('u_dockLine'),{c:T(g.dock).toLowerCase()}))+'</small></div>':'' }
 function dockSeen(){ return !!(G.rareSeen&&G.rareSeen.dock) }
 /* v5.35 (p.17): the rare finds — the dock, survivors, an engine core: which one a gift holds, its sign, its word on the chart */
@@ -283,7 +285,7 @@ function giftHtml(g){ var d=g.d, ring=g.code==='gift_ring';
     (!ring&&d.k>0&&d.c?'<span class="mgs">'+shipIc(d.c,26)+esc(giftHullTxt(d))+'</span>':'')+
     giftRes(d).map(function(r){ return '<span data-g="'+r.k+'">'+resIc(r.k,15)+'+'+num(r.n)+'<small>'+esc(T(r.k))+'</small></span>' }).join('')+'</div></div>' }
 function giftFlush(){ var q=U.gifts; if(!q||!q.length||!G||G.over) return;
-  if(bigKind()||U.menu||hackOn()||(U.tut&&U.tut.msg)||Date.now()<(U.giftBusy||0)) return;   // a window or the helper first; one gift at a time
+  if(bigKind()||U.menu||hackOn()||Date.now()<(U.giftBusy||0)) return;   // a window first; one gift at a time
   var g=q.shift(); U.giftBusy=q.length?Date.now()+GIFT_MS:0; if(q.length) setTimeout(function(){ if(G) draw() },GIFT_MS+60);
   if(g.code==='ship') toast('<div class="pa-note" data-ship="1">'+ic('tShip',18)+'<b>'+esc(T('pa_noteShip'))+'</b></div>','good gift',GIFT_MS,'evgood');
   else toast(giftHtml(g),'good gift',GIFT_MS,'evgood',g.mark) }
@@ -299,9 +301,8 @@ function toast(html,cls,ms,snd,at){ var box=el('toasts'); if(!box) return;
   while(box.children.length>1) box.removeChild(box.lastChild);   // v5.43: one line at a time — the newest answer
   box.className=at?(U.pop&&U.pop.indexOf('flow:')===0?'at fl':'at'):''; NOTE=null;   // fl: pressed with a breakdown open
   if(at){ f=document.createElement('div'); f.className='nfr'+(cls?' '+cls:''); box.appendChild(f); NOTE={el:t,fr:f,p:at}; noteSettle() }
-  noteVis();
   setTimeout(function(){ t.classList.add('gone'); if(f) f.classList.add('gone');
-    setTimeout(function(){ if(!t.parentNode) return; box.removeChild(t); if(f&&f.parentNode) box.removeChild(f); if(NOTE&&NOTE.el===t) NOTE=null; box.className=''; noteVis() },400) }, ms||6000) }
+    setTimeout(function(){ if(!t.parentNode) return; box.removeChild(t); if(f&&f.parentNode) box.removeChild(f); if(NOTE&&NOTE.el===t) NOTE=null; box.className='' },400) }, ms||6000) }
 /* PRESS — the click being handled (set by the document's click handler, for that click only); NOTE — the plate stuck to a button.
    All numbers are the desk's own pixels: #app is scaled, so position:fixed would not work inside it. A press outside the desk
    (the run log) leaves its note at the top */
@@ -341,11 +342,11 @@ function noteAway(N,S){ var d=N.el, box=el('toasts'), w=N.p.about?noteWorld(S,N.
   if(!w){ box.className=U.pop&&U.pop.indexOf('flow:')===0?'fl':''; return }   // the normal place at the top of the chart
   box.className='at'; var mw=d.offsetWidth, h=d.offsetHeight;
   d.style.left=Math.max(8,Math.min(S.w-8-mw,w.l+w.w/2-mw/2))+'px'; d.style.top=(w.t-h-14>=100?w.t-h-14:w.t+w.h+30)+'px' }   // over the world; under its name when the top bar is near
-function noteClear(){ var box=el('toasts'); box.innerHTML=''; box.className=''; NOTE=null; noteVis() }
-/* what a plate must not lie on: the helper, her voice, the thing she lights, a resource's breakdown — unless the press was there */
+function noteClear(){ var box=el('toasts'); box.innerHTML=''; box.className=''; NOTE=null }
+/* what a plate must not lie on: her box, the pulse and her outline,  a resource's breakdown — unless the press was there */
 function noteBlocks(S,p){ var l=[], px=(p.x-S.x)/S.z, py=(p.y-S.y)/S.z, add=function(e){ if(!e) return; var b=noteBox(S,e); if(b.w&&b.h&&!(px>=b.l&&px<=b.l+b.w&&py>=b.t&&py<=b.t+b.h)) l.push(b) };
-  ['helper','voice'].forEach(function(id){ var e=el(id); if(e.classList.contains('on')) add(e) });
-  ['tutRing','tutRing2'].forEach(function(id){ var e=el(id); if(e.style.display==='block') add(e) });
+  ['alex'].forEach(function(id){ var e=el(id); if(e.classList.contains('on')) add(e) });
+  ['imRing','alexFrame'].forEach(function(id){ var e=el(id); if(e.style.display==='block') add(e) });
   if(U.pop&&U.pop.indexOf('flow:')===0&&el('pop').classList.contains('p-flow')) add(el('pop').querySelector('.flw'));
   return l }
 /* where the plate stands, and whether its button is still under it; run again after every redraw */
@@ -364,7 +365,6 @@ function noteSettle(){ var N=NOTE; if(!N) return; var d=N.el, p=N.p, r=p.r, S=no
   N.fr.style.display=on?'block':'none';
   if(on){ N.fr.style.left=r.l+'px'; N.fr.style.top=r.t+'px'; N.fr.style.width=r.w+'px'; N.fr.style.height=r.h+'px' } }
 /* the notes at the top of the chart wait while she speaks; the answer to a press is shown, clear of her */
-function noteVis(){ var box=el('toasts'); if(box) box.style.visibility=U.tut&&U.tut.msg&&!NOTE?'hidden':'' }
 var GOOD_CODES={ok:1,lineSet:1,policySet:1,copied:1,saved:1,textsOk:1,queued:1};
 /* v5.47: a refusal only the next drive mark lifts (the hub limit, a ring no hull reaches), pressed while the programme can start:
    the plate says the generation is needed and carries the way to Tech */
@@ -1082,11 +1082,11 @@ function drawMap(){
   if(es) boxes.push({x0:es.x-er,x1:es.x+er,y0:es.y-er,y1:es.y+er+6});
   /* v5.29: the dock's sign — up and away from Earth; the word DOCK beside it until the player has opened a world that holds one
      (G.rareSeen: the run remembers). Names keep clear of both. */
-  var wg0=U.win&&planet(U.win)?rareKind(giftFor(G,U.win)):null; if(wg0&&!rareSeen(wg0)) (G.rareSeen=G.rareSeen||{})[wg0]=1;   // v5.35: every rare kind has its word until seen
+  var wg0=U.win&&planet(U.win)?rareKind(giftUi(U.win)):null; if(wg0&&!rareSeen(wg0)) (G.rareSeen=G.rareSeen||{})[wg0]=1;   // v5.35: every rare kind has its word until seen
   var GH=[];
   PLANETS.forEach(function(q){ if(!secVis(q.sec)) return; var b=p3(q), on=!!G.colonies[q.id], st=wst(q.id); if(st==='ghost'){ var gp=prj([b.x,0,b.z]); if(gp){ gp.id=q.id; GH.push(gp) } return }
     var sp3=prj([b.x,wH(q.id),b.z]); if(!sp3) return; var sr3=(on?RS:RF)*pxPer(sp3.w), rr=sr3*(on&&q.kind==='works'?1.8:1);
-    var rk=on?null:rareKind(giftFor(G,q.id)), o1={q:q,s:sp3,r:sr3,rr:rr,on:on,st:st,dk:!!rk,rk:rk,wd:rk&&!rareSeen(rk)?T(RARE_T[rk]).toUpperCase():''}, dkWord=o1.wd, dkW=dkWord.length*7.4;
+    var rk=on?null:rareKind(giftUi(q.id)), o1={q:q,s:sp3,r:sr3,rr:rr,on:on,st:st,dk:!!rk,rk:rk,wd:rk&&!rareSeen(rk)?T(RARE_T[rk]).toUpperCase():''}, dkWord=o1.wd, dkW=dkWord.length*7.4;
     boxes.push({x0:sp3.x-rr,x1:sp3.x+rr,y0:sp3.y-sr3,y1:sp3.y+sr3});
     if(o1.dk){ o1.lf=!!es&&sp3.x<es.x; o1.hx=(o1.lf?-1:1)*(sr3+13); o1.hy=-(sr3+8); var bx0=sp3.x+o1.hx, by0=sp3.y+o1.hy;
       boxes.push({x0:bx0-12,x1:bx0+12,y0:by0-12,y1:by0+12}); if(dkWord) boxes.push(o1.lf?{x0:bx0-15-dkW,x1:bx0-12,y0:by0-8,y1:by0+6}:{x0:bx0+12,x1:bx0+15+dkW,y0:by0-8,y1:by0+6}) }
@@ -1173,7 +1173,7 @@ function drawTip(g){ var tip=el('tip'); if(!g||!G){ tip.className=''; return }
   h+=wmark(p.kind,!!c)+'<b>'+esc(p.name.toUpperCase())+'</b><span>'+esc(kindWord(p.kind).toUpperCase())+'</span>';
   if(p.kind!=='works'&&isFinite(G.reserves[pid])) h+='<em>'+resIc(dep,12)+num(Math.max(0,G.reserves[pid]))+'</em>';
   if(c) h+='<em>'+resIc('people',12)+num(c.pop)+'</em><em>'+shipIc('hauler',18)+onLine(G,pid).length+'</em>';
-  else { var tg=giftFor(G,pid), trk=rareKind(tg); if(trk) h+='<em class="tg">'+rareIc(RARE_I[trk],14)+(tg.folk?'+'+num(tg.folk):tg.core?'+'+num(tg.core):'')+'</em>';   // v5.34 (p.8): what the world gives, on hover
+  else { var tg=giftUi(pid), trk=rareKind(tg); if(trk) h+='<em class="tg">'+rareIc(RARE_I[trk],14)+(tg.folk?'+'+num(tg.folk):tg.core?'+'+num(tg.core):'')+'</em>';   // v5.34 (p.8): what the world gives, on hover
     giftKeys(tg).forEach(function(k){ h+='<em class="tg">'+giftChip(k,tg[k])+'</em>' }) }
   if(ringShakes(G,p.sec)) h+='<em class="tq">'+esc(T('u_tremor'))+'</em>';   // v5.42: the ring is failing
   tip.innerHTML=h;
@@ -1253,14 +1253,14 @@ function ordCard(){ var O=G&&!G.over&&G.orders; if(!O||O.on||!O.offer||!O.offer.
    a green ring about the world (.gpulse), the next ring on the floor, the tab button. It goes out at the player's first press on that target
    (U.seenGoal, by objective and target) and is quieter than the red alarms (thin, slow, green). Not while the helper holds the screen */
 function goalSync(){ var O=objectives(G); U.objO=O; U.objL=objNow(O); U.goalT=goalTargets() }
-function goalTargets(){ var out=[]; if(!G||G.over||tutHold()) return out; if(U.seenFor!==G||!U.seenGoal){ U.seenGoal={}; U.seenFor=G }
+function goalTargets(){ var out=[]; if(!G||G.over||IM.beat<3) return out; if(U.seenFor!==G||!U.seenGoal){ U.seenGoal={}; U.seenFor=G }
   (U.objL||[]).slice(0,2).forEach(function(o){ var key=o.code+'|'+(o.p||o.n||''), g=OBJ_GO[o.code], t={key:key,p:o.p&&planet(o.p)?o.p:null,tab:(g==='tech'||g==='ark')&&can(g)&&(g!=='ark'||pathOpen())?g:null,ring:o.code==='o_survey'&&nextRing()>=0};
     if(!U.seenGoal[key]&&(t.p||t.tab||t.ring)) out.push(t) });
   return out }
 function goalPress(kind,v){ (U.goalT||[]).forEach(function(t){ if((kind==='p'&&t.p===v)||(kind==='tab'&&t.tab===v)) U.seenGoal[t.key]=1; if(kind==='tab'&&v==='tech'&&t.ring) U.seenGoal[t.key]=1; if(kind==='ring'&&t.ring) U.seenGoal[t.key]=1 }) }
 function goalHas(kind,v){ return (U.goalT||[]).some(function(t){ return kind==='p'?t.p===v:kind==='tab'?t.tab===v:!!t.ring }) }
 function objCard(){ if(!G||G.over) return ''; var O=U.objO||objectives(G), l=U.objL||objNow(O), o=l[0], s2=l[1], ft=objFoot(O);
-  return '<button class="ocard" type="button" data-act="tab" data-v="goals"><div class="hd"><span>'+HEXI+esc(T('o_head'))+'</span>'+(l.length>2?'<em>'+esc(fill(T('o_also'),{n:l.length-2}))+'</em>':'')+'</div>'+
+  return '<button class="ocard" type="button" data-act="tab" data-v="goals"><div class="hd"><span>'+HEXI+esc(T('o_head'))+'</span>'+dotsMark()+(l.length>2?'<em>'+esc(fill(T('o_also'),{n:l.length-2}))+'</em>':'')+'</div>'+
     '<div class="tt">'+esc(objT('o_',o))+'<small>'+esc(objSub(o))+'</small></div>'+
     (s2?'<div class="sg"><i></i><div><b>'+esc(objT('o_',s2))+'</b><small>'+esc(objSub(s2))+'</small></div></div>':'')+(ft?'<div class="ft">'+ft+'</div>':'')+'</button>' }
 function objDone(e){ var d=e.d||{}, g=e.code==='ark_drive'?(d.g||0):(d.n||1)-1;
@@ -1299,7 +1299,7 @@ function objGo(i){ var o=objNow(objectives(G))[i]; if(!o) return; var go=OBJ_GO[
 function building(){ return G.ships.filter(function(s){ return s.mode==='building' }).sort(function(a,b){ return a.t-b.t }) }
 function hullProgress(s){ var h=HULLS[s.hull], tot=Math.max(1,h?h.days:1); return Math.max(0,Math.min(1,1-(s.t||0)/tot)) }
 function forWorld(s){ return s.lineFor||(s.pend&&s.pend.from)||null }
-function drawCards(){ var b=can('yard')?building():[], h=objCard()+ordBlock()+ordFlash()+ordCard(), hk=hackNext(G);   // v5.21: the objective is the first card
+function drawCards(){ var b=can('yard')?building():[], h=IM.beat<3?imCard():imOkBar()+objCard()+ordBlock()+ordFlash()+ordCard(), hk=IM.beat<3?null:hackNext(G);   // v5.21: the objective is the first card
   if(hk&&!hackOn()) h+='<button class="bcard hk" type="button" data-act="hack"><b>'+esc(T('hk_card'))+'</b><span>'+esc(hackWho(hk))+'</span><i>'+esc(T('hk_cardGo'))+'</i></button>';   // v5.09 (Nikita 10.11): the hack never opens by itself — this card, the Tech tab or the Ark window start it
   /* v5.44 (Nikita 19.11: «в правой части экрана показывает какие суда сейчас строятся. Хочу, чтобы это было в отдельном блоке что-то вроде shipyard progress/building»):
      the yards' hulls are one block of their own under the objective's — BUILDING, the count, and a timer row for each (name, where to, years left, the bar), as the builder timers of Clash of Clans */
@@ -1324,7 +1324,7 @@ function modal(){ return !!U.menu||!!bigKind()||!el('logbox').hidden||hackOn() }
    sets U.hackGo and the hack opens on the next frame. The clock runs while it waits and stands while it is open. */
 function hackOn(){ return !!(window.LBhack&&window.LBhack.isOpen()) }
 function hackWho(h){ return h.k==='drive'? fill(T('hk_cGen'),{g:roman(h.g)}) : fill(T('hk_cArk'),{l:roman(h.l-1)}) }
-function hackCheck(){ var h=G&&!G.over&&hackNext(G); if(!h||!U.hackGo||!window.LBhack||hackOn()||modal()||tutHold()) return; U.hackGo=false;
+function hackCheck(){ var h=G&&!G.over&&hackNext(G); if(!h||!U.hackGo||!window.LBhack||hackOn()||modal()) return; U.hackGo=false;
   var m=(G.hacks||0)+1, n=h.k==='drive'?Math.min(K.HACK_TOP,Math.max(1,h.g||1)):Math.max(1,h.l||1);   // v5.09: the two hacks are told apart — a drive mark meets the serpent at the number of the generation it opens (II → 1: h.g counts from 1), the ark meets the hive with as many rings as the level
   act(G,'hack_open',{k:h.k,lv:n});
   window.LBhack.open({T:T,kind:h.k==='drive'?'serpent':'hive',level:n,who:hackWho(h),seed:G.seed+m*7919,
@@ -1333,13 +1333,13 @@ function hackCheck(){ var h=G&&!G.over&&hackNext(G); if(!h||!U.hackGo||!window.L
     onTry:function(r){ if(r.k!=='start') act(G,'hack_'+r.k,{lv:r.lv,t:r.t,hp:r.hp}) },
     onWin:function(){ hackWin(G); autosave(); draw() },
     onLater:function(){ U.hackGo=false; act(G,'hack_later',{lv:n}); draw() } }) }
-function halted(){ return U.paused||winPause()||modal()||tutHold() }
+function halted(){ return U.paused||winPause()||modal() }
 /* ❚❚ / Space: a toggle only when the player's own pause is all that holds the clock. With a tab, card or helper holding it
    too the press pins the pause — it used to flip a hidden U.paused, so closing the tab set the clock running (playtest 04.11) */
-function pauseToggle(){ if(winOnly()){ runClock(); return } U.paused=!(U.paused&&!winPause()&&!modal()&&!tutHold()) }
+function pauseToggle(){ if(winOnly()){ runClock(); return } U.paused=!(U.paused&&!winPause()&&!modal()) }
 /* v5.44 (Nikita 19.11: «кликая на две палочки время не начинает идти, пока я не закрою вкладку с планетой»): when only a window
    holds the clock (no card that needs a decision, no helper), the press on ❚❚ / 1× / 2× / 4× / Space closes it and starts the clock */
-function winOnly(){ return winPause()&&!modal()&&!tutHold() }
+function winOnly(){ return winPause()&&!modal() }
 function runClock(){ if(winOnly()){ U.win=null; U.pop=null; U.help=null; U.scrapArm=null } U.paused=false }
 var SPEEDS=[1,2,4];   // v4.42 (Nikita, 24.10): no 10× — presses were lost to the redraw at that pace
 /* v4.46 (Nikita, 03.11: «уведомление вверху не нужно, удалить»): the WAKE number of v4.45 is gone from the top bar; the ark tab keeps it */
@@ -1388,6 +1388,7 @@ function drawRes(){ var E=G.earth, nd=G.need||earthNeed(G), h='';
     if(t!==null){ var up=t>=0.05, dn=t<=-0.05; tt='<span class="'+(up?'up':(dn?'dn':'fl'))+'">'+(up?'▲ +':(dn?'▼ −':'— '))+Math.abs(t).toFixed(1)+esc(T('u_perYr'))+'</span>' }
     var bad=(k==='food'&&(G.hungry||E.food/Math.max(0.1,nd.food)<25))||(k==='metal'&&(G.cold||E.metal/Math.max(0.1,nd.metal)<25))||(k==='fuel'&&E.fuel<30);
     var fc=k==='food'?(G.foodFc||(G.day<200?foodForecast(G):null)):null, ends=fc?'<em>'+esc(fill(T('u_ends'),{y:fc.y}))+'</em>':'';   // v4.36: the core forecasts from year 200; the strip shows the end from year 0
+    if(k==='food'&&(!fc||fc.n>K.FOOD_HORIZON)&&IM.beat===2&&(G.delivered.food||0)>0){ var tg_=trend('food'); ends='<em class="imgrow'+(Date.now()<IM.flash?' fl':'')+'">'+esc(tg_!==null&&tg_>0.05?fill(T('im_fedUp'),{t:tg_.toFixed(1)}):T('im_fed'))+'</em>' }   // v5.50: in beat 2 the red ENDS turns into the green number once food is home
     if(k==='people'){ var bx=birthX(); ends='<em style="color:'+birthCol(bx)+'" title="'+attr(fill(T('u_birthsHint'),{lo:birthTxt(K.FED_MIN),hi:birthTxt(K.FED_MAX),n:K.FED_YEARS,y:Math.floor(E.food/Math.max(0.1,nd.food||1))}))+'">'+esc(fill(T('u_birthTop'),{x:birthTxt(bx)}))+'</em>' }
     h+='<div class="rc'+(bad?' bad':'')+(U.gtick&&U.gtick[k]>Date.now()?' tk':'')+(U.pop==='flow:'+k?' on':'')+'" data-r="'+k+'" data-act="pop" data-v="flow:'+k+'"><small>'+resIc(k,13)+esc(T(k).toUpperCase())+ends+'</small><b style="color:'+C[k]+'">'+num(E[k])+'</b>'+tt+'</div>' });
   setHTML('res',h) }
@@ -1605,7 +1606,7 @@ var HELP={
   fleet:function(){ return [shipIc('courier',26),genB(G.gen||0),ic('pier',15,C.people),ic('toEarth',15,C.mid),ic('tWorlds',15,C.mid)] },
   world:function(){ return [hDep(),ic('toEarth',15,C.mid),hWm((planet(U.win)||{}).kind||'mine'),resIc('people',15),ic('lift',15,C.people),ic('upgrade',15,C.people),[fullHelpIc(),T('h_world_7')]] },
   works:function(){ return [resIc('metal',15),resIc('parts',15),ic('toEarth',15,C.mid),resIc('people',15),ic('upgrade',15,C.people),[fullHelpIc(),T('h_works_6')]] },
-  free:function(){ var a=[hDep(),resIc('people',15),ic('hold',15,C.mid),resIc('fuel',15)], g=giftFor(G,U.win); if(giftKeys(g).length) a.push(['<b class="htx">+</b>',T('h_free_5')]); if(g&&g.dock) a.push([rareIc('dock',18),T('h_free_dock')]); return a }   // v5.27: «Found here», when the world has it
+  free:function(){ var a=[hDep(),resIc('people',15),ic('hold',15,C.mid),resIc('fuel',15)], g=giftUi(U.win); if(giftKeys(g).length) a.push(['<b class="htx">+</b>',T('h_free_5')]); if(g&&g.dock) a.push([rareIc('dock',18),T('h_free_dock')]); return a }   // v5.27: «Found here», when the world has it
 };
 function helpSheet(k){ var ics=HELP[k]&&HELP[k](); if(!ics) return '';
   var li=ics.map(function(icn,i){ var t=typeof icn==='string'?T('h_'+k+'_'+(i+1)):icn[1], j=t.indexOf(' — '); if(typeof icn!=='string') icn=icn[0];   /* v5.29: [sign, words] — a line that is there only sometimes */ return '<li><span class="hi">'+icn+'</span><span>'+(j>0?'<b>'+esc(t.slice(0,j))+'</b>'+esc(t.slice(j)):esc(t))+'</span></li>' }).join('');
@@ -1685,7 +1686,7 @@ function nearVoice(e,d){
   return false }
 var NOTE_CODES={drive_mark:'noteDrive',mutiny_warn:'noteArk',food_horizon:'noteEarth',night_near:'noteArk'};
 function evName(t){ return T('ev'+t.charAt(0).toUpperCase()+t.slice(1)) }
-function note(o){ U.notes.push(o) }
+function note(o){ if(IM.beat<3) return; U.notes.push(o) }   // v5.50: no window over the game in beats 1–2
 function chronLines(k){ var out='', n=0;
   for(var i=G.log.length-1;i>=0&&n<k;i--){ var e=G.log[i]; if(TONE[e.code]!=='ch') continue; var t=logText(e); if(!t) continue;
     out='<div><b>'+String(e.day).padStart(4,'0')+'</b>'+esc(t)+'</div>'+out; n++ }
@@ -1776,12 +1777,10 @@ function builtHulls(){ return G.ships.filter(function(s){ return s.mode!=='dead'
 function halfWorld(){ return Object.keys(G.colonies).filter(function(k){ return wst(k)==='half' })[0]||null }
 function lineless(){ var ks=Object.keys(G.colonies); if(!ks.length) return null;
   return ks.slice().sort(function(a,b){ return onLine(G,a).length-onLine(G,b).length||(G.colonies[b].day||0)-(G.colonies[a].day||0) })[0] }
-function mineFor(){ var k=Object.keys(G.colonies).filter(function(x){ return planet(x).kind==='mine' })[0]; if(k) return k; var f=ringFree(0,'mine')[0]; return f?f.id:null }
 function fcYear(){ var f=G.foodFc||foodForecast(G); return f?f.y:'—' }
 function freeHullAtPier(){ return freeAtPier().some(function(s){ return !s.mutiny&&!s.crewWait&&!s.job }) }
 /* a hull that is on no line: free at the pier, or flying home after it set settlers down */
 function offLine(){ return G.ships.some(function(s){ return s.mode!=='dead'&&s.mode!=='missing'&&s.mode!=='building'&&!(s.from&&s.to)&&!s.pend&&!s.lineFor&&!s.mutiny&&!s.crewWait }) }
-function closeAll(){ U.win=null; U.tab=null; U.pop=null; return {} }
 /* v5.31 (p.27: «я попробовал обменник. Классно перекидал ненужное в нужное… Но игра нигде не учит нас его использовать. Я кликнул на землю
    и только тогда игра показал, что он вообще есть»): she leads to Earth's exchange once, at the moment it helps — a press on a button refused
    for want of a resource (exHint), or a stock of Earth's that is falling and holds under RUNOUT_YEARS of her own burn (exLow, tutJit;
@@ -1799,76 +1798,63 @@ function exPair(get,n,spare){ var rs=exOpen(); if(rs.length<3||rs.indexOf(get)<0
 function exWant(get,n,spare){ var t=U.tut; if(!t.help||t.seen.mX||!can('earth')||(G.stats.ex||0)>0) return false;
   var pr=exPair(get,n,spare); if(!pr) return false; t.ex={get:get,pay:pr,n:n}; tutPush('mX'); return true }
 function exHint(code,p){ var m=/^short_(metal|food|fuel|parts)$/.exec(code||''); if(m&&p&&p.n>0&&exWant(m[1],Math.ceil(p.n),EX_SPARE)) setTimeout(draw,0) }   // a refused press draws nothing by itself — her word would wait for the next frame of the game
-/* the rules: where she points, how, and what the press must be */
+/* the rules: what she says, and the thing she outlines. v5.50: no rule holds the screen and none has a button — each one is a line of her box
+   (axLegacy), cleared by the player's next press on a window or tab, a press on her box, or its time. A rule that used to open a window
+   for the player does not any more: the window stops the clock. The first five (the opening) are the beats of the introduction now (imTick) */
 var TMSG={
- m0:{at:'#res [data-r="food"]',mode:'see',k:'tut_m0',pre:function(){ closeAll(); return {y:fcYear()} }},
- m1:{at:function(){ return '#map .wd[data-p="'+U.tut.farm+'"]' },mode:'do',k:'tut_m1',hit:function(){ var f=U.tut.farm; openWorld(f); tutAct('world',f); draw() },
-   pre:function(){ closeAll(); var f=ringFree(0,'farm')[0]; U.tut.farm=f?f.id:null; return f?{p:pname(f.id)}:null }, done:function(a,v){ return a==='world'&&v===U.tut.farm }},
- m2:{at:'#ovl [data-act="send"]',also:'#ovl .prow',mode:'do',k:'tut_m2',opens:['fuel'],
-   pre:function(){ var f=U.tut.farm; if(!f||G.colonies[f]||enRoute(G,f)) return null; if(U.win!==f) openWorld(f); return {} }, done:function(a,v,res){ return a==='send'&&res==='ok' }},
- m3:{at:'#top .spd',mode:'do',k:'tut_m3',
-   pre:function(){ var s=G.ships.filter(function(x){ return x.job==='colonize'&&x.mode==='transit' })[0]; if(!s) return null; return {p:pname(s.dest)} }, done:function(a,v){ return a==='spd'&&v!=='0' }},
- m4:{at:'#ovl [data-act="assign"]',mode:'do',k:'tut_m4',
-   pre:function(){ var pid=firstCol(); if(!pid) return null; openWorld(pid); return {p:pname(pid)} }, done:function(a,v,res){ return (a==='assign'||a==='pickgo')&&res==='ok' }},
- m8:{at:'#ordblk',mode:'do',k:'tut_m8',pre:function(){ var pid=lineless(); if(!pid||freeHullAtPier()) return null; openWorld(pid); return {} }, done:function(a,v,res){ return a==='order'&&res==='ok' }},
- mM:{at:'#res [data-r="metal"]',mode:'see',k:'tut_mM',pre:function(){ closeAll(); var m=mineFor(); return {p:m?pname(m):'—'} }},
- mO:{at:'#cards .ocard',mode:'see',k:'tut_mO',pre:function(){ closeAll(); return el('cards')&&el('cards').querySelector('.ocard')?{}:null }},   // v5.21: the objective card
- m9:{at:'#cards',mode:'see',k:'tut_m9',pre:function(){ closeAll(); return building().length?{}:null }},
- m10:{at:'#tabs [data-v="fleet"]',mode:'see',k:'tut_m10',pre:closeAll},
- m11:{at:'#rw-carries',mode:'see',k:'tut_m11',pre:function(){ var pid=halfWorld(); if(!pid) return null; openWorld(pid); var lr=lineRate(G,pid); return {p:pname(pid),m:dec(lr.makes),c:dec(lr.carries)} }},
- m12:{at:'#res [data-r="parts"]',mode:'see',k:'tut_m12',pre:function(){ if(!partsHome()) return null; return closeAll() }},
- m14:{at:'#tabs [data-v="tech"]',mode:'see',k:'tut_m14',pre:closeAll},
- m15:{at:'#top .adv',mode:'see',k:'tut_m15',pre:closeAll},
- m17:{at:'#evbar',mode:'see',k:'tut_m17',pre:closeAll},
- m16:{at:function(){ return '#map .wd[data-p="'+U.tut.r2+'"]' },mode:'see',k:'tut_m16',
-   pre:function(){ closeAll(); var w=PLANETS.filter(function(p){ return p.sec===1&&!(G.ghost&&G.ghost[p.id]) }).sort(function(a,b){ return a.dist-b.dist })[0]; U.tut.r2=w?w.id:null; CFIT=true; CFITK=''; return {} }},
- m18:{at:'#top .night',mode:'see',k:'tut_m18',pre:closeAll},
- m28:{at:'#topwake',mode:'see',k:'tut_m28',pre:closeAll},   // v5.10: WAKE · SLEEP ON in the top bar, told with the date of the Night
- m19:{at:'#tabs [data-v="path"]',mode:'see',k:'tut_m19',pre:function(){ closeAll(); return {} }},   // the ship is reached through the last tab
- mPath:{at:'#tabs [data-v="path"]',mode:'see',k:'tut_mPath',pre:function(){ if(!pathOpen()) return null; closeAll(); return {} }},   // v5.49: told when the tab appears (the ring2 step), not with the Tech step
-   // the PATH screen: told with the drive and the rings
+ mO:{at:'#cards .ocard',k:'tut_mO',pre:function(){ return el('cards')&&el('cards').querySelector('.ocard')?{}:null }},   // v5.21: the objective card (told when the beats are over and the real card comes)
+ m10:{at:'#tabs [data-v="fleet"]',k:'tut_m10'},
+ m11:{at:'#rw-carries',k:'tut_m11',pre:function(){ var pid=halfWorld(); if(!pid) return null; var lr=lineRate(G,pid); return {p:pname(pid),m:dec(lr.makes),c:dec(lr.carries)} }},
+ m12:{at:'#res [data-r="parts"]',k:'tut_m12',pre:function(){ return partsHome()?{}:null }},
+ m14:{at:'#tabs [data-v="tech"]',k:'tut_m14'},
+ m15:{at:'#top .adv',k:'tut_m15'},
+ m17:{at:'#evbar',k:'tut_m17'},
+ m16:{at:function(){ return '#map .wd[data-p="'+U.tut.r2+'"]' },k:'tut_m16',
+   pre:function(){ var w=PLANETS.filter(function(p){ return p.sec===1&&!(G.ghost&&G.ghost[p.id]) }).sort(function(a,b){ return a.dist-b.dist })[0]; U.tut.r2=w?w.id:null; CFIT=true; CFITK=''; return {} }},
+ m18:{at:'#top .night',k:'tut_m18'},
+ m28:{at:'#topwake',k:'tut_m28'},   // v5.10: WAKE · SLEEP ON in the top bar, told with the date of the Night
+ m19:{at:'#tabs [data-v="path"]',k:'tut_m19'},   // the ship is reached through the last tab
+ mPath:{at:'#tabs [data-v="path"]',k:'tut_mPath',pre:function(){ return pathOpen()?{}:null }},   // v5.49: told when the tab appears (the ring2 step), not with the Tech step
  /* by occasion: once each, when the thing first happens */
- m7:{at:'#ovl .wh small',mode:'see',k:'tut_m7'},
- mH:{at:'#ovl .wh .qb',mode:'see',k:'tut_mH'},   // v5.25: the «?» of a window
- m13:{at:'#mach',mode:'see',k:'tut_m13'},
- m27:{at:'#ovl .hold',mode:'see',k:'tut_m27'},   // v5.10: the hive, the first time the Ark window shows it
- m20:{at:'#cvring',mode:'see',k:'tut_m20'},   // v5.10: the convoy is the ring around the hive (was the 3-2-1 block)
- m21:{at:'#rw-lift',mode:'see',k:'tut_m21'},
- m22:{at:'#ovl [data-act="evac"]',mode:'see',k:'tut_m22',pre:function(){ var d=U.tut.dead; if(d&&G.colonies[d]) openWorld(d); return {} }},
- m25:{at:'#hubblk',mode:'see',k:'tut_m25'},   // v5.01: the hub, the first time a world card shows it
- m26:{at:'#exblk',mode:'see',k:'tut_m26'},   // v5.01: Earth's exchange, the first time the Earth tab shows it
- mX:{at:'#exblk',mode:'see',k:'tut_mX',   // v5.31: the exchange, led to — Earth's window with what is short already chosen
+ m7:{at:'#ovl .wh small',k:'tut_m7'},
+ mH:{at:'#ovl .wh .qb',k:'tut_mH'},   // v5.25: the «?» of a window
+ m13:{at:'#mach',k:'tut_m13'},
+ m27:{at:'#ovl .hold',k:'tut_m27'},   // v5.10: the hive, the first time the Ark window shows it
+ m20:{at:'#cvring',k:'tut_m20'},   // v5.10: the convoy is the ring around the hive
+ m21:{at:'#rw-lift',k:'tut_m21'},
+ m22:{at:'#ovl [data-act="evac"]',k:'tut_m22'},
+ m25:{at:'#hubblk',k:'tut_m25'},   // v5.01: the hub, the first time a world card shows it
+ m26:{at:'#exblk',k:'tut_m26'},   // v5.01: Earth's exchange, the first time the Earth tab shows it
+ mX:{at:'#exblk',k:'tut_mX',   // v5.31: the exchange, led to — what is short is already chosen in Earth's window, which the player opens himself
    pre:function(){ var x=U.tut.ex; if(!x||!can('earth')||exOpen().indexOf(x.get)<0) return null; var ab=x.pay.split('+');
-     closeAll(); U.help=null; U.win='earth'; U.exGet=x.get; U.exPay=x.pay; U.exN=EX_N[x.get].filter(function(v){ return v>=x.n&&exchangeCheck(G,x.get,ab[0],ab[1],v)==='ok' })[0]||EX_N[x.get][0];
+     U.exGet=x.get; U.exPay=x.pay; U.exN=EX_N[x.get].filter(function(v){ return v>=x.n&&exchangeCheck(G,x.get,ab[0],ab[1],v)==='ok' })[0]||EX_N[x.get][0];
      U.tut.seen.m26=1; return {r:T(x.get).toLowerCase(),a:T(ab[0]).toLowerCase(),b:T(ab[1]).toLowerCase()} }},
- m24:{at:function(){ return '#hr-'+U.tut.late },mode:'see',k:'tut_m24',pre:function(){ hullWorld(U.tut.late); return {} }},
- m23:{at:function(){ return '#hr-'+U.tut.mut },mode:'see',k:'tut_m23',pre:function(){ hullWorld(U.tut.mut); return {} }},
+ m24:{at:function(){ return '#hr-'+U.tut.late },k:'tut_m24'},
+ m23:{at:function(){ return '#hr-'+U.tut.mut },k:'tut_m23'},
  /* v5.42 (Nikita 17.11: «игра учит всему что мы добавили?» — «Да, делай одним куском»): what came after v5.33 and had no word of the helper */
- mDoor:{at:'#ringbtn',mode:'see',k:'tut_mDoor',pre:function(){ closeAll(); return canDoor(G)==='ok'?{}:null }},   // v5.41: the door, the first time it stands on the chart
- mDark:{at:'#top .night',mode:'see',k:'tut_mDark',pre:function(){ closeAll(); return G.door?{}:null }},   // v5.41: the rings go dark
- mOrd:{at:'#cards .ordc',mode:'see',k:'tut_mOrd',pre:function(){ var O=G.orders; if(!O||O.on||!O.offer||!O.offer.length) return null; closeAll(); return {} }},   // v5.37: the orders of the shift; v5.43: on the card, not in the journal
- mGhost:{at:function(){ return '#map .wd.gh[data-p="'+U.tut.gh+'"]' },mode:'see',k:'tut_mGhost',pre:function(){ closeAll(); return U.tut.gh&&G.ghost&&G.ghost[U.tut.gh]?{}:null }},   // v5.35: a hub on a worked-out world
- mRare:{at:'#map .rsign',mode:'see',k:'tut_mRare',pre:function(){ closeAll(); return document.querySelector('#map .rsign')?{}:null }}   // v5.35: a rare find on the chart
+ mDoor:{at:'#ringbtn',k:'tut_mDoor',pre:function(){ return canDoor(G)==='ok'?{}:null }},   // v5.41: the door, the first time it stands on the chart
+ mDark:{at:'#top .night',k:'tut_mDark',pre:function(){ return G.door?{}:null }},   // v5.41: the rings go dark
+ mOrd:{at:'#cards .ordc',k:'tut_mOrd',pre:function(){ var O=G.orders; if(!O||O.on||!O.offer||!O.offer.length) return null; return {} }},   // v5.37: the orders of the shift; v5.43: on the card, not in the journal
+ mGhost:{at:function(){ return '#map .wd.gh[data-p="'+U.tut.gh+'"]' },k:'tut_mGhost',pre:function(){ return U.tut.gh&&G.ghost&&G.ghost[U.tut.gh]?{}:null }},   // v5.35: a hub on a worked-out world
+ mRare:{at:'#map .rsign',k:'tut_mRare',pre:function(){ return document.querySelector('#map .rsign')?{}:null }}   // v5.35: a rare find on the chart
 };
-function hullWorld(sid){ var s=shipById(G,sid); if(!s) return; var w=s.from||(s.pend&&s.pend.from)||forWorld(s)||(s.dest&&s.dest!=='earth'?s.dest:s.origin); if(w&&G.colonies[w]) openWorld(w); else closeAll() }
-/* the story: Claude's clean copy 15.10 (awaits Nikita), texts in the sheet; V — her voice (the launch, N-01, gave way to the terminal in v4.40) */
+/* the story: Claude's clean copy 15.10 (awaits Nikita), texts in the sheet. v5.50: the lines go through her box like the rules (one line, then the next);
+   N02 and N03 (the first landing and the first cargo) are the beats' reactions now */
 var NAR={
- N02:{f:'V',k:['nar_N02'],pre:function(){ var pid=firstCol(); return pid?{world:pname(pid),n:num(G.colonies[pid].pop)}:null }},
- N03:{f:'V',k:['nar_N03'],pre:function(){ return {year:fcYear()} }},
- N05:{f:'V',k:['nar_N05_1','nar_N05_2']}, N06:{f:'V',k:['nar_N06_1','nar_N06_2']},
- N07:{f:'V',k:['nar_N07'],pre:function(){ var ev=(G.dir&&G.dir.ev||[])[0]; return {sector:ev?(ev.lobe!==undefined?T('lobe'+ev.lobe):T('earthNode')).toUpperCase():''} }},
- N08:{f:'V',k:['nar_N08']}, N10:{f:'V',k:['nar_N10_1','nar_N10_2']}, N11:{f:'V',k:['nar_N11']},
- N12a:{f:'V',k:['nar_N12a']}, N12b:{f:'V',k:['nar_N12b']}, N12c:{f:'V',k:['nar_N12c']}
+ N05:{k:['nar_N05_1','nar_N05_2']}, N06:{k:['nar_N06_1','nar_N06_2']},
+ N07:{k:['nar_N07'],pre:function(){ var ev=(G.dir&&G.dir.ev||[])[0]; return {sector:ev?(ev.lobe!==undefined?T('lobe'+ev.lobe):T('earthNode')).toUpperCase():''} }},
+ N08:{k:['nar_N08']}, N10:{k:['nar_N10_1','nar_N10_2']}, N11:{k:['nar_N11']},
+ N12a:{k:['nar_N12a']}, N12b:{k:['nar_N12b']}, N12c:{k:['nar_N12c']}
 };
-/* twelve steps, one after another; the windows and the numbers a rule needs are taken when it is shown (pre), not when the step
-   opens. Each step also opens by a year (Claude — awaits review), so nobody waits forever for a thing that will not happen;
-   a soft step is passed when the next one is ready (it has nothing that the next one needs). */
+/* the steps, one after another; each opens by the state of the run, and by a year (Claude — awaits review), so nobody waits forever for a thing
+   that will not happen; a soft step is passed when the next one is ready (it has nothing that the next one needs). v5.50: the first five are the
+   beats' work (hunger, time, line, home, yard — they open what the beats open, in imTick) and say nothing; the later ones speak through her box */
 var STEPS=[
- {t:'hunger',opens:['people','food','line'],q:['m0','m1','m2']},
- {t:'time',opens:['speed'],q:['m3'],when:function(){ return reach(G)>0||G.ships.some(function(s){ return s.job==='colonize' })||G.day>0 }},
- {t:'line',opens:['fuel'],q:['N02','m4','mO'],when:function(){ return reach(G)>0||G.day>=40 },go:function(){ U.tut.col=Object.keys(G.colonies)[0] }},
- {t:'home',opens:['earth'],q:['N03'],soft:1,when:function(){ return (G.delivered.food||0)>0||G.day>=80 }},
- {t:'yard',opens:['metal','order','yard'],q:['m8','mM','m9'],when:function(){ return (reach(G)>=2&&Object.keys(G.colonies).some(function(k){ return !onLine(G,k).length })&&!freeHullAtPier())||(reach(G)>0&&!offLine())||G.day>=150 }},
+ {t:'hunger',opens:['people','food','line'],q:[]},
+ {t:'time',opens:['speed'],q:[],when:function(){ return reach(G)>0||G.ships.some(function(s){ return s.job==='colonize' })||G.day>0 }},
+ {t:'line',opens:['fuel'],q:[],when:function(){ return reach(G)>0||G.day>=40 }},
+ {t:'home',opens:['earth'],q:[],soft:1,when:function(){ return (G.delivered.food||0)>0||G.day>=80 }},
+ {t:'yard',opens:['metal','order','yard'],q:[],when:function(){ return (reach(G)>=2&&Object.keys(G.colonies).some(function(k){ return !onLine(G,k).length })&&!freeHullAtPier())||(reach(G)>0&&!offLine())||G.day>=150 }},
  {t:'fleet',opens:['fleet'],q:['m10'],soft:1,when:function(){ return builtHulls()>=4||G.day>=300 }},
  {t:'slow',opens:[],q:['m11'],soft:1,when:function(){ return !!halfWorld()||G.day>=400 }},
  {t:'parts',opens:['parts','machines','tech'],q:['m12','m14'],when:function(){ var h=currentHull(G,'hauler'); return (G.delivered.parts||0)>0||G.earth.parts>0||(h!==null&&reach(G)>=HULLS[h].reach)||G.day>=450 }},
@@ -1883,14 +1869,16 @@ function tutOpen(keys){ var t=U.tut; if(!t.lock) return;
   keys.forEach(function(k){ if(t.open[k]) return; t.open[k]=1; if(TAB_KEYS[k]) t.fresh[k]=1;
     if(k==='metal'||k==='fuel'||k==='parts') openRes(G,k) }) }
 function tutOpenAll(){ var t=U.tut; OPEN_ALL.forEach(function(k){ t.open[k]=1 }); t.fresh={}; ['metal','fuel','parts'].forEach(function(k){ openRes(G,k) }) }
-function tutPush(id,p){ var t=U.tut; if(TMSG[id]&&!t.help) return; if(NAR[id]&&!TUTX.story) return;
-  if(t.seen[id]) return; t.seen[id]=1; t.q.push({id:id,p:p||null}) }
-function tutStep(i){ var t=U.tut, s=STEPS[i]; t.step=i; tutOpen(s.opens); if(s.go) s.go(); s.q.forEach(function(id){ if(id==='N03'&&!(G.delivered.food>0)) return; if(id==='m12'&&!partsHome()) return; if((id==='N07'||id==='m17')&&!evOn()) return; tutPush(id) }) }
+function tutPush(id,p){ var t=U.tut; if(!t.help) return; if(NAR[id]&&!TUTX.story) return; if(!TMSG[id]&&!NAR[id]) return;
+  if(t.seen[id]) return; t.seen[id]=1; t.q.push({id:id,p:p||null,i:0}) }
+function tutStep(i){ var t=U.tut, s=STEPS[i]; t.step=i; tutOpen(s.opens); if(s.go) s.go(); s.q.forEach(function(id){ if(id==='m12'&&!partsHome()) return; if((id==='N07'||id==='m17')&&!evOn()) return; tutPush(id) }) }
 function evOn(){ return !!(G.dir&&G.dir.ev&&G.dir.ev.length) }   // v4.40: a soft step opened early has no sector to name — N07 said «Space over  flows…»
 function partsHome(){ return (G.delivered.parts||0)>0||G.earth.parts>0 }
-/* a new game: step 1 (the main menu and its terminal come before it) */
-function tutNew(){ var on=helpPref(); U.tut=tutBlank(); var t=U.tut; t.lock=on; t.help=on;
-  if(!on) tutOpenAll(); tutStep(0); t.seq=G.log.length?G.log[G.log.length-1].seq||0:0 }
+/* a new game (the main menu and its terminal come before it). With the helper: the beats of the introduction (imTick), the map, the clock and the
+   larder open; skipped: everything open, no beats, no Alexandra. Either way the game has one hull (core: K.START_HULLS) */
+function tutNew(){ var on=helpPref(); U.tut=tutBlank(); var t=U.tut; t.lock=on; t.help=on; imReset(on); t.step=0;
+  if(on) tutOpen(['people','food','line','speed']); else tutOpenAll();
+  t.seq=G.log.length?G.log[G.log.length-1].seq||0:0 }
 /* a run already under way (an old save, or the helper turned on in the middle): what has happened is not told again */
 function tutQuiet(){ var t=U.tut, i;
   i=Math.max(0,t.step); while(i+1<STEPS.length&&stepReady(i+1)) i++; t.step=i;
@@ -1907,10 +1895,9 @@ function tutLog(){ var t=U.tut, mx=t.seq;
     else if(e.code==='mutiny'&&!t.seen.N11){ t.mut=d.n; var sm=shipById(G,d.n); tutPush('N11',{ship:sm?hname(sm):fill(T('hullNo'),{n:d.n})}); tutPush('m23') }
     else if(e.code==='night_near'){ var nn={400:'N12a',100:'N12b',25:'N12c'}[d.n]; if(nn) tutPush(nn) } }
   t.seq=mx }
-function tutJit(){ var t=U.tut, w=U.win, quiet=!t.msg&&!t.nar&&!t.q.length;
+function tutJit(){ var t=U.tut, w=U.win, quiet=!AX.cur&&!t.q.length;
   if(!t.seen.N06||!t.seen.m22){ var dk=Object.keys(G.colonies).filter(isDead)[0]; if(dk){ t.dead=dk; tutPush('N06',{world:pname(dk),n:num(G.colonies[dk].pop)}); tutPush('m22') } }
   if(!t.seen.m24){ var ms=G.ships.filter(function(s){ return s.mode==='missing' })[0]; if(ms){ t.late=ms.id; tutPush('m24') } }
-  if(quiet&&t.step>=3&&!t.seen.N03&&G.delivered.food>0) tutPush('N03');   // the step opened by its year: the first cargo is told when it comes
   if(quiet&&t.help&&t.step>=7&&!t.seen.m12&&partsHome()) tutPush('m12');
   if(quiet&&t.step>=9&&!t.seen.N07&&evOn()){ tutPush('N07'); tutPush('m17') }   // v4.40: the events step told when the first event comes
   if(quiet&&t.help&&!t.seen.mX&&can('earth')&&!(G.stats.ex>0)){ var xr=exOpen().filter(exLow)[0]; if(xr) exWant(xr,EX_N[xr][1],EX_SPARE_Q) }   // v5.31: a stock running out, two piles beside it
@@ -1928,88 +1915,40 @@ function tutJit(){ var t=U.tut, w=U.win, quiet=!t.msg&&!t.nar&&!t.q.length;
   if(c&&can('lift')&&ll&&ll.st!=='going') tutPush('m21');
   if(c&&can('parts')&&planet(w).kind!=='works') tutPush('m25');
   if(w==='earth'&&exOpen().length>=3) tutPush('m26') }
-function tutBusy(){ return modal() }
-function tutNext(){ var t=U.tut; if(t.msg||t.nar||!U.langPicked||G.over) return;
-  while(t.q.length&&!tutBusy()){ var it=t.q.shift();
-    if(NAR[it.id]){ if(narShow(it)) return; continue }
-    if(msgShow(it)) return } }
-function msgShow(it){ var t=U.tut, m=TMSG[it.id]; U.pop=null; var p=m.pre?m.pre():{}; if(p===null) return false;
-  if(m.opens) tutOpen(m.opens);
-  t.msg={id:it.id,p:p,mode:m.mode,first:it.id==='m0',at:Date.now()}; return true }
-function msgDone(){ var t=U.tut; if(!t.msg) return; t.msg=null; draw() }
-var NART=null;
-function narShow(it){ var t=U.tut, N=NAR[it.id], p=it.p||(N.pre?N.pre():{}); if(p===null) return false;
-  clearTimeout(NART); t.nar={id:it.id,p:p,f:N.f,k:String(Math.random()),i:0,hold:false};
-  if(N.f==='V'){ t.nar.hold=!!(t.help&&t.q.length&&TMSG[t.q[0].id]); SFX.play('voice'); NART=setTimeout(narDone,8000) }
+/* the old rules and the story, through her box (v5.50): one line at a time, never over another line, never inside the rate limit of an explanation,
+   not while a big window stands. A rule is one line; a block of the story says its lines one after another, each when the one before is cleared or has timed out */
+var LEG_BASE_S=10, LEG_CHAR_S=0.09, LEG_MAX_S=40;   // seconds a legacy line stays: a base and a share per character (the longest of them, 164 characters, stays ~25 s)
+function legHold(text){ return Math.min(LEG_MAX_S,Math.round(LEG_BASE_S+LEG_CHAR_S*text.length)) }
+function tutNext(){ var t=U.tut; if(!t.q.length||!U.langPicked||G.over||!axLive()||modal()) return;
+  if(AX.cur||Date.now()-AX.lastExpAt<EXP_GAP_S*1000) return;
+  while(t.q.length){ if(axLegacy(t.q.shift())) return } }
+function axLegacy(it){ var t=U.tut, m=TMSG[it.id], N=NAR[it.id], p, i=it.i||0, key, sel=null, pose='talk', text;
+  if(m){ p=m.pre?m.pre():{}; if(p===null) return false; key=m.k; sel=typeof m.at==='function'?m.at():m.at }
+  else { p=it.p||(N.pre?N.pre():{}); if(p===null) return false; key=N.k[i]; pose=faceOf([key]);
+    if(i+1<N.k.length) t.q.unshift({id:it.id,p:p,i:i+1}) }
+  text=fill(T(key),p);
+  alexSay(it.id+(i?'_'+i:''),text,pose,1,{exp:true,sel:sel,title:T('ax_ti_'+it.id),holdS:legHold(text),leg:true,def:sel&&document.querySelector(sel)?LEG_DEF:null});   // a thing that is not on screen yet (the exchange of Earth's window) is outlined when the player opens it: the line waits for that
   return true }
-function narDone(){ clearTimeout(NART); if(!U.tut.nar) return; U.tut.nar=null; draw() }
-/* SKIP THE HELPER (first message) and ≡ Helper off: everything opens at once; the story goes on */
-function tutOff(){ var t=U.tut; if(t.lock){ G.safe=false; t.lock=false; tutOpenAll() } t.help=false;
-  t.q=t.q.filter(function(x){ return !TMSG[x.id] }); t.msg=null; act(G,'helper',{on:false}) }
+var LEG_DEF={end:function(c){ return (AX.winN||0)!==c.w0 }};   // a rule whose thing is on screen is over when the player opens a window or a tab
+/* SKIP THE HELPER (the ≡ menu's Helper off): everything opens at once, the beats end, she is silent. Test play and the scenarios' hook do the same (tutMute) */
+function tutOff(){ var t=U.tut; if(t.lock){ G.safe=false; t.lock=false; tutOpenAll() } t.help=false; t.q=[]; IM.beat=3; alexHide(); act(G,'helper',{on:false}) }
 function tutOn(){ var t=U.tut; if(t.help) return; t.help=true; tutQuiet(); act(G,'helper',{on:true}) }
 function tutTick(){ var t=U.tut; if(!U.langPicked||G.over) return;
+  if(IM.beat<3){ imTick(); if(IM.beat<3) return }   // the beats go before the old steps
   tutLog();
   if(t.step>=0&&stepReady(t.step+1)) tutStep(t.step+1);
-  if(t.lock&&t.step===0&&!t.msg&&!t.q.length&&!t.open.speed&&!G.ships.some(function(s){ return s.job==='colonize' })) tutOpen(['speed']);   // never stuck on a stopped clock
   tutJit();
   if(t.lock) G.safe=t.step<STEP_SAFE;
   tutNext() }
-function tutHold(){ var t=U.tut; return !!t.msg||!!(t.nar&&t.nar.hold) }
-/* the press: a rule lets through only its lit thing; her voice closes on any press */
+/* the thing a pulse or an outline is on: what its selector finds; a thing on a hidden tab of the world card or of Tech (v5.13/5.16) is led to — the tab opens */
 function tutTarget(m){ var s=typeof m.at==='function'?m.at():m.at, e=s?document.querySelector(s):null;
-  if(e&&!e.getClientRects().length){ var wp=e.closest&&e.closest('[data-pan][hidden]'), q=wp&&wp.dataset.pan.split(':'); if(q&&U[q[0]]!==q[1]){ U[q[0]]=q[1]; setTimeout(draw,0) } }   // v5.13/5.16: a tab of the world card or of Tech
+  if(e&&!e.getClientRects().length){ var wp=e.closest&&e.closest('[data-pan][hidden]'), q=wp&&wp.dataset.pan.split(':'); if(q&&U[q[0]]!==q[1]){ U[q[0]]=q[1]; setTimeout(draw,0) } }
   return e&&e.getClientRects().length?e:null }
-function tutClick(ev){ var t=U.tut, x=ev.target;
-  if(t.msg){ var b=x.closest('#helper [data-act]');
-    if(b){ if(b.dataset.act==='tutok'){ if(Date.now()-t.msg.at>300) msgDone() } else if(b.dataset.act==='tutskip'){ tutOff(); draw() } return true }
-    if(x.closest('#helper')) return true;
-    var m=TMSG[t.msg.id], tg=tutTarget(m), t2=m.also&&document.querySelector(m.also);
-    if((tg&&tg.contains(x))||(t2&&t2.contains(x))) return false;
-    if(t.msg.mode==='see'){ if(Date.now()-t.msg.at>300) msgDone(); return true }   // a double press does not skip the next rule
-    var rr=el('tutRing').getBoundingClientRect(); if(m.hit&&ev.clientX>=rr.left&&ev.clientX<=rr.right&&ev.clientY>=rr.top&&ev.clientY<=rr.bottom){ m.hit(); return true }
-    var r=el('tutRing'), r2=el('tutRing2'); [r,r2].forEach(function(q){ q.classList.remove('shk'); void q.offsetWidth; q.classList.add('shk') }); SFX.play('deny'); return true }
-  if(t.nar&&t.nar.f==='V'){ var onV=!!x.closest('#voice'); narDone(); return onV||!!t.msg }
-  return false }
 function tutKey(e){ var t=U.tut;
-  var mine=e.code==='Space'||e.key==='Enter'||e.key==='Escape'||/^[1-4]$/.test(e.key);
-  if(t.msg){ if(mine) e.preventDefault(); if(!e.repeat&&t.msg.mode==='see'&&mine&&!/^[1-4]$/.test(e.key)&&Date.now()-t.msg.at>300) msgDone();
-    else if(!e.repeat&&t.msg.mode!=='see'&&e.code==='Space'&&can('speed')){ pauseToggle(); draw() }   // v4.50: Space under a held step pins the pause, as under a window
-    return true }
   if(t.lock&&!can('speed')&&(e.code==='Space'||/^[1-4]$/.test(e.key))) return true;
   return false }
-/* after a press went through: a 'do' is done when its press succeeded, a 'see' on any press; a tab loses its dot */
-function tutAct(a,v,res){ var t=U.tut; if(a==='tab'&&t.fresh[v]) delete t.fresh[v]; if(a==='tab'&&v==='path') delete t.fresh.ark;
-  if(!t.msg) return; var m=TMSG[t.msg.id];
-  if(t.msg.mode==='do'?m.done(a,v,res):true){ t.msg=null } }
-/* the dark with a cut-out (+6 px, one or two pieces), the yellow ring, the helper over the map — or over the target */
-function tutPlace(){ var t=U.tut, Lr=el('tutL'), Rg=el('tutRing'), Rg2=el('tutRing2'), hp=el('helper');
-  narPlace(); noteVis();   // the top notes wait while she speaks: they sat on the lit thing
-  if(!t.msg){ if(hp._k){ hp._k=''; hp.innerHTML='' } Lr.className=''; Rg.style.display='none'; Rg2.style.display='none'; hp.className=''; return }
-  var m=TMSG[t.msg.id], tg=tutTarget(m), t2=m.also?tutTarget({at:m.also}):null;
-  if(t.msg.mode==='do'&&(!tg||!tutLive(tg))) t.msg.mode='see';   // its button is refused or gone: she only shows it
-  var key=t.msg.id+'|'+U.lang+'|'+t.msg.mode;
-  if(hp._k!==key){ hp._k=key; hp.innerHTML='<div class="hav ava"></div><div><div class="hnm">'+esc(T('tut_name'))+'</div><div class="htx">'+esc(fill(T(m.k),t.msg.p))+'</div><div class="hbt">'+
-    (t.msg.first?btn(esc(T('tut_skipHelper')),'tutskip'):'')+(t.msg.mode==='see'?btn(esc(T('tut_gotIt')),'tutok',null,'pri'):'')+'</div></div>' }
-  hp.className='on'; Lr.className='on';
-  var ar=el('app').getBoundingClientRect(), z=appZoom(), W=ar.width/z, H=ar.height/z, hh=hp.offsetHeight, top=H-hh-16, left=82+Math.max(0,(W-82-640)/2), P=6;
-  var box=function(e){ var r=e.getBoundingClientRect(); return {x0:Math.max(0,(r.left-ar.left)/z-P),y0:Math.max(0,(r.top-ar.top)/z-P),x1:Math.min(W,(r.right-ar.left)/z+P),y1:Math.min(H,(r.bottom-ar.top)/z+P)} };
-  var ring=function(R,b){ if(!b){ R.style.display='none'; return } R.style.display='block'; R.style.left=b.x0+'px'; R.style.top=b.y0+'px'; R.style.width=(b.x1-b.x0)+'px'; R.style.height=(b.y1-b.y0)+'px' };
-  var rect=function(b){ return ','+b.x0+'px '+b.y0+'px,'+b.x1+'px '+b.y0+'px,'+b.x1+'px '+b.y1+'px,'+b.x0+'px '+b.y1+'px,'+b.x0+'px '+b.y0+'px' };
-  if(tg){ var a=box(tg), b=t2?box(t2):null;
-    if(b&&a.x0<b.x1&&b.x0<a.x1&&a.y0<b.y1&&b.y0<a.y1){ a={x0:Math.min(a.x0,b.x0),y0:Math.min(a.y0,b.y0),x1:Math.max(a.x1,b.x1),y1:Math.max(a.y1,b.y1)}; b=null }
-    Lr.style.clipPath='polygon(evenodd,0 0,'+W+'px 0,'+W+'px '+H+'px,0 '+H+'px,0 0'+rect(a)+(b?',0 0'+rect(b):'')+')';
-    ring(Rg,a); ring(Rg2,b);
-    var lo=Math.min(a.y0,b?b.y0:1e9), hi=Math.max(a.y1,b?b.y1:0);
-    if(hi>top-10) top=Math.max(104,lo-hh-16) }
-  else { Lr.style.clipPath='none'; ring(Rg,null); ring(Rg2,null) }
-  hp.style.left=left+'px'; hp.style.top=top+'px' }
-function tutLive(e){ if(e.getAttribute('aria-disabled')==='true') return false; if(!e.querySelector('[data-act]')) return true; return !!e.querySelector('[data-act]:not([aria-disabled="true"])') }
-function narPlace(){ var n=U.tut.nar, V=el('voice');
-  if(n&&n.f==='V'){ if(V._k!==n.k+U.lang){ V._k=n.k+U.lang; var N2=NAR[n.id];
-      V.innerHTML='<div class="'+faceCls(faceOf(N2.k))+'"></div><div><div class="hnm">'+esc(T('tut_name'))+'</div><div class="vtx">'+N2.k.map(function(k){ return esc(fill(T(k),n.p)) }).join('<br>')+'</div></div><i class="vbar"></i>';
-      V.className=''; void V.offsetWidth; V.className='on' }
-    V.classList.toggle('side',!!U.tab) }
-  else if(V._k){ V._k=''; V.className=''; V.innerHTML='' } }
+/* after a press went through: a tab loses its dot */
+function tutAct(a,v){ var t=U.tut; if(a==='tab'&&t.fresh[v]) delete t.fresh[v]; if(a==='tab'&&v==='path') delete t.fresh.ark }
 /* Alexandra's line under the Institute's in a big window; her face — by the key whose text it is (the callers pass the text) */
 function alx(s){ var k=''; for(var q in FACE) if(T(q)===s){ k=q; break } var f=faceOf([k]);
   return '<div class="alx'+(f==='full'?' full':'')+'"><div class="'+faceCls(f)+'"></div><div><div class="hnm">'+esc(T('tut_name'))+'</div><p>'+esc(s)+'</p></div></div>' }
@@ -2021,17 +1960,232 @@ var FACE={nar_N02:'happy',nar_N03:'happy',nar_N05_2:'grief',nar_N06_2:'sad',nar_
 function faceOf(keys){ var f='talk'; keys.forEach(function(k){ if(FACE[k]) f=FACE[k] }); return f }
 function faceCls(f){ return f==='full'?'hav afull':'hav fc fc-'+f }
 function icap(right){ return '<div class="icap">'+esc(T('tut_inst'))+'<span>'+esc(right)+'</span></div>' }
-/* in the save: what is open and what was said; the queue is not kept — what the current step has not said yet is said again */
+/* in the save: what is open and what was said; the queue is not kept — what the current step has not said yet is said again.
+   v5.50: also the beat she is at, and her side — the switch, the list of what she explained, the last one (for the «…» mark) */
 var TUT_KEEP=['lock','help','open','fresh','seen','step','seq','farm','col','dead','late','mut','r2'];
 function tutSave(){ var t=U.tut, o={}; TUT_KEEP.forEach(function(k){ if(t[k]!==undefined) o[k]=t[k] });
-  var sn={}; for(var k in t.seen) sn[k]=1; t.q.forEach(function(x){ delete sn[x.id] }); if(t.msg) delete sn[t.msg.id]; if(t.nar) delete sn[t.nar.id];
-  o.seen=sn; return o }
-function tutLoad(o){ clearTimeout(NART); U.tut=tutBlank(); var t=U.tut;
+  var sn={}; for(var k in t.seen) sn[k]=1; t.q.forEach(function(x){ delete sn[x.id] });
+  o.seen=sn; o.im={beat:IM.beat,sawTrouble:IM.sawTrouble,built:IM.built.slice()};
+  o.ax={on:AX.on,heard:AX.heard,said2:AX.said2,last:AX.last,muse:AX.muse}; return o }
+function tutLoad(o){ U.tut=tutBlank(); var t=U.tut; imReset(false); IM.started=true;
   if(!o){ tutOpenAll(); t.step=0; tutQuiet(); return }   // a save from before v4.36: everything open, no helper, the story goes on from here
   TUT_KEEP.forEach(function(k){ if(o[k]!==undefined) t[k]=o[k] });
   if(!t.lock) tutOpenAll();
+  if(o.im&&t.help&&t.lock&&o.im.beat<3){ IM.beat=o.im.beat; IM.sawTrouble=!!o.im.sawTrouble; IM.built=(o.im.built||[]).slice() }   // a run saved in the beats goes on in them
+  if(!o.ax) AX.heard.metal=true;   // a run from before v5.50 has had its metal tile for a long time
+  if(o.ax){ AX.on=o.ax.on!==false; AX.heard=o.ax.heard||{}; AX.said2=o.ax.said2||[]; AX.last=o.ax.last||null; AX.muse=o.ax.muse||0 }
   var st=STEPS[t.step]; if(st) st.q.forEach(function(id){ tutPush(id) }) }
-function tutState(){ var t=U.tut; return {lock:t.lock,help:t.help,step:t.step,msg:t.msg&&t.msg.id,mode:t.msg&&t.msg.mode,nar:t.nar&&t.nar.id,q:t.q.map(function(x){ return x.id }),open:Object.keys(t.open),fresh:Object.keys(t.fresh)} }
+function tutState(){ var t=U.tut; return {lock:t.lock,help:t.help,step:t.step,beat:IM.beat,line:AX.cur&&AX.cur.key,q:t.q.map(function(x){ return x.id }),open:Object.keys(t.open),fresh:Object.keys(t.fresh)} }
+
+/* ===== THE INTRODUCTION, beats 1–2 (v5.50; design/INTRO-v2.md, the mock v4 of design/intro-mock/ approved by Nikita 17.12) =====
+   The objective card is the WHAT («Rations run out in N. Settle a farm.»); the next thing to press pulses (the WHERE); Alexandra says the HOW, explains each
+   new thing once with the thing outlined, and answers what the player does. Nothing holds the clock and nothing has a button.
+   Beat 1: the pulse is there from the first second and follows the player click by click; the HOW comes after IM_HOW1_S.
+   Beat 2 on: a player who makes no progress sees the pulse after LADDER_WHERE_S and the HOW after LADDER_HOW_S (real seconds, from the last progress).
+   ?ladder=fast shortens these (the scenarios' clock; the game as played does not use it). */
+var IM_HOW1_S=12;                            // beat 1: seconds without progress before the HOW line
+var LADDER_WHERE_S=8, LADDER_HOW_S=20;       // beat 2 on: seconds without progress → the pulse (WHERE) / the HOW line
+var IM_YARD_YEAR=250;    // fallback: the Yard opens by this year at the latest (as the old yard step: day 150)
+var IM_END_YEAR=450;     // fallback: nobody stays in the beats for ever — the game goes on as it was
+if(/[?&]ladder=fast/.test(location.search)){ IM_HOW1_S=5; LADDER_WHERE_S=2; LADDER_HOW_S=5 }
+var IM={beat:3,idle:0,level:1,sig:'',flash:0,okMsg:'',okUntil:0,sawTrouble:false,built:[],started:true};
+window.LNIM=IM;   // hook for the scenarios
+function imReset(on){ IM.beat=on?1:3; IM.idle=0; IM.level=1; IM.sig=''; IM.flash=0; IM.okMsg=''; IM.okUntil=0; IM.sawTrouble=false; IM.built=[]; IM.started=!on;
+  AX.on=true; AX.prev=null; AX.muse=0; AX.quiet=0; AX.cur=null; AX.log=[]; AX.heard={}; AX.said2=[]; AX.lastExpAt=0; AX.last=null; AX.everWin=false; alexDraw() }
+function imTransit(){ return G.ships.some(function(s){ return s.job==='colonize'&&s.mode==='transit' }) }
+function imBuilding(){ return G.ships.some(function(s){ return s.mode==='building' }) }
+/* a hull the player can assign now: free at the pier (the settlers' hull must first come home — the world window offers only hulls at the pier) */
+function imAssignable(){ return freeHullAtPier() }
+function imHoming(){ return G.ships.some(function(s){ return s.mode==='transit'&&s.job!=='colonize'&&!(s.from&&s.to)&&!s.pend&&!s.lineFor&&!s.mutiny }) }   // a hull flying home after it set settlers down
+function imLineless(){ return Object.keys(G.colonies).filter(function(k){ var p=planet(k); return p&&p.kind!=='works'&&!onLine(G,k).length&&G.reserves[k]>0 })[0]||null }
+function imOnLine(id){ var s=shipById(G,id); return !!s&&s.mode!=='dead'&&!!((s.from&&s.to)||s.pend) }
+function imW(pid){ return '#map .wd[data-p="'+pid+'"] circle[fill="transparent"]' }
+/* the first world is a farm — the nearest of the first ring (any farm will do: the first founding gives no dock hull, core) */
+function imFarms(){ return ringFree(0,'farm') }
+function imFarm(){ var f=imFarms()[0]; return f?f.id:freeWorld(G) }
+function imOkFarm(pid){ var q=planet(pid); return !imFarms().length||!!(q&&q.kind==='farm') }
+function imSpeedAt(){ return (U.speed===4&&!halted())?null:'#top [data-act="spd"][data-v="4"]' }
+/* what the card says now: {bad (the trouble, red), goal, how, win (the window the target is in), at (selector or null), wait, sub} */
+function imEval(){
+  var nc=reach(G), tr=imTransit(), W=imLineless(), first=firstCol(), asg=imAssignable(), pf;
+  if(IM.beat===1){
+    if(!nc&&!tr){ pf=imFarm();
+      return {sub:'1a',bad:fill(T('im_bad_rations'),{y:fcYear()}),goal:T('im_g_farm'),how:T(U.win===pf?'im_h_send':'im_h_worldSend'),win:pf,at:U.win===pf?'#ovl [data-act="send"]':imW(pf)} }
+    if(!nc) return {sub:'1b',goal:T('im_g_sail'),how:T('im_h_time'),wait:true};
+    if(first&&!onLine(G,first).length&&!asg&&imHoming()) return {sub:'1h',goal:T('im_g_homing1'),how:T('im_h_time'),wait:true};
+    if(first&&!onLine(G,first).length)
+      return {sub:'1c',goal:T('im_g_haul'),how:T(U.win===first?'im_h_assignHull':'im_h_farmAssign'),win:first,at:U.win===first?'#ovl [data-act="assign"]':imW(first)};
+    return {sub:'1d',goal:T('im_g_food'),how:T('im_h_time'),wait:true} }
+  /* beat 2 */
+  if(IM.sawTrouble) G.ships.forEach(function(s){ if(s.mode==='building'&&IM.built.indexOf(s.id)<0) IM.built.push(s.id) });
+  var late=IM.built.filter(function(id){ return !imOnLine(id) }).length>0;   // a hull the player built that stands on no line yet
+  if(imBuilding()&&IM.sawTrouble) return {sub:'2d',goal:T('im_g_building'),how:T('im_h_time'),wait:true};
+  if(tr) return {sub:'2w',goal:T('im_g_sail'),how:T('im_h_time'),wait:true};
+  if(!asg&&imHoming()) return {sub:'2h',goal:T('im_g_homing2'),how:T('im_h_time'),wait:true};
+  if(asg&&(W||late)){ var lw=W||lineless();
+    return {sub:'2c',bad:W?fill(T('im_bad_nohull'),{w:pname(W)}):'',goal:T(W?'im_g_putLine':'im_g_putBuilt'),how:U.win===lw?T('im_h_assignHull'):(W?fill(T('im_h_worldAssign'),{w:pname(W)}):T('im_h_anyAssign')),win:lw,at:U.win===lw?'#ovl [data-act="assign"]':imW(lw)} }
+  if(!asg&&(W||nc>=2)) return {sub:'2b',bad:T('im_bad_nofree'),goal:T('im_g_build'),how:T(U.win==='yard'?'im_h_build':'im_h_openYard'),win:'yard',
+    at:U.win==='yard'?'#ovl [data-act="build"]:not([aria-disabled="true"])':'#tabs [data-v="yard"]'};
+  if(!asg&&nc>=1){ var fw=Object.keys(G.colonies).sort(function(a,b){ return onLine(G,b).length-onLine(G,a).length })[0];   // both hulls work one line: take one off (no Yard needed)
+    return {sub:'2f',bad:T('im_bad_nohullFree'),goal:T('im_g_takeOff'),how:U.win===fw?T('im_h_takeOffHull'):fill(T('im_h_worldTake'),{w:pname(fw)}),win:fw,at:U.win===fw?'#ovl [data-act="unroute"]':imW(fw)} }
+  pf=freeWorld(G);
+  return {sub:'2a',goal:T(nc<2?'im_g_second':'im_g_third'),how:T(U.win===pf?'im_h_send':'im_h_worldSend'),win:pf,at:pf?(U.win===pf?'#ovl [data-act="send"]':imW(pf)):null} }
+/* the beats end: the real objective card, the things the beats did not open, and the first of the old rules (the card) */
+function imEnd(msg,sec){ var t=U.tut; IM.beat=3; IM.okMsg=msg||''; IM.okUntil=msg?Date.now()+sec*1000:0; tutOpen(['earth','fuel','metal','order','yard']); t.step=Math.max(t.step,4); tutPush('mO') }
+/* called from tutTick on every draw: moves the beats on, opens what a beat needs */
+function imTick(){ var ev;
+  if(!IM.started&&!U.menu){ IM.started=true; U.paused=false }   // the terminal is over: the clock runs by itself from the first moment
+  if(IM.beat===1&&(G.delivered.food||0)>0){ IM.beat=2; IM.flash=Date.now()+4500; IM.okMsg=T('im_okHull'); IM.okUntil=Date.now()+10000; IM.idle=0; IM.level=0; SFX.play('evgood') }   // the first food is home: the core has given the second hull (hull2Gift)
+  if(IM.beat===1&&(imTransit()||reach(G)>0||(U.win&&planet(U.win)))) tutOpen(['fuel']);   // the cost of the voyage is a thing to see: the fuel is in the price of SEND, so its tile comes with the first world's window (as the old SEND rule did)
+  if(IM.beat<3&&G.day>=IM_YARD_YEAR) tutOpen(['metal','order','yard']);   // fallback: the Yard opens by this year whatever the player has done
+  if(IM.beat<3&&G.day>=IM_END_YEAR){ imEnd('',0); return }   // fallback: the beats end
+  if(IM.beat===2){
+    ev=imEval();
+    if(ev.sub==='2b'&&!IM.sawTrouble){ IM.sawTrouble=true; tutOpen(['metal','order','yard']) }   // the Yard opens at the moment of the trouble, not before
+    var done=IM.sawTrouble&&IM.built.length>0&&!imBuilding()&&IM.built.every(imOnLine);   // the built hull sails on a line
+    if(done){ alexSay('done'); imEnd(T('im_okLine'),7); return } }
+  expTry(); alexWatch(); G.safe=true }
+
+/* ===== ALEXANDRA: a friendly voice that never blocks. One box, one line at a time, no button, no pause; a click on it closes it.
+   A reaction stays ALEX_LINE_S plus ALEX_CHAR_S per character, then fades; an explanation stays until the action it talks about or ALEX_EXPLAIN_S;
+   a rule of the old steps stays by its length (legHold). A new line replaces the old one at once. The HOW step of the ladder is her line.
+   The ≡ menu's switch silences all of it (the HOW is then the small text under the card). She speaks only with the helper on. ===== */
+var ALEX_EXPLAIN_S=20, EXP_GAP_S=10, MUSE_AFTER_EXP_S=30;   // an explanation stays until the next action or ALEX_EXPLAIN_S; one per EXP_GAP_S (unless the player's click opened the thing); no musing within MUSE_AFTER_EXP_S of one
+var ALEX_LINE_S=7, ALEX_CHAR_S=0.05, ALEX_HOW_X=2, ALEX_MUSE_S=14;   // seconds; a HOW line stays ALEX_HOW_X times longer; a musing comes after ALEX_MUSE_S s of quiet waiting
+if(/[?&]ladder=fast/.test(location.search)) ALEX_MUSE_S=4;
+var AX={on:true,cur:null,quiet:0,muse:0,prev:null,log:[],heard:{},said2:[],lastExpAt:0,last:null,everWin:false,winN:0};
+window.LNAX=AX;
+var ALEXP={sent:'smile',founded:'happy',done:'smile',w2_farm:'smile',w2_mine:'talk',w2_well:'talk',w2_works:'surprised',strand:'confused',built:'happy',muse1:'sad',muse2:'talk',muse3:'eureka'};   // the face of a reaction; its text is ax_<key>
+function axLive(){ return !!G&&!G.over&&AX.on&&!!U.tut&&U.tut.help }
+function alexSay(key,text,pose,mult,o){ if(!axLive()) return; o=o||{}; var c0=AX.cur;
+  if(!o.exp&&c0&&c0.exp&&c0.def&&c0.def.end){ var dn=false; try{ dn=!!c0.def.end(c0) }catch(x){} if(dn){ AX.cur=null; c0=null } }   // its action has just happened: it is over, the reaction may speak
+  if(!o.exp&&!o.force&&c0&&c0.exp) return;   // a reaction never replaces an explanation: it is dropped, not queued
+  var t=text||T('ax_'+key), n=Date.now(); pose=pose||ALEXP[key]||'talk';
+  AX.cur={key:key,text:t,pose:pose,t0:n,hold:o.exp?(o.holdS||ALEX_EXPLAIN_S)*1000:(ALEX_LINE_S+ALEX_CHAR_S*t.length)*(mult||1)*1000,exp:!!o.exp,sel:o.sel||null,def:o.def||null}; AX.cur.w0=AX.winN||0; if(o.def&&o.def.start) o.def.start(AX.cur);
+  AX.quiet=0; AX.log.push({key:key,t:n,text:t,exp:!!o.exp,click:!!o.click});
+  if(o.exp&&!o.replay){ AX.lastExpAt=n; AX.heard[key]=true; AX.said2.push({k:key,title:o.title||key,text:t,why:o.why||''}); AX.last={key:key,text:t,sel:o.sel||null,pose:pose,title:o.title||key,leg:!!o.leg} }
+  alexDraw() }
+function alexHide(){ AX.cur=null; alexDraw() }
+function alexDraw(){ var e=el('alex'); if(!e) return; var c=AX.cur;
+  if(!c||!axLive()){ e.className=''; e._k=''; e.innerHTML=''; alexFrame(); return }
+  var k=c.t0+c.key; e.classList.toggle('exp',!!c.exp); if(e._k!==k){ e._k=k; e.innerHTML='<div class="'+faceCls(c.pose)+'"></div><div><div class="hnm">'+esc(T('tut_name'))+'</div><div class="vtx">'+esc(c.text)+'</div></div><i class="vbar" style="animation-duration:'+(c.hold/1000).toFixed(1)+'s"></i>'; e.className='on'+(c.exp?' exp':'') }
+  alexPlace() }
+/* the calm frame: a thin steady outline around the thing she talks about (not on a thing a window covers) */
+function alexFrame(){ var F=el('alexFrame'); if(!F) return; var c=AX.cur, tg=(c&&c.exp&&c.sel&&axLive())?tutTarget({at:c.sel}):null;
+  if(!tg){ F.style.display='none'; return }
+  var cr=tg.getBoundingClientRect(), hit=document.elementFromPoint(cr.left+cr.width/2,cr.top+cr.height/2);
+  if(hit&&!tg.contains(hit)&&!hit.contains(tg)&&!(tg.closest&&tg.closest('#map'))===false&&(el('ovl').className||'').indexOf('on')>=0){ F.style.display='none'; return }   // covered by a window: no outline over the window
+  var ar=el('app').getBoundingClientRect(), z=appZoom(), r=tg.getBoundingClientRect(), P=5, W=ar.width/z, H=ar.height/z;
+  var x0=Math.max(0,(r.left-ar.left)/z-P), y0=Math.max(0,(r.top-ar.top)/z-P), x1=Math.min(W,(r.right-ar.left)/z+P), y1=Math.min(H,(r.bottom-ar.top)/z+P);
+  F.style.display='block'; F.style.left=x0+'px'; F.style.top=y0+'px'; F.style.width=(x1-x0)+'px'; F.style.height=(y1-y0)+'px' }
+/* she stands at the foot of the map; if that spot is taken (the pulse, the outline, a window, the card column) she moves to the top, then to the right */
+function alexPlace(){ var e=el('alex'); if(!e||!AX.cur) return; alexFrame(); var obs=[];
+  ['imRing','alexFrame'].forEach(function(id){ var r=el(id); if(r&&r.style.display==='block') obs.push(r.getBoundingClientRect()) });
+  var w=document.querySelector('#ovl .win'); if(w&&w.getClientRects().length) obs.push(w.getBoundingClientRect()); var cd=el('cards'); if(cd) obs.push(cd.getBoundingClientRect());
+  var cands=['','top','right'], pick='', best=1e12;   // the first spot with nothing under her (4 px of grace); else the one with the least
+  for(var i=0;i<cands.length;i++){ e.classList.remove('top','right'); if(cands[i]) e.classList.add(cands[i]); var a=e.getBoundingClientRect(), ov=0;
+    obs.forEach(function(r){ var w=Math.min(a.right,r.right)-Math.max(a.left,r.left)-4, h=Math.min(a.bottom,r.bottom)-Math.max(a.top,r.top)-4; if(w>0&&h>0) ov+=w*h });
+    if(ov<best){ best=ov; pick=cands[i] } if(!ov) break }
+  e.classList.remove('top','right'); if(pick) e.classList.add(pick) }
+function axPlace(){ imPlace(); alexFrame() }
+document.addEventListener('click',function(ev){ var t=ev.target; if(t&&t.closest&&t.closest('#alex')){ ev.stopPropagation(); alexHide() } },true);
+/* an explanation clears on the action it talks about (its end()), on a click on her box, or after its time; an unrelated click does not clear it */
+setInterval(function(){ var c=AX.cur, e=el('alex'); if(!e) return; if(!c){ if(e.className) alexDraw(); if(G&&U.tut.q.length) tutNext(); return }   // the next of the queue (its 10 s gap, a stopped clock draws nothing) is said from here too
+  var age=Date.now()-c.t0;
+  if(c.exp&&c.def&&c.def.end&&age>600){ var done=false; try{ done=!!c.def.end(c) }catch(x){} if(done){ alexHide(); return } }
+  if(age>=c.hold){ alexHide(); return } e.classList.toggle('out',age>c.hold-600); alexPlace() },200);
+
+/* ===== EXPLANATIONS: said once per game, at the first contact, with the calm frame around the thing she talks about.
+   {k, pose, when(), sel() (the thing outlined), click (the player's own click opened it: no rate limit), end() (the action it talks about)}.
+   The title, the one sentence (what it is and why, no number that can go stale) and the extra «why» sentence of the ≡ list are ax_t_/ax_x_/ax_y_<k> ===== */
+function imKindOpen(){ var w=U.win; if(!w||!planet(w)||G.colonies[w]) return null; return planet(w).kind }
+function imFirst(){ return firstCol() }
+var EXP=[
+ {k:'rations',pose:'talk',when:function(){ return IM.beat===1&&reach(G)===0&&!imTransit()&&!AX.everWin },sel:function(){ return '#res [data-r="food"]' },
+  end:function(){ return AX.everWin||reach(G)>0||imTransit() }},
+ {k:'map',pose:'smile',when:function(){ var f=imFarm(); return IM.beat===1&&reach(G)===0&&!imTransit()&&!AX.everWin&&!!AX.heard.rations&&!!f&&!!document.querySelector(imW(f)) },sel:function(){ return imW(imFarm()) },
+  end:function(){ return AX.everWin||reach(G)>0||imTransit() }},
+ {k:'send',pose:'talk',click:true,when:function(){ return IM.beat===1&&reach(G)===0&&!imTransit()&&U.win===imFarm()&&!!document.querySelector('#ovl [data-act="send"]') },sel:function(){ return '#ovl [data-act="send"]' },
+  end:function(){ return imTransit()||reach(G)>0||!U.win }},
+ {k:'time',pose:'talk',when:function(){ return IM.beat===1&&imEval().sub==='1b' },sel:function(){ return '#top .spd' },
+  start:function(c){ c.sp0=U.speed; c.pz0=U.paused }, end:function(c){ return U.speed!==c.sp0||U.paused!==c.pz0||imEval().sub!=='1b' }},
+ {k:'pier',pose:'talk',when:function(){ return IM.beat===1&&imEval().sub==='1h' },sel:function(){ return '#map g.wd[data-v="earth"]' },
+  end:function(){ return imEval().sub!=='1h' }},
+ {k:'line',pose:'talk',click:true,when:function(){ var f=imFirst(); return IM.beat===1&&!!f&&U.win===f&&!!document.querySelector('#ovl [data-act="assign"]') },sel:function(){ return '#ovl [data-act="assign"]' },
+  end:function(){ var f=imFirst(); return !f||onLine(G,f).length>0||U.win!==f }},
+ {k:'seam',pose:'smile',when:function(){ var f=imFirst(); return !!f&&IM.beat<3&&onLine(G,f).length>0&&!U.win&&!!document.querySelector('#map .wd[data-p="'+f+'"] text.nm tspan') },sel:function(){ return '#map .wd[data-p="'+imFirst()+'"] text.nm' },
+  end:function(c){ return (AX.winN||0)!==c.w0 }},
+ {k:'fed',pose:'happy',when:function(){ return IM.beat===2&&(G.delivered.food||0)>0&&!!document.querySelector('#res [data-r="food"] em.imgrow') },sel:function(){ return '#res [data-r="food"] em' },
+  end:function(c){ return (AX.winN||0)!==c.w0||imTransit() }},
+ {k:'hull2',pose:'happy',when:function(){ return IM.beat===2&&G.hull2Given===true&&G.ships.length===2&&freeHullAtPier() },sel:function(){ return '#map g.wd[data-v="earth"]' },
+  end:function(c){ return (AX.winN||0)!==c.w0||imTransit() }},
+ {k:'kind_mine',pose:'talk',click:true,when:function(){ return imKindOpen()==='mine' },sel:function(){ return '#ovl .wh small' },end:function(){ return !U.win||imTransit() }},
+ {k:'kind_well',pose:'talk',click:true,when:function(){ return imKindOpen()==='well' },sel:function(){ return '#ovl .wh small' },end:function(){ return !U.win||imTransit() }},
+ {k:'kind_works',pose:'surprised',click:true,when:function(){ return imKindOpen()==='works' },sel:function(){ return '#ovl .wh small' },end:function(){ return !U.win||imTransit() }},
+ {k:'yardtab',pose:'talk',when:function(){ return IM.beat===2&&imEval().sub==='2b'&&!U.win&&!!document.querySelector('#tabs [data-v="yard"]') },sel:function(){ return '#tabs [data-v="yard"]' },
+  end:function(c){ return U.win==='yard'||(AX.winN||0)!==c.w0 }},
+ {k:'yard',pose:'talk',click:true,when:function(){ return U.win==='yard'&&!!document.querySelector('#ovl [data-act="build"]') },sel:function(){ return '#ovl .oc' },
+  text:function(){ var b=document.querySelector('#ovl [data-act="build"]'), m=b&&/(\d+)/.exec(b.innerText); return m?fill(T('ax_x_yard'),{n:m[1]}):T('ax_x_yard0') },   // the one number: read from the BUILD button at that moment
+  end:function(){ return imBuilding()||U.win!=='yard' }},
+ {k:'metal',pose:'talk',when:function(){ return !!document.querySelector('#res [data-r="metal"]') },sel:function(){ return '#res [data-r="metal"]' },
+  end:function(){ return imBuilding() }}
+];
+/* her explanations: the first contact decides; a click-opened thing is said at once, the rest wait EXP_GAP_S since the last one and for the current one to end.
+   After the beats only the metal tile, which the Yard brings, may still be told */
+function expTry(){ if(!axLive()||U.menu) return;
+  if(U.win&&planet(U.win)) AX.everWin=true;
+  var now=Date.now(), showing=AX.cur&&(AX.cur.exp||AX.cur.key==='how');   // a HOW hint is not pushed away by an explanation
+  for(var i=0;i<EXP.length;i++){ var e=EXP[i]; if(AX.heard[e.k]) continue; if(IM.beat>=3&&e.k!=='metal') continue; var ok=false; try{ ok=!!e.when() }catch(x){ ok=false } if(!ok) continue;
+    if(!e.click&&(showing||now-AX.lastExpAt<EXP_GAP_S*1000)) continue;
+    if(!e.click&&U.win&&/^#map/.test(e.sel())) continue;   // a thing on the map is not told while a window lies over it
+    alexSay(e.k,e.text?e.text():T('ax_x_'+e.k),e.pose,1,{exp:true,click:!!e.click,sel:e.sel(),title:T('ax_t_'+e.k),why:T('ax_y_'+e.k),def:e}); return } }
+function alexReplay(){ var L=AX.last; if(!axLive()||!L) return; var d0=EXP.filter(function(e){ return e.k===L.key })[0]||(L.leg&&L.sel?LEG_DEF:null); alexSay('replay:'+L.key,L.text,L.pose,1,{exp:true,replay:true,sel:L.sel,title:L.title,def:d0,holdS:L.leg?legHold(L.text):0}) }
+setInterval(function(){ if(G&&axLive()&&(IM.beat<3||!AX.heard.metal)) expTry() },400);
+function popAlexSaid(){ var h='<div class="menu alxs"><div class="alxh">'+esc(T('u_mAlexSaid'))+'</div>';
+  h+=AX.said2.length?AX.said2.map(function(x){ return '<div class="alxi"><b>'+esc(x.title)+'</b><span>'+esc(x.text)+'</span>'+(x.why?'<span class="why">'+esc(x.why)+'</span>':'')+'</div>' }).join(''):'<div class="alxi"><span>'+esc(T('im_none'))+'</span></div>';
+  return h+'</div>' }
+/* her reactions: read from the state, at most one per frame; the later of two events replaces the earlier */
+function alexWatch(){ if(!axLive()||U.menu) return; var nc=reach(G), ks=Object.keys(G.colonies), lined=ks.filter(function(k){ return onLine(G,k).length }).length, tr=imTransit(), ev=imEval(), bld=imBuilding(), P=AX.prev, key=null;
+  if(!P){ AX.prev={nc:nc,lined:lined,tr:tr,sub:ev.sub,bld:bld,beat:IM.beat}; return }
+  if(IM.beat===1){
+    if(tr&&!P.tr&&nc===0) key='sent'; else if(nc>P.nc) key='founded' }
+  else if(IM.beat===2){
+    if(nc>P.nc&&nc===2){ var kd=planet(ks[ks.length-1]).kind; if(!AX.heard['kind_'+kd]) key='w2_'+(ALEXP['w2_'+kd]?kd:'farm') }   // one line about a world, not two: the kind was explained when its window opened
+    else if(ev.sub==='2f'&&P.sub!=='2f') key='strand';
+    else if(!bld&&P.bld&&IM.sawTrouble) key='built' }
+  if(key) alexSay(key);
+  AX.prev={nc:nc,lined:lined,tr:tr,sub:ev.sub,bld:bld,beat:IM.beat} }
+/* the ladder clock: real seconds, only while the page is seen, no menu and no terminal; a progress or a change of the goal starts it again.
+   Beat 1 keeps the pulse on from the first second (level 1); the HOW line is level 2 */
+function imBase(){ return IM.beat===1?1:0 }
+setInterval(function(){ if(!G||IM.beat>=3||!U.langPicked||U.menu||G.over||document.visibilityState!=='visible') return;
+  var ev=imEval(), rel=ev.win!==undefined&&ev.win!==null&&U.win===ev.win, sig=ev.sub+'|'+(rel?1:0)+'|'+(ev.wait?(halted()?'h':'r'):'');
+  if(sig!==IM.sig){ IM.sig=sig; IM.idle=0; if(IM.level!==imBase()){ IM.level=imBase(); draw() } return }
+  if(ev.wait&&!halted()){ IM.idle=0; if(IM.level!==imBase()){ IM.level=imBase(); draw() } return }   // time is running and there is nothing to press: no hint
+  IM.idle+=0.25; var l=IM.beat===1?(IM.idle>=IM_HOW1_S?2:1):(IM.idle>=LADDER_HOW_S?2:(IM.idle>=LADDER_WHERE_S?1:0));
+  if(l!==IM.level){ IM.level=l; if(l===2&&axLive()&&ev.how) alexSay('how',fill(T(IM.beat===1?'im_how1':'im_how2'),{h:ev.how.charAt(0).toLowerCase()+ev.how.slice(1)}),'talk',ALEX_HOW_X,{force:true}); draw() } },250);
+setInterval(function(){ if(!G||IM.beat>=3||!axLive()||U.menu||document.visibilityState!=='visible'||AX.cur) { AX.quiet=0; return }   // a musing: only while time runs, nothing is to be pressed, and no hint is due
+  var ev=imEval(); if(!(ev.wait&&!halted())||AX.muse>=3||Date.now()-AX.lastExpAt<MUSE_AFTER_EXP_S*1000){ AX.quiet=0; return } AX.quiet+=0.25; if(AX.quiet>=ALEX_MUSE_S){ AX.muse++; alexSay('muse'+AX.muse) } },250);
+setInterval(function(){ if(G&&IM.beat<3) imPlace() },400);
+function imTarget(ev){ if(ev.wait) return IM.beat===1?imSpeedAt():(halted()?'#top .spd':null); return ev.at }
+function imOkBar(){ return Date.now()<IM.okUntil&&IM.okMsg?'<div class="ocard im"><div class="imok"><i>✓</i>'+esc(IM.okMsg)+'</div></div>':'' }
+function imCard(){ var ev=imEval(), now=Date.now(), h='<div class="ocard im" id="imcard"><div class="hd"><span>'+HEXI+esc(T('o_head'))+'</span>'+dotsMark()+'</div>';
+  if(now<IM.okUntil&&IM.okMsg) h+='<div class="imok"><i>✓</i>'+esc(IM.okMsg)+'</div>';
+  h+='<div class="tt">'+(ev.bad?'<span class="imbad">'+esc(ev.bad)+'</span> ':'')+esc(ev.goal)+'</div>';
+  if(IM.level>=2&&!axLive()) h+='<div class="imhow">'+esc(ev.how)+'</div>';
+  return h+'</div>' }
+/* the «…» mark on the objective card: what she said last, again */
+function dotsMark(){ return axLive()&&AX.last?'<em class="imdots" data-act="alexreplay" title="'+attr(T('im_replay'))+'">…</em>':'' }
+function imPlace(){ var R=el('imRing'), ev, tg, sel; if(!R) return;
+  if(!G||IM.beat>=3||IM.level<1||U.menu){ R.style.display='none'; return }
+  ev=imEval(); sel=imTarget(ev); tg=sel?tutTarget({at:sel}):null;
+  if(!tg){ R.style.display='none'; return }
+  var ar=el('app').getBoundingClientRect(), z=appZoom(), r=tg.getBoundingClientRect(), P=6, W=ar.width/z, H=ar.height/z;
+  var x0=Math.max(0,(r.left-ar.left)/z-P), y0=Math.max(0,(r.top-ar.top)/z-P), x1=Math.min(W,(r.right-ar.left)/z+P), y1=Math.min(H,(r.bottom-ar.top)/z+P);
+  var cc=el('imcard'), cov=false;   // a wide window (the Yard) lies over the card: the HOW line is said again under the ring
+  if(IM.level>=2&&cc&&!axLive()){ var cr=cc.getBoundingClientRect(), hit=document.elementFromPoint(cr.left+24,cr.bottom-10); cov=!!hit&&!hit.closest('#cards') }
+  if(cov) R.setAttribute('data-how',ev.how); else R.removeAttribute('data-how');
+  R.style.display='block'; R.style.left=x0+'px'; R.style.top=y0+'px'; R.style.width=(x1-x0)+'px'; R.style.height=(y1-y0)+'px' }
 
 /* ---------- render ---------- */
 function appZoom(){ return +(el('app').dataset.z||1) }
@@ -2047,7 +2201,7 @@ function popNight(){ var known=!!G.night;
     row(esc(T('u_nightKnows')),esc(known?fill(T('u_nightWhen'),{y:G.night,n:nightLeft(G)}):T('u_nightNo')),known?C.red:C.mid,'nightknown')+
     '<p class="nfrom">'+esc(T(known?'u_nightCame':'u_nightFrom'))+'</p></div>' }
 function drawPop(){ var p=U.pop, h='', cls='';
-  if(p==='night'){ h=popNight(); cls='p-night' } else if(p==='adv'){ h=popAdv(); cls='p-adv' } else if(p==='menu'){ h=popMenu(); cls='p-menu' } else if(p&&p.indexOf('pick:')===0){ h=picker(); cls='p-center' } else if(p&&p.indexOf('flow:')===0&&can(p.slice(5))&&RES.indexOf(p.slice(5))>=0){ h=popFlow(p.slice(5)); cls='p-flow f'+RES.indexOf(p.slice(5)) }
+  if(p==='night'){ h=popNight(); cls='p-night' } else if(p==='adv'){ h=popAdv(); cls='p-adv' } else if(p==='menu'){ h=popMenu(); cls='p-menu' } else if(p==='alexsaid'){ h=popAlexSaid(); cls='p-menu p-alex' } else if(p&&p.indexOf('pick:')===0){ h=picker(); cls='p-center' } else if(p&&p.indexOf('flow:')===0&&can(p.slice(5))&&RES.indexOf(p.slice(5))>=0){ h=popFlow(p.slice(5)); cls='p-flow f'+RES.indexOf(p.slice(5)) }
   if(!h) U.pop=null;
   setHTML('pop',h,p); el('pop').className=h?'on '+cls:''
   var nt=p==='night'&&document.querySelector('#top .yr.night'); el('pop').style.left=nt?nt.offsetLeft+'px':'' }   // v5.47: the Night's card hangs under its tile
@@ -2068,7 +2222,7 @@ function draw(){
   if(!G) return;
   if(G.pathStep===undefined) G.pathStep=G.day>0?pathModel().step:1;   // PATH: a run already under way is not shown steps it passed long ago
   voiceWatch(); watchRings(); tutTick();
-  goalSync(); drawTop(); drawRes(); drawTabs(); drawMap(); drawNightFx(); drawEvBar(); drawCards(); drawSide(); drawWin(); drawPop(); drawBig(); focusFix(); flashFix(); pathAnim(); tutPlace(); noteSettle(); giftFlush();
+  goalSync(); drawTop(); drawRes(); drawTabs(); drawMap(); drawNightFx(); drawEvBar(); drawCards(); drawSide(); drawWin(); drawPop(); drawBig(); focusFix(); flashFix(); pathAnim(); axPlace(); noteSettle(); giftFlush();
   var m=el('map'); if(m.pauseAnimations){ if(halted()) m.pauseAnimations(); else m.unpauseAnimations() }
 }
 
@@ -2112,7 +2266,7 @@ function clsSeen(cls){ return cls==='courier'||can('parts') }   // v4.36: a hull
 function stepOrder(pid){ var col=!!G.colonies[pid];
   return PLANETS.filter(function(p){ return secVis(p.sec)&&!(G.ghost&&G.ghost[p.id])&&(!!G.colonies[p.id])===col })
     .sort(function(a,b){ return a.sec-b.sec||a.ang-b.ang }).map(function(p){ return p.id }) }
-function openWorld(pid,focus){ goalPress('p',pid); U.pop=null; U.win=pid; U.scrapArm=null; var f=(focus||'').split(':');
+function openWorld(pid,focus){ AX.winN=(AX.winN||0)+1; goalPress('p',pid); U.pop=null; U.win=pid; U.scrapArm=null; var f=(focus||'').split(':');
   if(f[1]&&(f[0]==='free'||f[0]==='other')) U.addTab=f[0];   // v4.38: the advisor names a hull — open the tab she is on and light her
   U.focus=!focus?null:f[1]?'#'+{free:'ah',other:'ah',oc:'oc',hr:'hr'}[f[0]]+'-'+f[1]:FOCUS[focus];
   if(focus) U.wtab=f[1]?'world':({evac:'world',lift:'world',add:'world',ord:'world',mach:'up'}[focus]||U.wtab) }   // v5.13: the card's tabs
@@ -2233,14 +2387,14 @@ function winWorld(pid){
   if(st==='settling'){ var er=enRoute(G,pid);
     return '<div class="win sm">'+head(esc(pname(pid)),wsub(p,T('u_inTransit')),wmark(p.kind,false,16))+'<div class="bd">'+sec(esc(T('u_settlersWay')))+
       '<div class="trn">'+shipIc(shipClass(er),30)+genB(hullGen(er))+'<b>'+esc(hname(er))+' · '+esc(fill(T('u_peopleN'),{n:num(er.cargo.people||0)}))+'</b><span>'+esc(fill(T('u_landsIn'),{n:er.t}))+'</span></div>'+
-      '<div class="bar"><u style="width:'+Math.round((1-er.t/Math.max(1,er.total))*100)+'%;background:'+C.people+'"></u></div>'+giftBlock(giftFor(G,pid))+'</div>'+nav+'</div>' }
+      '<div class="bar"><u style="width:'+Math.round((1-er.t/Math.max(1,er.total))*100)+'%;background:'+C.people+'"></u></div>'+giftBlock(giftUi(pid))+'</div>'+nav+'</div>' }
   if(!c){
     var hs=assignable(pid), who=hs.filter(function(s){ return s.id===U.who[pid] })[0];
     if(!who&&hs.length){ who=hs.slice().sort(function(a,b){ return (a.reserve?1:0)-(b.reserve?1:0)||foundParty(G,b,pid)-foundParty(G,a,pid)||legDays(G,'earth',pid,a)-legDays(G,'earth',pid,b) })[0]; U.who[pid]=who.id }
     var party=who?foundParty(G,who,pid):0, fuel=sendFuel(p);
     L0+=sec(esc(T('u_world')))+(!can(dep)?'':p.kind==='works'?row(esc(T('u_makes')),esc(T('parts')),C.parts):row(esc(T('u_deposit')),resIc(dep,13)+num(G.reserves[pid]),KCOL[p.kind]));   // a resource the player has not met yet is not shown
     L0+=row(esc(T('u_sector')),esc(lobeTxt(p)));
-    L0+=giftBlock(giftFor(G,pid));   // v5.27: FOUND HERE — what Earth gets when the settlers land
+    L0+=giftBlock(giftUi(pid));   // v5.27: FOUND HERE — what Earth gets when the settlers land
     L0+=sec(esc(T('u_found')))+row(resIc('people',13)+esc(T('u_settlers')),esc(fill(T('u_peopleN'),{n:party})),C.people)+'<div class="lab">'+esc(T('u_whoGoes'))+'</div>';
     if(hs.length) L0+=hs.map(function(s){ return '<button type="button" class="radio'+(who===s?' on':'')+'" data-act="who" data-p="'+pid+'" data-s="'+s.id+'"><i></i>'+shipIc(shipClass(s),26)+genB(hullGen(s))+'<b>'+esc(fill(T('hullNo'),{n:s.id}))+'</b><span>'+(s.reserve?'<em style="color:'+C.ark+';font-style:normal">'+esc(T('u_stReserve'))+'</em> · ':'')+esc(fill(T('u_whoLine'),{c:num(s.cap),n:legDays(G,'earth',pid,s)}))+'</span></button>' }).join('');
     /* v5.30 (Nikita's run 16.11, p.1: «игра не показывает, что если у тебя судна нет, то можно открыть меню yard и там построить судно. А это 73 год уже»):
@@ -2550,7 +2704,7 @@ var HOLD_ACT={
   door:function(){ var r=openDoor(G); act(G,'door',{},r); if(r==='ok'){ U.win=null; SFX.play('crit') } draw() } };
 function holdBtn(label,act,key,ms,kind,icon,dis){ return btn(label,act,{hold:key,ms:ms},'hbtn'+(kind?' '+kind:''),icon,dis) }
 function holdEl(k){ var e=document.querySelector('[data-hold="'+k+'"]'); return e&&e.getClientRects().length&&e.getAttribute('aria-disabled')!=='true'?e:null }
-function holdStart(b,by){ if(HOLD||b.getAttribute('aria-disabled')==='true'||(U.tut&&U.tut.msg)) return false;
+function holdStart(b,by){ if(HOLD||b.getAttribute('aria-disabled')==='true') return false;
   HOLD={k:b.dataset.hold, ms:+b.dataset.ms, t0:performance.now(), by:by}; SFX.play('click'); return true }
 function holdStop(){ if(!HOLD) return; var e=holdEl(HOLD.k); if(e) e.style.removeProperty('--p'); HOLD=null }
 function holdTick(){ if(!HOLD) return; var b=holdEl(HOLD.k); if(!b){ HOLD=null; return }
@@ -2672,7 +2826,8 @@ function popMenu(){
   return '<div class="menu"><button type="button" data-act="sfx">'+ic('speed',15)+esc(T('u_mSound'))+' <b>'+esc(T(SFX.isOn()?'u_on':'u_off'))+'</b></button>'+
     (MUS.has()?'<button type="button" data-act="mus">'+ic('speed',15)+esc(T('u_mMusic'))+' <b>'+esc(T(MUS.isOn()?'u_on':'u_off'))+'</b></button><div class="mcred">'+esc(T('u_musCredit'))+'</div>':'')+
     '<button type="button" data-act="uisize">'+ic('tWorlds',15)+esc(T('u_mSize'))+' <b>'+Math.round(uiScale()*100)+'%</b></button>'+
-    '<button type="button" data-act="help">'+ic('peopleA',15)+esc(T('u_mHelp'))+' <b>'+esc(T(U.tut.help?'u_on':'u_off'))+'</b></button><hr>'+
+    '<button type="button" data-act="help">'+ic('peopleA',15)+esc(T('u_mHelp'))+' <b>'+esc(T(U.tut.help?'u_on':'u_off'))+'</b></button>'+
+    (U.tut.help?'<button type="button" data-act="alexsw">'+ic('peopleA',15)+esc(T('u_mAlex'))+' <b>'+esc(T(AX.on?'u_on':'u_off'))+'</b></button>'+(AX.on?'<button type="button" data-act="pop" data-v="alexsaid">'+ic('peopleA',15)+esc(T('u_mAlexSaid'))+'</button>':''):'')+'<hr>'+
     '<button type="button" data-act="save">'+ic('unloading',15)+esc(T('u_mSave'))+'</button><button type="button" data-act="load">'+ic('loading',15)+esc(T('u_mLoad'))+'</button>'+
     '<button type="button" data-act="export">'+ic('unloading',15)+esc(T('u_mExport'))+'</button>'+
     (textsVisible()?'<button type="button" data-act="texts">'+ic('loading',15)+esc(T('textsReload'))+'</button>':'')+'<hr>'+
@@ -2744,7 +2899,7 @@ function doAct(a,b){
   if(a!=='allhome') U.homeArm=false;
   if(a==='whelp'){ U.help=U.help===v?null:v; SFX.play('tab') }
   else if(a==='x'){ U.scrapArm=null; U.help=null; if(v==='pop') U.pop=null; else if(v==='tab'){ U.tab=null; U.pop=null } else { U.win=null; U.pop=null } SFX.play('tab') }
-  else if(a==='tab'){ goalPress('tab',v); if(v==='path') goalPress('tab','ark'); U.pop=null; U.scrapArm=null; U.help=null; if(v==='worlds'||v==='tech'||v==='fleet'){ U.tab=U.tab===v?null:v; U.win=null; if(v==='tech') U.ttab='over' } else U.win=U.win===v?null:v; SFX.play('tab') }
+  else if(a==='tab'){ AX.winN=(AX.winN||0)+1; goalPress('tab',v); if(v==='path') goalPress('tab','ark'); U.pop=null; U.scrapArm=null; U.help=null; if(v==='worlds'||v==='tech'||v==='fleet'){ U.tab=U.tab===v?null:v; U.win=null; if(v==='tech') U.ttab='over' } else U.win=U.win===v?null:v; SFX.play('tab') }
   else if(a==='toship'){ G.pathShipRead=1; U.win='ark'; SFX.play('tab') }
   else if(a==='topath'){ U.win='path'; SFX.play('tab') }
   else if(a==='totech'){ U.win=null; U.tab='tech'; U.ttab='over'; U.paused=true;   // as a note's way to a side tab: the clock stays stopped
@@ -2793,6 +2948,7 @@ function doAct(a,b){
   else if(a==='kit'){ var kct=kitCost(G.colonies[d.p]||{}).tier; res=orderKit(G,d.p); act(G,'kit',{p:d.p,t:kct},res); okc='ok_kit'; okp={p:pname(d.p),t:roman(kct-1)} }
   else if(a==='ordtake'){ var oi=+d.i, oo=G.orders&&G.orders.offer&&G.orders.offer[oi]; res=orderTake(G,oi); act(G,'orderTake',{i:oi,k:oo&&oo.k},res); okc='ok_orderTake'; okp={t:oo?ordText(oo):''} }   // v5.37
   else if(a==='hubfound'){ var hp=d.p, hs2=shipById(G,U.who[hp]); res=hs2?hubFound(G,hs2.id,hp):'nofree'; act(G,'hubFound',{p:hp,hull:hs2&&hs2.id},res); okc='ok_hubFound'; okp={p:pname(hp)} }   // v5.35 (p.21)
+  else if(a==='send'&&IM.beat===1&&!imOkFarm(d.p)){ toast(esc(T('im_toastFarm')),'warn',3500,false) }   // v5.50: beat 1 sends the only hull to a farm
   else if(a==='send'){ var sp=d.p, ss=shipById(G,U.who[sp]); if(!ss){ res='nofree' } else { var np=foundParty(G,ss,sp), wasRes=ss.reserve; res=colonize(G,ss.id,sp,np,0); if(res==='ok'&&wasRes){ setReserve(G,ss.id,false); resLeft(ss.id) } act(G,'colonize',{p:sp,hull:ss.id,people:np},res); okc='ok_found'; okp={p:pname(sp),n:np} } }
   else if(a==='drive'){ res=startDrive(G); act(G,'drive',{mark:(G.driveLvl||0)+1},res); okc='ok_drive'; okp={} }
   else if(a==='survey'){ goalPress('ring'); var nsec=secName(SECTORS.length), seq0=G.logSeq||0; res=survey(G); act(G,'survey',{sector:SECTORS.length},res); okc='ok_survey'; okp={s:nsec};
@@ -2823,6 +2979,8 @@ function doAct(a,b){
   else if(a==='doorwin'){ U.win='door'; U.tab=null; U.pop=null; SFX.play('tab') }
   else if(a==='uisize'){ uiScaleNext() }   // v5.03: the desk's size; the ≡ list stays open, its number follows
   else if(a==='help'){ if(U.tut.help) tutOff(); else tutOn() }
+  else if(a==='alexreplay'){ alexReplay() }
+  else if(a==='alexsw'){ AX.on=!AX.on; if(!AX.on) alexHide() }
   else if(a==='save'){ U.pop=null; autosave(); saveFile() }
   else if(a==='load'){ U.pop=null; el('loadin').click() }
   else if(a==='loadauto'){ loadAuto(); return }
@@ -2844,7 +3002,6 @@ document.addEventListener('click',function(ev){
   var was=PRESS; if(!was) PRESS=pressMark(ev,t);   // a click made by a click (a save's link) keeps the player's press
   try{ pressed(ev,t) } finally{ PRESS=was } });
 function pressed(ev,t){
-  if(G&&tutClick(ev)) return;
   var hitb=t.closest('button,[data-act],#map .wd');
   if(hitb&&hitb.getAttribute('aria-disabled')==='true'){
     var wp=null; try{ wp=hitb.dataset.whyp?JSON.parse(hitb.dataset.whyp):null }catch(e){}
@@ -2901,11 +3058,11 @@ document.addEventListener('mouseover',function(e){ var g=e.target.closest&&e.tar
 var UI_STEPS=[0.8,0.9,1,1.15,1.3,1.5];
 function uiScale(){ if(U.uiScale===undefined){ U.uiScale=1; try{ var v=+localStorage.getItem('lb.uiScale'); if(UI_STEPS.indexOf(v)>=0) U.uiScale=v }catch(e){} } return U.uiScale }
 function uiScaleNext(){ var i=UI_STEPS.indexOf(uiScale()); U.uiScale=UI_STEPS[(i+1)%UI_STEPS.length];
-  try{ localStorage.setItem('lb.uiScale',String(U.uiScale)) }catch(e){} fit(); if(G){ drawMap(); tutPlace() } return U.uiScale }
+  try{ localStorage.setItem('lb.uiScale',String(U.uiScale)) }catch(e){} fit(); if(G){ drawMap(); axPlace() } return U.uiScale }
 function fit(){ var a=el('app'), w=window.innerWidth, h=window.innerHeight, zmax=Math.min(w/1180,h/700),
   auto=Math.max(Math.min(1,zmax),Math.min(w/1440,h/860)), z=Math.max(0.3,Math.min(zmax,auto*uiScale()));
   a.dataset.z=z; a.style.transform=z!==1?'scale('+z+')':''; a.style.width=(w/z)+'px'; a.style.height=(h/z)+'px'; a.style.setProperty('--ah',(h/z)+'px') }
-window.addEventListener('resize',function(){ fit(); if(G){ drawMap(); tutPlace(); noteSettle() } });
+window.addEventListener('resize',function(){ fit(); if(G){ drawMap(); axPlace(); noteSettle() } });
 
 /* ---------- loop ---------- */
 /* v4.31 (Nikita, 13.10, F-45: '4x too fast'): 1x 1.5 s, 2x 1.0 s, 4x 0.6 s, 10x 0.2 s a year */
@@ -2916,7 +3073,7 @@ function clockOn(from){ if(G) G.clock={from:from,at:new Date().toISOString(),ms:
 function clockTick(dt){ var c=G&&G.clock; if(!c||G.over||document.hidden) return; dt=Math.min(dt,1000); c.ms+=dt;
   if(!halted()){ c.run+=dt; c.sp[U.speed]=(c.sp[U.speed]||0)+dt } }
 /* v5.05: the 3D chart turns its spheres and sends its wave between the years, 20 a second; v5.07: at once when the camera or the chart moved */
-function m3frame(ts){ if(!G) return; if(M3D.moved){ M3D.moved=false; drawMap(); tutPlace(); noteSettle() } if(M3D.dirty||ts-M3D.last>50){ M3D.last=ts; M3D.dirty=false; try{ draw3d(ts) }catch(e){} } }
+function m3frame(ts){ if(!G) return; if(M3D.moved){ M3D.moved=false; drawMap(); axPlace(); noteSettle() } if(M3D.dirty||ts-M3D.last>50){ M3D.last=ts; M3D.dirty=false; try{ draw3d(ts) }catch(e){} } }
 function frame(ts){
   if(!U.last) U.last=ts;
   var dt=ts-U.last; U.last=ts; clockTick(dt); hackCheck(); try{ MUS.tick(ts) }catch(e){} holdTick();
@@ -2941,8 +3098,8 @@ function frame(ts){
   } else U.acc=0;
   requestAnimationFrame(frame);
 }
-/* everything open, no voices, no helper: the scenarios' hook and the menu's Test play */
-function tutMute(){ TUTX.off=true; TUTX.story=false; clearTimeout(NART); var t=U.tut; t.nar=null; t.q=[]; t.msg=null; if(t.lock){ G.safe=false; t.lock=false; tutOpenAll() } t.help=false; draw() }
+/* everything open, no beats, no Alexandra: the scenarios' hook and the menu's Test play */
+function tutMute(){ TUTX.off=true; TUTX.story=false; var t=U.tut; t.q=[]; IM.beat=3; alexHide(); if(t.lock){ G.safe=false; t.lock=false; tutOpenAll() } t.help=false; draw() }
 function start(seed){
   if(!TUTX.hook){ TUTX.off=false; TUTX.story=true }   // a new game: the helper and the voices again (Test play muted only its own run)
   G=newGame(seed||undefined); tutNew();

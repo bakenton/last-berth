@@ -46,7 +46,7 @@ const out=[]; const ok=(n,c,x)=>out.push((c?'PASS ':'FAIL ')+n+(x!==undefined?' 
   for(let i=0;i<120&&await p.evaluate(()=>document.querySelector('#menu .mterm').dataset.n==='0');i++){ await p.keyboard.press('Space'); await p.waitForTimeout(80) }
   ok('the right verb (key 1): the air comes on, the noise drops', await p.evaluate(()=>document.querySelector('#menu .mterm').dataset.n==='1'&&[...document.querySelectorAll('#menu .bl.ok')].some(e=>e._t==='└─ air: clear')));
   await p.keyboard.press('Escape');
-  ok('Esc: the run begins, the menu lifts off', await waitGone(p)&&await p.evaluate(()=>LNU.langPicked&&LNI.tut().msg==='m0'));
+  ok('Esc: the run begins, the menu lifts off', await waitGone(p)&&await p.evaluate(()=>LNU.langPicked&&LNI.tut().beat===1));   // v5.50: beat 1 of the introduction (no first rule)
   ok('the run log has the choice', await p.evaluate(()=>LN.actions.some(a=>a.k==='menu'&&a.d.go==='new')));
   ok('no page errors (menu, terminal)', p.errs.length===0, p.errs.join(' | '));
 
@@ -74,12 +74,12 @@ const out=[]; const ok=(n,c,x)=>out.push((c?'PASS ':'FAIL ')+n+(x!==undefined?' 
   // 5. Test play: everything open, no helper, no terminal
   await p.reload(); await p.waitForTimeout(600);
   await U.tap('#menu [data-m="test"]');
-  ok('Test play: no terminal, the game opens with everything open and no helper', await waitGone(p)&&await p.evaluate(()=>{ const t=LNI.tut(); return !t.lock&&!t.help&&!t.msg&&LN.day===0&&document.querySelectorAll('#tabs [data-act="tab"]').length===6 }));
+  ok('Test play: no terminal, the game opens with everything open and no helper', await waitGone(p)&&await p.evaluate(()=>{ const t=LNI.tut(); return !t.lock&&!t.help&&t.beat===3&&LN.day===0&&document.querySelectorAll('#tabs [data-act="tab"]').length===6 }));
   ok('Test play: the debug panel is open, the DEBUG tab is there (v4.43)', await p.isVisible('#god')&&await p.isVisible('#god-tab'));
   await U.tap('#god [data-g="close"]');
   await U.tap('[data-act="pop"][data-v="menu"]'); await U.tap('#pop [data-act="new"]'); await p.waitForTimeout(200);
   ok('…and the DEBUG tab stays for the next run from ≡', await p.isVisible('#god-tab'));
-  ok('after Test play, a new game from ≡ starts with the helper', await p.evaluate(()=>{ const t=LNI.tut(); return t.help&&t.lock&&t.msg==='m0' }));
+  ok('after Test play, a new game from ≡ starts with the helper', await p.evaluate(()=>{ const t=LNI.tut(); return t.help&&t.lock&&t.beat===1 }));
   ok('no page errors (continue, file, test play)', p.errs.length===0, p.errs.join(' | '));
   await p.close();
 

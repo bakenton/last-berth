@@ -12,11 +12,11 @@ const out=[]; const ok=(n,c,x)=>out.push((c?'PASS ':'FAIL ')+n+(x!==undefined?' 
   const shot=async n=>{ if(SHOTS) await p.screenshot({path:path.join(SHOTS,n+'.png')}) };
   await U.start('en',11); await U.pause(); await p.waitForTimeout(300);   // the scenarios' start mutes the helper; it is turned back on below (help) with its steps passed
   // the helper on, its twelve steps behind: everything open, nothing in the queue
-  await p.evaluate(()=>{ const t=LNU.tut; t.help=true; t.lock=false; t.step=11; t.q=[]; t.msg=null; t.nar=null; ['m18','m28','m19','m7','mH','m27','m20','m21','m22','m24','m23','m13','m25','m26','mX','N03','m12','N07','m17'].forEach(k=>t.seen[k]=1);
-    LN.safe=true; LN.sig={hub:1,ark:1,drive:1}; LNU.paused=true; LNU.notes=[]; LNU.win=null; LNU.tab=null; LNdraw() });
-  const wait=async id=>{ for(let i=0;i<40;i++){ const m=await p.evaluate(()=>{ LNU.notes=[]; LNdraw(); const t=LNI.tut(); return {msg:t.msg,tx:(document.querySelector('#helper .htx')||{}).textContent||''} }); if(m.msg===id) return m; await p.waitForTimeout(120) } return await p.evaluate(()=>({msg:LNI.tut().msg,q:LNU.tut.q.map(x=>x.id)})) };
-  const gotIt=async()=>{ await p.waitForTimeout(350); await U.tap('#helper [data-act="tutok"]').catch(()=>{}); await p.waitForTimeout(200) };
-  const ring=()=>p.evaluate(()=>{ const r=document.getElementById('tutRing'); return !!r&&r.getClientRects().length>0 });
+  await p.evaluate(()=>{ const t=LNU.tut; t.help=true; t.lock=false; t.step=11; t.q=[]; ['m18','m28','m19','m7','mH','m27','m20','m21','m22','m24','m23','m13','m25','m26','mX','N03','m12','N07','m17'].forEach(k=>t.seen[k]=1);
+    LNAX.heard.metal=true; LNAX.cur=null; LN.safe=true; LN.sig={hub:1,ark:1,drive:1}; /* the metal tile's own word is not what this scenario is about */ LNU.paused=true; LNU.notes=[]; LNU.win=null; LNU.tab=null; LNdraw() });
+  const wait=async id=>{ for(let i=0;i<40;i++){ const m=await p.evaluate(()=>{ LNU.notes=[]; LNAX.lastExpAt=0; LNdraw(); return {msg:LNI.tut().line,tx:LNAX.cur?LNAX.cur.text:''} }); if(m.msg===id) return m; await p.waitForTimeout(120) } return await p.evaluate(()=>({msg:LNI.tut().line,q:LNU.tut.q.map(x=>x.id)})) };   // v5.50: the rules are lines of her box (the key of the line she says)
+  const gotIt=async()=>{ await p.waitForTimeout(350); await U.tap('#alex.on').catch(()=>{}); await p.waitForTimeout(200) };   // no GOT IT: a press on her box clears the line
+  const ring=()=>p.evaluate(()=>{ const r=document.getElementById('alexFrame'); return !!r&&r.style.display==='block'&&r.getClientRects().length>0 });   // the calm frame on the thing she names
   // mRare: a rare find's sign on the chart
   const hasSign=await p.evaluate(()=>!!document.querySelector('#map .rsign'));
   let m=await wait('mRare'); await shot('t1-mRare');
@@ -24,7 +24,7 @@ const out=[]; const ok=(n,c,x)=>out.push((c?'PASS ':'FAIL ')+n+(x!==undefined?' 
   await gotIt();
   // mGhost: a worked-out world while a hub can be had
   await p.evaluate(()=>{ LN.driveLvl=1; LN.gen=1; ensureGen(1); const w=PLANETS.filter(q=>q.sec===0&&q.kind!=='works')[0]; LN.ghost[w.id]=LN.day||1; LN.reserves[w.id]=0; (LN.settled=LN.settled||{})[w.id]=1; LNdraw() });
-  m=await wait('mGhost'); await shot('t2-mGhost'); const gd=await p.evaluate(()=>({cap:hubCap(LN),gh:Object.keys(LN.ghost),el:document.querySelectorAll('#map .wd.gh').length,win:LNU.win,tab:LNU.tab,step:LNU.tut.step,help:LNU.tut.help,seen:!!LNU.tut.seen.mGhost,big:LNI.big(),msg:LNU.tut.msg,nar:!!LNU.tut.nar}));
+  m=await wait('mGhost'); await shot('t2-mGhost'); const gd=await p.evaluate(()=>({cap:hubCap(LN),gh:Object.keys(LN.ghost),el:document.querySelectorAll('#map .wd.gh').length,win:LNU.win,tab:LNU.tab,step:LNU.tut.step,help:LNU.tut.help,seen:!!LNU.tut.seen.mGhost,big:LNI.big(),msg:LNI.tut().line}));
   ok('mGhost: a worked-out world — press it to found a hub', m.msg==='mGhost'&&/found a hub/i.test(m.tx||'')&&await ring(), JSON.stringify({m,gd}));
   await gotIt();
   // mOrd: the orders on offer
@@ -44,7 +44,7 @@ const out=[]; const ok=(n,c,x)=>out.push((c?'PASS ':'FAIL ')+n+(x!==undefined?' 
   m=await wait('mDark'); await shot('t5-mDark');
   ok('mDark: the rings go dark — the ring names say when', m.msg==='mDark'&&/go(es)? dark/i.test(m.tx||'')&&await ring(), JSON.stringify(m));
   await gotIt();
-  const again=await p.evaluate(()=>{ for(let i=0;i<5;i++) LNdraw(); return LNI.tut().msg });
+  const again=await p.evaluate(()=>{ for(let i=0;i<5;i++) LNdraw(); return LNI.tut().line });
   ok('each is told once', !again, again);
   ok('no page errors', !p.errs.length, p.errs.join(' | '));
   await b.close();

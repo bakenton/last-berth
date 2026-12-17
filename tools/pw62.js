@@ -75,7 +75,7 @@ const out=[]; const ok=(n,c,x)=>out.push((c?'PASS ':'FAIL ')+n+(x!==undefined?' 
   const q=await UI.newPage(b,{vp:{width:1440,height:900}}); const Q=UI.ui(q);
   await Q.start(null,undefined,{tut:true});
   const mn=await Q.menuNew('en');
-  ok('helper on: a new game from the menu, the first rule waits', mn.gone&&await q.evaluate(()=>LNI.tut().lock&&LNI.tut().msg==='m0'), JSON.stringify(mn));
+  ok('helper on: a new game from the menu, beat 1 of the introduction', mn.gone&&await q.evaluate(()=>LNI.tut().lock&&LNI.tut().beat===1), JSON.stringify(mn));   // v5.50: no first rule — the beats of the introduction
   t=await top(q);
   ok('helper, year 0: the Night is in the top bar, no date', !!t&&t.nd&&t.seen&&t.b==='????'&&/^date unknown$/i.test(t.span)&&!t.wake, JSON.stringify(t));
   const sil=await q.evaluate(()=>{ const e=document.querySelector('#tabs').lastElementChild; const r=e.getBoundingClientRect();
@@ -83,17 +83,18 @@ const out=[]; const ok=(n,c,x)=>out.push((c?'PASS ':'FAIL ')+n+(x!==undefined?' 
   // v5.49 (Nikita 14.12, «path icon almost at start»): with the helper the PATH tab is blank at year 0 — all six slots — and comes with the ring2 step
   ok('helper, year 0: no PATH tab — all six slots blank (v5.49: it comes with the second ring)', sil.tag==='DIV'&&sil.tabs===0&&sil.blank===6&&!(await q.$('#tabs [data-v="path"]')), JSON.stringify(sil));
   await shot('B1-helper-year0',q);
-  await q.evaluate(()=>{ LNU.tut.msg=null; LNU.tut.q=[]; LNdraw() });
+  await q.evaluate(()=>{ LNU.tut.q=[]; LNdraw() });
   await q.keyboard.press('Escape'); await q.waitForTimeout(100);
   // the date comes: the notice, then the Night step — the rule about the cell (m18) speaks of a year that is there now
   // (the steps before it open by their years: the run is moved to year 700 with a full larder)
   await q.evaluate(()=>{ LNU.shiftStop=false; LN.earth.food=1e6; LN.day=700; LNU.tut.q=[]; revealNight(LN); LN.pauseNow=false; LNdraw() });
   ok('helper: the date opens the whole-screen notice at once, the cell already shows the year', await q.evaluate(()=>LNI.big()==='night')&&!(await top(q)).nd);
   await Q.tap('[data-act="nightok"]');
-  let m18=null; const seenB=[]; for(let i=0;i<90&&!m18;i++){ const s=await q.evaluate(()=>{ LNdraw(); return {msg:LNI.tut().msg,nar:LNI.tut().nar,big:LNI.big(),tx:(document.querySelector('#helper .htx')||{}).textContent||''} });
-    if(s.msg&&seenB[seenB.length-1]!==s.msg) seenB.push(s.msg);
-    if(s.msg==='m18'){ m18=s.tx; break }
-    if(s.big||await q.evaluate(()=>!!LNU.pf)) await Q.clear(); else if(s.msg){ await q.waitForTimeout(330); await Q.tap('#helper [data-act="tutok"]').catch(()=>{}) } else if(s.nar) await Q.tap('#voice').catch(()=>{}); else await q.waitForTimeout(150) }
+  // v5.50: the old steps come through her box one line at a time (no GOT IT): the bot clears each line with a press on the box and resets her 10 s gap
+  let m18=null; const seenB=[]; for(let i=0;i<160&&!m18;i++){ const s=await q.evaluate(()=>{ LNdraw(); return {key:LNAX.cur?LNAX.cur.key:null,big:LNI.big(),tx:LNAX.cur?LNAX.cur.text:''} });
+    if(s.key&&seenB[seenB.length-1]!==s.key) seenB.push(s.key);
+    if(s.key==='m18'){ m18=s.tx; break }
+    if(s.big||await q.evaluate(()=>!!LNU.pf)) await Q.clear(); else if(s.key){ await q.waitForTimeout(330); await Q.tap('#alex.on').catch(()=>{}) } else { await q.evaluate(()=>{ LNAX.lastExpAt=0 }); await q.waitForTimeout(150) } }
   ok('helper: m18 points at the cell — v5.41: its year waits behind the door', /behind the door/i.test(m18||''), (m18||'')+' · '+seenB.join(' ')+' · '+JSON.stringify(await q.evaluate(()=>Object.assign({day:LN.day,big:LNI.big(),pf:!!LNU.pf},LNI.tut()))).slice(0,220));
   await shot('B2-helper-m18',q);
   ok('helper: after the Night step the last tab is HYPERION', await q.evaluate(()=>{ const t=document.querySelector('#tabs [data-act="tab"][data-v="path"]'); return !!t&&/^hyperion$/i.test(t.querySelector('span').innerText.trim()) }));

@@ -33,17 +33,15 @@ const WORK=process.env.LB_WORK||require('path').resolve(__dirname,'..','work');
   ok('the dive leads to the terminal', await p.isVisible('#menu .mterm'));
   await tap('#menu [data-m="skip"]'); for(let i=0;i<20&&await p.evaluate(()=>LNU.menu);i++) await p.waitForTimeout(100);
   ok('SKIP: the menu is gone, the run begins', await p.evaluate(()=>!LNU.menu&&LNU.langPicked&&LNI.big()===null&&LNU.lang==='en'));
-  ok('first rule of the helper', await p.isVisible('#helper.on [data-act="tutskip"]'));
-  await tap('#helper [data-act="tutskip"]');
-  ok('helper skipped: everything open', await p.evaluate(()=>!LNI.tut().lock&&!LNI.tut().msg&&document.querySelectorAll('#tabs [data-act="tab"]').length===6));
+  // v5.50: no helper box and no GOT IT — the beats of the introduction: the card, the pulse, Alexandra's line, ONE hull, the clock running
+  const intro=()=>p.evaluate(()=>({beat:LNI.tut().beat,help:LNI.tut().help,lock:LNI.tut().lock,hulls:LN.ships.length,alex:!!document.querySelector('#alex.on .vtx'),ring:getComputedStyle(document.getElementById('imRing')).display,card:(document.querySelector('#imcard .tt')||{}).innerText||'',run:!LNU.paused&&!LNI.halted(),btn:/got it|skip the helper/i.test(document.body.innerText)||!!document.querySelector('#helper')}));
+  { await p.waitForTimeout(700); const a=await intro(); ok('the introduction: beat 1, one hull, the clock runs, her line, the pulse, no GOT IT', a.beat===1&&a.help&&a.lock&&a.hulls===1&&a.alex&&a.ring==='block'&&a.run&&!a.btn&&/Settle a farm/i.test(a.card), JSON.stringify(a)) }
   // фиксированный сид — через меню ≡, как игрок
   await tap('[data-act="pop"][data-v="menu"]'); await p.fill('#seedin','309573272'); await tap('[data-act="new"]');
-  await p.waitForTimeout(200);
-  // v4.41 (Никита 24.10): обучение есть в каждой новой игре; выключенное — только на ту партию
-  ok('the next game starts with the helper again', await p.evaluate(()=>LNI.tut().help&&LNI.tut().lock&&LNI.tut().msg==='m0'&&localStorage.getItem('lb.help')===null));
-  await tap('#helper [data-act="tutskip"]');
-  ok('…and is turned off again for this run', await p.evaluate(()=>!LNI.tut().help&&!LNI.tut().lock&&!LNI.tut().msg));
-  ok('new game started', await day()===0 && await p.evaluate(()=>LNU.paused===true));
+  await p.waitForTimeout(700);
+  // v4.41 (Никита 24.10): обучение есть в каждой новой игре; v5.50: то же — вступление, а не окно помощника
+  { const a=await intro(); ok('the next game starts with the introduction again', a.beat===1&&a.help&&a.lock&&a.hulls===1&&a.alex&&!a.btn&&await p.evaluate(()=>localStorage.getItem('lb.help')===null), JSON.stringify(a)) }
+  ok('new game started', await p.evaluate(()=>LN.day<5&&LN.seed===309573272));
   // 2. поселить ближайшую ферму: клик по миру → окно мира → «Отправить поселенцев»
   // Ближайшая ферма должна быть доступна мыши: в центре её кружка стоит чужой мир (на сиде 309573272 — Solace поверх Brine).
   // Точка клика — первая из проб (центр, края), где элемент под курсором принадлежит этой ферме.
@@ -67,7 +65,9 @@ const WORK=process.env.LB_WORK||require('path').resolve(__dirname,'..','work');
   ok('world window stops the clock — closed to wait', await p.evaluate(()=>!LNU.win));
   const landed=await until(()=>p.evaluate(f=>!!LN.colonies[f],farm),150);
   ok('colony landed', landed, await day());
-  // 4. второе судно на линию: пауза, окно мира, первая свободная строка «Добавить судно» → Назначить на линию
+  // v5.50: one hull — the settlers' hull flies home first; the player waits for it at the pier (the card says so), then puts it on the line
+  ok('the hull comes home', await until(()=>p.evaluate(()=>LN.ships.some(s=>s.mode==='idle'&&s.at==='earth'&&!(s.from&&s.to)&&!s.pend&&!s.job)),150));
+  // 4. судно на линию: пауза, окно мира, первая свободная строка «Добавить судно» → Назначить на линию
   await tap(PAUSE); await clear();
   // окно мира закрыто перед ожиданием (v4.49) — открываем снова; клик мимо окна (на #ovl) закрыл бы открытое
   // v5.05: the 3D chart moves a world when the map box narrows (a side panel) or its people grow — find it again before the click
@@ -76,14 +76,20 @@ const WORK=process.env.LB_WORK||require('path').resolve(__dirname,'..','work');
   await tap('#addblk [data-act="assign"]');
   ok('hull assigned to the line', await p.evaluate(f=>LN.ships.some(s=>s.from===f&&s.mode!=='dead'),farm));
   await p.keyboard.press('Escape');   // окно мира закрывается Escape (крестика нет)
-  // 5. 200 лет на ×4
+  // 5. 120 лет на ×4 (v5.50: было 200 — вступление добавило ожидание судна; сценарий должен укладываться в 165 с)
   const d0=await day();
   await tap(SPD10);
-  const reached=await until(async()=>(await day())>=d0+200||await p.evaluate(()=>!!LN.over),700);   // v4.42: 4× is the top speed — 200 years take ~2 minutes
+  const reached=await until(async()=>(await day())>=d0+120||await p.evaluate(()=>!!LN.over),700);   // v4.42: 4× is the top speed — 200 years take ~2 minutes
   await tap(PAUSE);
   const d1=await day();
-  ok('200 years at x10', reached&&d1-d0>=200, d0+'→'+d1);
+  ok('120 years at x4', reached&&d1-d0>=120, d0+'→'+d1);
   ok('game still running', !(await p.evaluate(()=>LN.over)));
+  // v5.50: the ≡ menu holds Alexandra's switch and her list; Helper OFF opens everything at once (the way a player skips the introduction)
+  await tap('[data-act="pop"][data-v="menu"]');
+  ok('≡ has Alexandra and What Alexandra said', await p.evaluate(()=>/Alexandra/.test(document.getElementById('pop').innerText)&&/What Alexandra said/.test(document.getElementById('pop').innerText)));
+  await tap('#pop [data-act="help"]'); await p.waitForTimeout(150); await p.keyboard.press('Escape'); await p.waitForTimeout(150);
+  if(await p.evaluate(()=>LNU.pop==='menu')) await tap('[data-act="pop"][data-v="menu"]');
+  ok('Helper off: everything open, no Alexandra', await p.evaluate(()=>!LNI.tut().lock&&!LNI.tut().help&&LNI.tut().beat===3&&document.querySelectorAll('#tabs [data-act="tab"]').length===6&&!document.querySelector('#alex.on')));
   // 6. вкладки: Worlds / Earth / Tech / Yard / Fleet / Path — открываются и закрываются (повторный клик)
   const tabs=[['worlds','side'],['earth','ovl'],['tech','side'],['yard','ovl'],['fleet','side'],['path','ovl']];
   for(const [v,where] of tabs){

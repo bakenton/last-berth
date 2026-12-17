@@ -1,5 +1,5 @@
 // pwalx — портреты Александры (решение Никиты 04.11, вариант A; design/ALEXANDRA-FACES.md): картинки вшиты в сборку,
-// аватарка — в помощнике; поза по ключу реплики — в полосе голоса (N-xx) и в строке больших окон (смена N-04);
+// v5.50: аватарка — в рамке Александры (#alex, без кнопки); поза по ключу реплики (N-xx) и в строке больших окон (смена N-04);
 // в полный рост — в конце терминала («I am here. I will translate.») и в финальном окне N-13. Мышью, 1440×900 и 1280×800.
 // Скриншоты — при LB_SHOTS (regress.sh --shots) в work/.run/pwalx-<w>-*.png или в папку PWALX_SHOTS.
 const {chromium}=require(process.env.LB_PLAYWRIGHT||'playwright');
@@ -30,21 +30,21 @@ const terminalDone=async p=>{ for(let i=0;i<200&&await p.evaluate(()=>LNU.menu);
     ok(W+': the line is hers', /alexandra/i.test(her), her);
     await shot('term');
     await terminalDone(p) }
-    // 2. the helper: the bust (a rule has no face)
-    for(let i=0;i<20&&!(await p.isVisible('#helper'));i++) await p.waitForTimeout(150);
-    const hv=await pic(p,'#helper .hav');
-    ok(W+': helper — the bust 72×90', hv&&hv.img&&/\bava\b/.test(hv.cls)&&!/fc-/.test(hv.cls)&&hv.w>=72&&hv.h>=90, JSON.stringify(hv)+' '+JSON.stringify(await p.evaluate(()=>({menu:LNU.menu,tut:LNI.tut(),lang:LNU.langPicked}))));
+    // 2. v5.50: her box (one line, no button): the first line of the introduction carries the portrait — the pose of the line, 80×100
+    for(let i=0;i<30&&!(await p.isVisible('#alex.on'));i++) await p.waitForTimeout(150);
+    const hv=await pic(p,'#alex .hav');
+    ok(W+': her box — the portrait 80×100 with the pose of the line', hv&&hv.img&&/\bfc-talk\b/.test(hv.cls)&&hv.w>=80&&hv.h>=100, JSON.stringify(hv)+' '+JSON.stringify(await p.evaluate(()=>({menu:LNU.menu,tut:LNI.tut(),lang:LNU.langPicked}))));
     await shot('helper');
-    // 3. her voice: the pose by the line's key (the helper's queue is cleared, the story block pushed as the step would)
-    const voice=async(id,par,want)=>{ await p.evaluate(([id,par])=>{ const t=LNU.tut; t.msg=null; t.q=[]; delete t.seen[id]; t.q.push({id:id,p:par}); LNdraw() },[id,par]);
-      for(let i=0;i<20&&!(await p.isVisible('#voice.on'));i++) await p.waitForTimeout(100);
-      await p.waitForTimeout(400); const v=await pic(p,'#voice .hav');
-      ok(W+': voice '+id+' — '+want+' 96×120', v&&v.img&&v.vis&&v.cls.includes('fc-'+want)&&v.w>=96&&v.h>=120, JSON.stringify(v));
-      await shot(id); await U.tap('#voice'); for(let i=0;i<10&&await p.isVisible('#voice.on');i++) await p.waitForTimeout(100) };
-    await voice('N02',{world:'VESTA',n:'40'},'happy');
-    await voice('N05',{ship:'ARGO',n:'12'},'grief');
-    await voice('N12a',{},'talk');
-    await voice('N12c',{},'alarm');
+    // 3. her story lines: the pose by the line's key (the queue is cleared, the story block pushed as the step would; i — the line of the block)
+    const voice=async(id,par,i,want)=>{ await p.evaluate(([id,par,i])=>{ const t=LNU.tut; t.q=[]; LNAX.cur=null; LNAX.lastExpAt=0; delete t.seen[id]; t.q.push({id:id,p:par,i:i}); LNdraw() },[id,par,i]);
+      for(let k=0;k<20&&!(await p.isVisible('#alex.on'));k++) await p.waitForTimeout(100);
+      await p.waitForTimeout(400); const v=await pic(p,'#alex .hav');
+      ok(W+': line '+id+(i?'_'+i:'')+' — '+want+' 80×100', v&&v.img&&v.vis&&v.cls.includes('fc-'+want)&&v.w>=80&&v.h>=100, JSON.stringify(v));
+      await shot(id+i); await U.tap('#alex.on'); for(let k=0;k<10&&await p.isVisible('#alex.on');k++) await p.waitForTimeout(100) };
+    await voice('N10',{world:'VESTA',n:'40'},0,'smile');
+    await voice('N05',{ship:'ARGO',n:'12'},1,'grief');
+    await voice('N12a',{},0,'talk');
+    await voice('N12c',{},0,'alarm');
     await p.close() }
   // 4. the big windows, 1440 and 1280: the shift (N-04), the Night (N-09, the Institute only), the end (N-13)
   for(const vp of [{width:1440,height:900},{width:1280,height:800}]){ const W=vp.width;

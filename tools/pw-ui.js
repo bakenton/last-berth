@@ -74,12 +74,17 @@ function ui(p){
   // язык и новая игра с сидом через меню ≡ (как игрок)
   // v4.36: обучение и нарратив выключены хуком «всё открыто» (LNtut.off): без экрана запуска, голоса и помощника; сценарий обучения — pw41
   // hack:true — взлом Пульта включён и при «всё открыто» (сценарий pw51); без него сценарии взлома не видят
-  const start=async(lang,seed,{tut=false,hack=false}={})=>{ await p.goto(URL()+'/'+p.file); await p.waitForTimeout(300);
+  // v5.50: the real game starts with ONE hull (core K.START_HULLS); the second comes with the first food home (hull2Gift). About seventy
+  // scenarios were written for the classic start with two free hulls at the pier, so by default start() brings the fleet to that start:
+  // the second hull is added the way the core does it (startHull, the crew taken from Earth's people, hull2Given set so the gift is not given again).
+  // {slow:true} leaves the real one-hull start; the scenarios about the start and the introduction (smoke, pw41, pw62, pw85, pw87, pw-tut) use it or the tutorial.
+  const start=async(lang,seed,{tut=false,hack=false,slow=false}={})=>{ await p.goto(URL()+'/'+p.file); await p.waitForTimeout(300);
     if(!tut) await p.evaluate(()=>window.LNtut&&LNtut.off());
     if(hack) await p.evaluate(()=>{ window.LBHACKTEST=true });
     if(lang) await tap('[data-lang]');   // v5.05: English only — the start window has one button; lang is kept for the callers
     if(seed!==undefined){ await tap('[data-act="pop"][data-v="menu"]'); await p.fill('#seedin',String(seed)); await tap('[data-act="new"]') }
-    /* v5.43: no shift window — nothing to switch off */ };
+    /* v5.43: no shift window — nothing to switch off */
+    if(!tut&&!slow) await p.evaluate(()=>{ if(LN.hull2Given!==true&&LN.ships.length<2){ LN.earth.people-=HULLS[0].crew; startHull(LN) } LN.hull2Given=true; LNdraw() }) };
   return {tap,hold,at,closeBig,clear,speed,pause,play,until,years,point,openWorld,closeWin,tab,tabOn,day,start,menuNew,wtab} }
 
 module.exports={newPage,ui,WORK,URL};

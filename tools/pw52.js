@@ -9,14 +9,16 @@ const out=[]; const ok=(n,c,x)=>out.push((c?'PASS ':'FAIL ')+n+(x!==undefined?' 
   const p=await UI.newPage(b,{vp:{width:1440,height:900}}); const U=UI.ui(p);
   await U.start('en',11); await U.clear();
 
-  // 1. a held helper step: Space pins the pause, the clock stays when the step is gone
+  // 1. v5.50: nothing of Alexandra's holds the clock (no step, no button), so Space is a plain toggle even while her line is up
   const r0=await U.day(); await U.play(4); await p.waitForTimeout(1500); const r1=await U.day();
   ok('the clock runs at 4× (control)', r1>r0, r0+' → '+r1);
-  await p.evaluate(()=>{ LNU.tut.msg={id:'m3',p:null,mode:'do',first:false,at:Date.now()}; LNdraw() }); await p.waitForTimeout(200);
+  await p.evaluate(()=>{ LNAX.on=true; LNU.tut.help=true; LNAX.cur=null; LNdraw() });
+  await p.evaluate(()=>{ LNAX.cur={key:'m10',text:'x',pose:'talk',t0:Date.now(),hold:20000,exp:true,sel:null,def:null,w0:0}; LNdraw() }); await p.waitForTimeout(200);
+  ok('while her line is up the clock still runs (she holds nothing)', await p.evaluate(()=>!LNI.halted()));
   await p.keyboard.press('Space'); await p.waitForTimeout(150);
-  await p.evaluate(()=>{ LNU.tut.msg=null; LNdraw() });
   const h0=await U.day(); await p.waitForTimeout(1500); const h1=await U.day();
-  ok('Space under a held helper step pins the pause', h1===h0&&await p.evaluate(()=>LNU.paused), h0+' → '+h1);
+  ok('Space pauses it, as without her', h1===h0&&await p.evaluate(()=>LNU.paused), h0+' → '+h1);
+  await p.evaluate(()=>{ LNAX.cur=null; LNU.tut.help=false; LNdraw() });
 
   // 2. a note's way to a side tab («To Tech») pins the pause
   await U.play(4); await p.waitForTimeout(300);

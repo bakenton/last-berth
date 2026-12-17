@@ -66,7 +66,7 @@ const out=[]; const ok=(n,c,x)=>out.push((c?'PASS ':'FAIL ')+n+(x!==undefined?' 
     await U.tap('#side .wh .xb');
     ok(v+': the cross shuts the panel and its sheet', await p.evaluate(()=>!LNU.tab&&!LNU.help));
   }
-  const freeN=5+(await p.evaluate(w=>(giftFor(LN,w)||{}).dock?1:0,ids.free));   // v5.29: a world with a dock names it in its help
+  const freeN=5+(await p.evaluate(w=>(LN.stats.founded>0&&(giftFor(LN,w)||{}).dock)?1:0,ids.free));   // v5.29: a world with a dock names it in its help; v5.50: not before the first founding (the dock gives no hull then)
   for(const [k,id,n] of [['world',ids.mine,7],['works',ids.works,6],['free',ids.free,freeN]]){   // v5.49: world and works carry the full-line line; v5.27: a free world that has a gift gets a fifth line — «Found here»
     await U.openWorld(id);
     await U.tap('#ovl .wh .qb');

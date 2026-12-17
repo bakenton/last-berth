@@ -134,16 +134,16 @@ const out=[]; const ok=(n,c,x)=>out.push((c?'PASS ':'FAIL ')+n+(x!==undefined?' 
   const q=await UI.newPage(b,{vp:{width:1440,height:900}}); const Q=UI.ui(q);
   await Q.start(null,undefined,{tut:true}); await Q.menuNew('en');
   const tst=()=>q.evaluate(()=>LNI.tut());
-  for(let i=0;i<40&&(await tst()).msg!=='m1';i++){ if(await q.isVisible('#helper [data-act="tutok"]')) await Q.tap('#helper [data-act="tutok"]'); else if(await q.isVisible('#voice')) await Q.tap('#voice'); else await q.waitForTimeout(150) }
-  const farm=await q.evaluate(()=>LNU.tut.farm);
+  await q.waitForTimeout(700);   // v5.50: beat 1 — the card and the pulse on the nearest farm, no first rules
+  const farm=await q.evaluate(()=>PLANETS.filter(w=>w.sec===0&&w.kind==='farm'&&!LN.colonies[w.id]).sort((a,b)=>a.dist-b.dist)[0].id);
   await Q.tap('#map .wd[data-p="'+farm+'"] circle[fill="transparent"]');
-  for(let i=0;i<20&&(await tst()).msg!=='m2';i++) await q.waitForTimeout(100);
+  for(let i=0;i<20&&!(await q.evaluate(f=>LNU.win===f,farm));i++) await q.waitForTimeout(100);
   s=await seen(q);
   const stripD=await q.evaluate(()=>({parts:!!document.querySelector('#res .rc[data-r="parts"]'),fuel:!!document.querySelector('#res .rc[data-r="fuel"]'),open:isOpen(LN,'parts')}));
-  ok('helper, first world: parts are not in the strip yet — FOUND HERE names fuel alone', (await tst()).msg==='m2'&&!stripD.parts&&stripD.fuel&&!stripD.open&&s.rows.length===1&&/^fuel:FUEL \+249$/i.test(s.rows[0])&&s.nchips===0, JSON.stringify({strip:stripD,rows:s.rows,chips:s.nchips}));
+  ok('helper, first world: parts are not in the strip yet — FOUND HERE names fuel alone', (await q.evaluate(f=>LNU.win===f,farm))&&!stripD.parts&&stripD.fuel&&!stripD.open&&s.rows.length===1&&/^fuel:FUEL \+249$/i.test(s.rows[0])&&s.nchips===0, JSON.stringify({strip:stripD,rows:s.rows,chips:s.nchips}));
   await shot(q,'D1-helper-first-world');
-  const hb=await q.evaluate(()=>{ const R=e=>{ const r=e.getBoundingClientRect(); return {y:r.top,b:r.bottom} }; const a=document.querySelector('#ovl [data-act="send"]'), t=document.getElementById('tutRing'); return {send:R(a),ring:t?R(t):null} });
-  ok('the helper still points at SEND SETTLERS under the new section', !!hb.ring&&hb.ring.y<=hb.send.y+2&&hb.ring.b>=hb.send.b-2, JSON.stringify(hb));
+  const hb=await q.evaluate(()=>{ const R=e=>{ const r=e.getBoundingClientRect(); return {y:r.top,b:r.bottom} }; const a=document.querySelector('#ovl [data-act="send"]'), t=document.getElementById('imRing'); return {send:R(a),ring:t&&t.style.display==='block'?R(t):null} });
+  ok('the pulse still points at SEND SETTLERS under the new section', !!hb.ring&&hb.ring.y<=hb.send.y+2&&hb.ring.b>=hb.send.b-2, JSON.stringify(hb));
   await Q.tap('#ovl [data-act="send"]');
   r=await land(q,farm);
   ok('helper, landing: fuel +249, no parts — and parts stay closed', r.down&&r.dParts===0&&!!r.gift&&r.gift.fuel===249&&r.gift.parts===undefined&&Math.abs(r.dFuel-249)<20&&await q.evaluate(()=>LN.earth.parts===0&&!isOpen(LN,'parts')), JSON.stringify(r));

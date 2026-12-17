@@ -29,10 +29,12 @@ const nums=t=>(String(t).match(/[\d][\d\s   ]*(?:\.\d+)?/g)||[]).map(x=>+x.
   await U.start('en',11); await U.pause(); await p.waitForTimeout(300);
   const toast=()=>p.evaluate(()=>(document.getElementById('toasts')||{}).textContent||'');   // textContent: the toasts are hidden while the helper speaks
   const reopen=async pid=>{ await p.evaluate(()=>{ LNU.win=null; LNU.tab=null; LNU.pop=null; LNdraw() }); const r=await U.openWorld(pid); await p.waitForTimeout(250); return r };
-  const helper=()=>p.evaluate(()=>{ const t=LNI.tut(), h=document.querySelector('#helper .htx'), r=document.getElementById('tutRing'); return {msg:t.msg||null,mode:t.mode||null,q:t.q,help:t.help,text:h?h.textContent:'',ring:!!r&&getComputedStyle(r).display!=='none',win:LNU.win,wtab:LNU.wtab} });
+  // v5.50: the helper's rules are lines of Alexandra's box (no GOT IT, no holding): msg — the key of the line she says, ring — the calm frame is on
+  const helper=()=>p.evaluate(()=>{ const t=LNI.tut(), a=LNAX.cur, f=document.getElementById('alexFrame'); return {msg:a?a.key:null,mode:a?'see':null,q:t.q,help:t.help,text:a?a.text:'',ring:!!f&&f.style.display==='block',win:LNU.win,wtab:LNU.wtab} });
   const SAID=[]; const note=h=>{ if(h.msg&&h.text&&!SAID.some(x=>x.id===h.msg)) SAID.push({id:h.msg,text:h.text,win:h.win}) };
-  const waitMsg=async(id,n=30)=>{ let h; for(let i=0;i<n;i++){ h=await helper(); note(h); if(h.msg===id) return h;  if(h.msg&&h.mode==='see') await U.tap('#helper [data-act="tutok"]'); else await p.waitForTimeout(150) } return h };
-  const quiet=async()=>{ for(let i=0;i<40;i++){  const h=await helper(); note(h); if(!h.msg&&!h.q.length){ await p.waitForTimeout(250); const h2=await helper(); if(!h2.msg&&!h2.q.length) return true; continue } if(h.msg&&h.mode==='see') await U.tap('#helper [data-act="tutok"]'); else await p.waitForTimeout(150) } return false };
+  const clearHer=async()=>{ await U.tap('#alex.on').catch(()=>{}); await p.evaluate(()=>{ LNAX.lastExpAt=0 }) };   // a press on her box; her 10 s gap is reset so the scenario does not wait for it
+  const waitMsg=async(id,n=30)=>{ let h; for(let i=0;i<n;i++){ await p.evaluate(()=>{ LNAX.lastExpAt=0 }); h=await helper(); note(h); if(h.msg===id) return h; if(h.msg) await clearHer(); else await p.waitForTimeout(150) } return h };
+  const quiet=async()=>{ for(let i=0;i<40;i++){ await p.evaluate(()=>{ LNAX.lastExpAt=0 }); const h=await helper(); note(h); if(!h.msg&&!h.q.length){ await p.waitForTimeout(250); const h2=await helper(); if(!h2.msg&&!h2.q.length) return true; continue } if(h.msg) await clearHer(); else await p.waitForTimeout(150) } return false };
 
   // ---------- setup: two worlds and a works of ring I, Earth rich ----------
   const A=await p.evaluate(()=>{ LN.safe=true; const d=dockWorld(LN,0), r1=PLANETS.filter(q=>q.sec===0&&q.id!==d);
@@ -220,7 +222,7 @@ const nums=t=>(String(t).match(/[\d][\d\s   ]*(?:\.\d+)?/g)||[]).map(x=>+x.
   await shot(p,'p10-show-opens-upgrade','#ovl .win'); await quiet();   // the helper's own words about an open world card (machines, the hub) — GOT IT
   ok('p.10: SHOW opens that world on UPGRADE, the package card with its gain in sight', !!KG&&pk.win===KG.p&&pk.wtab==='up'&&pk.vis&&nums(pk.gain)[0]>0, JSON.stringify(pk));
   await U.tap('#pkg [data-act="kit"]'); await p.waitForTimeout(350);
-  const ka=await p.evaluate(k=>({kit:!!LN.colonies[k].kit||!!LN.colonies[k].kitShip, msg:LNI.tut().msg, log:LN.log.slice(-3).map(e=>e.code).join(), obj:objectives(LN).now.map(o=>o.code).join(), first:kitFirst(LN)}),KG?KG.p:A.w1);
+  const ka=await p.evaluate(k=>({kit:!!LN.colonies[k].kit||!!LN.colonies[k].kitShip, msg:LNI.tut().line, log:LN.log.slice(-3).map(e=>e.code).join(), obj:objectives(LN).now.map(o=>o.code).join(), first:kitFirst(LN)}),KG?KG.p:A.w1);
   const c2=await card();
   ok('p.10: ORDER by the mouse — the package is ordered, the objective is gone from the list and from the card', ka.kit&&/kit_ordered/.test(ka.log)&&!/o_kit/.test(ka.obj)&&ka.first===null&&!!c2&&!/upgrade package/i.test(c2.tt), JSON.stringify(ka)+' '+JSON.stringify(c2));
   ok('the helper falls quiet (the rules of the open card told, GOT IT)', await quiet());
@@ -236,18 +238,20 @@ const nums=t=>(String(t).match(/[\d][\d\s   ]*(?:\.\d+)?/g)||[]).map(x=>+x.
   await shot(p,'p27-a-refused-for-metal','#ovl .win');
   await U.tap('#'+ob.id+' [data-act="order"]'); await p.waitForTimeout(250);
   const tt=await toast(); const hx=await waitMsg('mX',20); await p.waitForTimeout(350);
-  const ex=await p.evaluate(()=>{ const e=document.getElementById('exblk'), r=e&&e.getBoundingClientRect(), g=document.getElementById('tutRing').getBoundingClientRect(), on=q=>{ const b=document.querySelector(q+' button.on'); return b?b.dataset.v:null }, go=document.querySelector('#exblk [data-act="exgo"]');
+  const openedByHer=await p.evaluate(()=>LNU.win==='earth');   // v5.50: she does not open the window for the player (it would stop the clock); she chooses what is short and the player opens Earth
+  await U.tap('#tabs [data-v="earth"]'); await p.waitForTimeout(450);
+  const ex=await p.evaluate(()=>{ const e=document.getElementById('exblk'), r=e&&e.getBoundingClientRect(), g=document.getElementById('alexFrame').getBoundingClientRect(), on=q=>{ const b=document.querySelector(q+' button.on'); return b?b.dataset.v:null }, go=document.querySelector('#exblk [data-act="exgo"]');
     return {win:LNU.win, vis:!!(r&&r.width>100), lit:!!r&&Math.abs(g.left-r.left)<12&&Math.abs(g.top-r.top)<12, get:on('#exget'), pay:on('#expay'), n:on('#exn'), go:go?go.innerText.replace(/\s+/g,' ').trim():'', off:go?go.getAttribute('aria-disabled'):null, metal:Math.floor(LN.earth.metal)} });
   await shot(p,'p27-b-helper-leads-to-exchange');
   ok('p.27: the refusal is said as before (a toast with the shortfall)', /metal/i.test(tt), tt.slice(-120));
-  ok('p.27: then she opens Earth and lights the exchange — metal chosen, a pair that has plenty, the amount that covers the gap', hx.msg==='mX'&&hx.mode==='see'&&ex.win==='earth'&&ex.vis&&ex.lit&&ex.get==='metal'&&!!ex.pay&&!/metal/.test(ex.pay)&&ex.off!=='true', JSON.stringify(Object.assign({text:hx.text},ex)).slice(0,300));
+  ok('p.27: then she names the exchange; the player opens Earth and finds it outlined — metal chosen, a pair that has plenty, the amount that covers the gap', hx.msg==='mX'&&!openedByHer&&ex.win==='earth'&&ex.vis&&ex.lit&&ex.get==='metal'&&!!ex.pay&&!/metal/.test(ex.pay)&&ex.off!=='true', JSON.stringify(Object.assign({text:hx.text},ex)).slice(0,300));
   ok('p.27: her words name what is short and what is to spare', /^Short of metal, with (rations|fuel|parts) and (rations|fuel|parts) to spare\. The exchange here turns two resources into a third — at a loss, to close a gap\.$/.test(hx.text), hx.text);
-  await U.tap('#helper [data-act="tutok"]'); await p.waitForTimeout(250);
+  await clearHer(); await p.waitForTimeout(250);
   await quiet();   // the first look into Earth's window has its own two words (m7, mH) for a player who never opened it
   await U.tap('#exblk [data-act="exgo"]'); await p.waitForTimeout(300);
-  const ex2=await p.evaluate(()=>({metal:Math.floor(LN.earth.metal), ex:LN.stats.ex||0, msg:LNI.tut().msg, q:LNI.tut().q.join()}));
+  const ex2=await p.evaluate(()=>({metal:Math.floor(LN.earth.metal), ex:LN.stats.ex||0, msg:LNI.tut().line, q:LNI.tut().q.join()}));
   await shot(p,'p27-c-exchanged','#ovl .win');
-  ok('p.27: GOT IT, the exchange button by the mouse — metal is home (+'+ex.n+'), one exchange made, the old hint m26 does not repeat it', ex2.metal===ex.metal+(+ex.n)&&ex2.ex===1&&ex2.msg!=='m26'&&!/m26/.test(ex2.q), JSON.stringify(ex2));
+  ok('p.27: the exchange button by the mouse — metal is home (+'+ex.n+'), one exchange made, the old hint m26 does not repeat it', ex2.metal===ex.metal+(+ex.n)&&ex2.ex===1&&ex2.msg!=='m26'&&!/m26/.test(ex2.q), JSON.stringify(ex2));
   await quiet(); await p.evaluate(()=>{ LN.earth.metal=50; LNU.win=null; LNdraw() }); await reopen(A.w2); await quiet();
   const ob2=await p.evaluate(()=>{ const e=document.querySelector('#ordblk [data-act="order"][data-why="short_metal"]'); return e?e.closest('.oc').id:null });
   if(ob2){ await U.tap('#'+ob2+' [data-act="order"]'); await p.waitForTimeout(600) }
@@ -260,11 +264,11 @@ const nums=t=>(String(t).match(/[\d][\d\s   ]*(?:\.\d+)?/g)||[]).map(x=>+x.
   await q.evaluate(()=>{ LN.safe=true; GOD.maxAll(); LN.earth.food=2000; LNU.hist=[]; LNdraw() }); let early2=null;   // piles of everything but rations; below, the larder is made to fall 25 a year (Earth alone eats less than she grows at the start)
   await Q.tap('[data-act="pop"][data-v="menu"]'); await Q.tap('[data-act="help"]'); await q.keyboard.press('Escape'); await q.waitForTimeout(300);
   let hq=null; await Q.play(4);
-  for(let i=0;i<120;i++){ hq=await q.evaluate(()=>{ const nf=(LN.need||earthNeed(LN)).food; LN.earth.food=LN.day<12?2000-60*LN.day:Math.max(nf*20,nf*90-nf*2*(LN.day-12)); const t=LNI.tut(), h=document.querySelector('#helper .htx'); return {msg:t.msg||null,mode:t.mode,text:h?h.textContent:'',win:LNU.win,day:LN.day,food:Math.floor(LN.earth.food),eats:+((LN.need||{}).food||0).toFixed(1),big:LNI.big()} });
+  for(let i=0;i<120;i++){ hq=await q.evaluate(()=>{ const nf=(LN.need||earthNeed(LN)).food; LN.earth.food=LN.day<12?2000-60*LN.day:Math.max(nf*20,nf*90-nf*2*(LN.day-12)); const t=LNI.tut(), h=LNAX.cur; LNAX.lastExpAt=0; return {msg:h?h.key:null,mode:'see',text:h?h.text:'',win:LNU.win,day:LN.day,food:Math.floor(LN.earth.food),eats:+((LN.need||{}).food||0).toFixed(1),big:LNI.big()} });
     if(hq.msg==='mX'&&hq.day<12&&!early2) early2=hq;
-    if(hq.msg==='mX'||hq.day>120) break; if(hq.big) await Q.clear(); else if(hq.msg&&hq.mode==='see') await Q.tap('#helper [data-act="tutok"]'); else { if(await q.evaluate(()=>LNU.paused)) await Q.play(4); await q.waitForTimeout(250) } }
+    if(hq.msg==='mX'||hq.day>120) break; if(hq.big) await Q.clear(); else if(hq.msg&&hq.msg!=='mX') await Q.tap('#alex.on'); else { if(await q.evaluate(()=>LNU.paused)) await Q.play(4); await q.waitForTimeout(250) } }
   await q.waitForTimeout(350); await shot(q,'p27-d-stock-runs-out');
-  ok('p.27: Earth\'s rations run out (under a hundred years left) with metal, fuel and parts piled up — she leads to the exchange by herself', !early2&&hq.msg==='mX'&&hq.win==='earth'&&hq.day>=12&&hq.food>0&&hq.food<hq.eats*100&&/^Short of rations, with (metal|fuel|parts) and (metal|fuel|parts) to spare\./.test(hq.text), JSON.stringify(hq));
+  ok('p.27: Earth\'s rations run out (under a hundred years left) with metal, fuel and parts piled up — she names the exchange by herself (and does not open Earth)', !early2&&hq.msg==='mX'&&hq.win!=='earth'&&hq.day>=12&&hq.food>0&&hq.food<hq.eats*100&&/^Short of rations, with (metal|fuel|parts) and (metal|fuel|parts) to spare\./.test(hq.text), JSON.stringify(hq));
   ok('p.27: not on the bend of one big spend — the larder fell 60 a year for twelve years and still held centuries of Earth\'s own eating: she kept silent (reviewer v5.31)', !early2, JSON.stringify(early2));
   ok('no page errors (second page)', q.errs.length===0, q.errs.join(' | '));
   await q.close();

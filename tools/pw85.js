@@ -30,25 +30,25 @@ async function run(b,vp){
   await Q.start(null,undefined,{tut:true}); await Q.menuNew('en'); await q.waitForTimeout(600);
   let t=await tabs(q);
   ok('1: helper on, year 0 — six blank slots, no PATH tab, one ring on the chart', !t.path&&t.n===0&&t.blank===6&&t.vis===1&&t.rings===2, JSON.stringify(t));
-  await q.evaluate(()=>{ LNU.tut.msg=null; LNU.tut.q=[]; LNdraw() }); await q.screenshot({path:path.join(SHOTS,'1-helper-year0-no-path.png')});
+  await q.evaluate(()=>{ LNU.tut.q=[]; LNdraw() }); await q.screenshot({path:path.join(SHOTS,'1-helper-year0-no-path.png')});
   await q.evaluate(()=>{ LNU.shiftStop=false; LN.earth.food=1e6; LN.day=700; LNU.tut.q=[]; LN.pauseNow=false; LNdraw() });
   let gotPath=false, pathAt=null, early=false;
-  for(let i=0;i<160;i++){ const s=await q.evaluate(()=>{ LNdraw(); return {tut:LNI.tut(),big:LNI.big(),path:!!document.querySelector('#tabs [data-v="path"]'),tx:(document.querySelector('#helper .htx')||{}).textContent||''} });
-    if(s.tut.msg==='mPath'&&!s.tut.open.includes('ring2')) early=true;
-    if(s.tut.msg==='mPath'){ gotPath=true; pathAt=s.tx; break }
+  for(let i=0;i<160;i++){ const s=await q.evaluate(()=>{ LNdraw(); return {tut:LNI.tut(),big:LNI.big(),path:!!document.querySelector('#tabs [data-v="path"]'),tx:LNAX.cur?LNAX.cur.text:''} });   // v5.50: the old rules are lines of her box (tut.line is the key of the one she is saying)
+    if(s.tut.line==='mPath'&&!s.tut.open.includes('ring2')) early=true;
+    if(s.tut.line==='mPath'){ gotPath=true; pathAt=s.tx; break }
     if(!s.tut.open.includes('ring2')&&s.path){ pathAt='EARLY'; break }
-    if(s.big) await Q.clear(); else if(s.tut.msg){ await q.waitForTimeout(330); await Q.tap('#helper [data-act="tutok"]').catch(()=>{}) } else if(s.tut.nar) await Q.tap('#voice').catch(()=>{}); else await q.waitForTimeout(150) }
+    if(s.big) await Q.clear(); else if(s.tut.line){ await q.waitForTimeout(330); await Q.tap('#alex.on').catch(()=>{}) } else { await q.evaluate(()=>{ LNAX.lastExpAt=0 }); await q.waitForTimeout(150) } }   // she speaks once in 10 s: the bot resets that gap and clears each line with a press on her box
   t=await tabs(q);
   ok('1: the helper reached its ring2 step — the PATH tab is there and the helper points at it (mPath)', gotPath&&t.path&&t.vis>=2, JSON.stringify([t,pathAt]));
   ok('1: nothing pointed the player at the PATH tab before it stood there', !early&&pathAt!=='EARLY', pathAt);
   await q.screenshot({path:path.join(SHOTS,'2-helper-ring2-path-tab.png')});
-  await Q.tap('#helper [data-act="tutok"]').catch(()=>{}); await q.waitForTimeout(400);
-  for(let i=0;i<6;i++){ const s=await q.evaluate(()=>({tut:LNI.tut(),big:LNI.big()})); if(!s.tut.msg&&!s.tut.nar&&!s.tut.q.length&&!s.big) break;
-    if(s.big) await Q.clear(); else if(s.tut.msg) await Q.tap('#helper [data-act="tutok"]').catch(()=>{}); else if(s.tut.nar) await Q.tap('#voice').catch(()=>{}); await q.waitForTimeout(400) }
+  await Q.tap('#alex.on').catch(()=>{}); await q.waitForTimeout(400);
+  for(let i=0;i<6;i++){ const s=await q.evaluate(()=>({tut:LNI.tut(),big:LNI.big()})); if(!s.tut.line&&!s.tut.q.length&&!s.big) break;
+    if(s.big) await Q.clear(); else if(s.tut.line) await Q.tap('#alex.on').catch(()=>{}); await q.waitForTimeout(400) }
   await Q.clear(); await q.waitForTimeout(300);
-  const pre=await q.evaluate(()=>({win:LNU.win,tab:LNU.tab,big:LNI.big(),msg:LNI.tut().msg,top:(()=>{ const e=document.querySelector('#tabs [data-v="path"]'); const r=e.getBoundingClientRect(); const t=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2); return t?(t.id||t.className||t.tagName):null })()}));
+  const pre=await q.evaluate(()=>({win:LNU.win,tab:LNU.tab,big:LNI.big(),msg:LNI.tut().line,top:(()=>{ const e=document.querySelector('#tabs [data-v="path"]'); const r=e.getBoundingClientRect(); const t=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2); return t?(t.id||t.className||t.tagName):null })()}));
   await Q.tap('#tabs [data-act="tab"][data-v="path"]'); await q.waitForTimeout(700);
-  ok('1: a real click on it opens the path screen', await q.evaluate(()=>LNU.win==='path'&&!!document.querySelector('#ovl .win.path')), JSON.stringify([pre,await q.evaluate(()=>({win:LNU.win,msg:LNI.tut().msg,big:LNI.big()}))]));
+  ok('1: a real click on it opens the path screen', await q.evaluate(()=>LNU.win==='path'&&!!document.querySelector('#ovl .win.path')), JSON.stringify([pre,await q.evaluate(()=>({win:LNU.win,msg:LNI.tut().line,big:LNI.big()}))]));
   await q.screenshot({path:path.join(SHOTS,'3-path-screen.png')});
   await q.close();
   // ---- 2 helper skipped: everything open, both rings on the chart from year 0 — the tab with the others
