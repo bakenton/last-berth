@@ -649,7 +649,7 @@ button.yr:hover,button.yr.on{border-color:var(--ln);background:var(--pan)}
 #alexFrame{position:absolute;z-index:18;border:1px solid rgba(255,210,63,.8);pointer-events:none;display:none}
 #alex.right{left:800px}#alex.exp .vbar{display:none}
 .ocard .imdots{cursor:pointer;color:var(--mid);font-style:normal;letter-spacing:.2em;padding:0 4px}.ocard .imdots:hover{color:var(--ppl)}
-#pop.p-alex{width:420px;max-height:70vh;overflow:auto}.alxs .alxh{font:600 10px var(--h);letter-spacing:.18em;text-transform:uppercase;color:var(--ppl);padding:6px 4px 8px}
+#pop.p-alex{width:420px}.menu.alxs{max-height:70vh;overflow-y:auto}.alxs .alxh{font:600 10px var(--h);letter-spacing:.18em;text-transform:uppercase;color:var(--ppl);padding:6px 4px 8px}
 .alxi{display:block;padding:7px 4px;border-top:1px solid var(--ln)}.alxi b{display:block;font:600 11px var(--h);letter-spacing:.1em;text-transform:uppercase}.alxi span{display:block;font:400 13px var(--h);color:var(--mid);line-height:1.35;margin-top:2px}
 .alxi .why{color:var(--ink)!important;opacity:.7}
 /* Alexandra: web/alexandra (tools/art-embed.py) */
@@ -5716,7 +5716,7 @@ function alexPlace(){ var e=el('alex'); if(!e||!AX.cur) return; alexFrame(); var
 function axPlace(){ imPlace(); alexFrame() }
 document.addEventListener('click',function(ev){ var t=ev.target; if(t&&t.closest&&t.closest('#alex')){ ev.stopPropagation(); alexHide() } },true);
 /* an explanation clears on the action it talks about (its end()), on a click on her box, or after its time; an unrelated click does not clear it */
-setInterval(function(){ var c=AX.cur, e=el('alex'); if(!e) return; if(!c){ if(e.className) alexDraw(); if(G&&U.tut.q.length) tutNext(); return }   // the next of the queue (its 10 s gap, a stopped clock draws nothing) is said from here too
+setInterval(function(){ var c=AX.cur, e=el('alex'); if(!e) return; if(!c){ if(e.className) alexDraw(); if(G&&IM.beat>=3&&axLive()&&!modal()){ tutLog(); tutJit(); tutNext() } return }   // a stopped clock draws nothing: what waits to be pushed or said (the 10 s gap, the next of a window's lines) is looked at from here too
   var age=Date.now()-c.t0;
   if(c.exp&&c.def&&c.def.end&&age>600){ var done=false; try{ done=!!c.def.end(c) }catch(x){} if(done){ alexHide(); return } }
   if(age>=c.hold){ alexHide(); return } e.classList.toggle('out',age>c.hold-600); alexPlace() },200);

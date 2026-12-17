@@ -2090,7 +2090,7 @@ function alexPlace(){ var e=el('alex'); if(!e||!AX.cur) return; alexFrame(); var
 function axPlace(){ imPlace(); alexFrame() }
 document.addEventListener('click',function(ev){ var t=ev.target; if(t&&t.closest&&t.closest('#alex')){ ev.stopPropagation(); alexHide() } },true);
 /* an explanation clears on the action it talks about (its end()), on a click on her box, or after its time; an unrelated click does not clear it */
-setInterval(function(){ var c=AX.cur, e=el('alex'); if(!e) return; if(!c){ if(e.className) alexDraw(); if(G&&U.tut.q.length) tutNext(); return }   // the next of the queue (its 10 s gap, a stopped clock draws nothing) is said from here too
+setInterval(function(){ var c=AX.cur, e=el('alex'); if(!e) return; if(!c){ if(e.className) alexDraw(); if(G&&IM.beat>=3&&axLive()&&!modal()){ tutLog(); tutJit(); tutNext() } return }   // a stopped clock draws nothing: what waits to be pushed or said (the 10 s gap, the next of a window's lines) is looked at from here too
   var age=Date.now()-c.t0;
   if(c.exp&&c.def&&c.def.end&&age>600){ var done=false; try{ done=!!c.def.end(c) }catch(x){} if(done){ alexHide(); return } }
   if(age>=c.hold){ alexHide(); return } e.classList.toggle('out',age>c.hold-600); alexPlace() },200);

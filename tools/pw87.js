@@ -42,7 +42,16 @@ const ok=(c,m)=>{ if(c){ pass++; console.log('PASS '+m) } else { fail++; console
  const ships=()=>p.evaluate(()=>LN.ships.filter(s=>s.mode!=='dead').length);
  const farmId=()=>p.evaluate(()=>{ const f=PLANETS.filter(q=>q.sec===0&&q.kind==='farm'&&!LN.colonies[q.id]).sort((a,b)=>a.dist-b.dist)[0]; return f?f.id:null });
 
- await newGame('?ladder=fast');
+ // ---- a long list in the ≡ menu scrolls inside its own box (a scroll area on the pop itself painted a white block over the map); ONLY_LIST=1 runs just this
+ const longListBlock=async()=>{
+ await newGame('?ladder=fast'); await wait(500);
+ { await p.evaluate(()=>{ for(let i=0;i<14;i++) LNAX.said2.push({k:'x'+i,title:'Title '+i,text:'A long line of hers, number '+i+', that wraps onto a second line in the list for this test.',why:'Why sentence '+i+'.'}) });
+   await tap('#top [data-act="pop"][data-v="menu"]'); await tap('#pop [data-act="pop"][data-v="alexsaid"]'); await wait(400);
+   const g=await p.evaluate(()=>{ const pop=document.getElementById('pop'), m=pop.querySelector('.alxs'), pr=pop.getBoundingClientRect(), mr=m.getBoundingClientRect(); return {popOv:getComputedStyle(pop).overflowY,menuOv:getComputedStyle(m).overflowY,popH:pr.height,menuH:mr.height,scroll:m.scrollHeight>m.clientHeight,inside:mr.bottom<=pr.bottom+1&&pr.bottom<=innerHeight} });
+   ok(g.popOv!=='auto'&&g.menuOv==='auto'&&g.scroll&&g.inside&&Math.abs(g.popH-g.menuH)<2,'a long list scrolls inside its own box and the pop is as high as the box: '+JSON.stringify(g)); await shot3('11-long-list'); await tap('#top [data-act="pop"][data-v="menu"]'); }
+   const under=await p.evaluate(()=>{ const pop=document.getElementById('pop').getBoundingClientRect(); return [...document.elementsFromPoint((pop.left+pop.right)/2,Math.min(innerHeight-40,pop.bottom+80))].map(e=>e.tagName+'#'+e.id+'.'+String(e.className&&e.className.baseVal!==undefined?e.className.baseVal:e.className)+' '+getComputedStyle(e).backgroundColor).slice(0,6) }); console.log('   under the list:',JSON.stringify(under)); };
+ if(process.env.ONLY_LIST){ await newGame('?ladder=fast'); await wait(500); await longListBlock(); console.log(pass+'/'+(pass+fail)); await b.close(); return }
+ await newGame('?ladder=fast'); const tNew=Date.now();
  await p.evaluate(()=>{ window.__w={n:0,bad:[]}; setInterval(()=>{ window.__w.n++; const k=LNI.big(), h=!!document.querySelector('#helper.on'), v=!!document.querySelector('#voice.on'), m=LNU.menu, g=!!document.querySelector('#tutL.on'); if(k||h||v||m||g) window.__w.bad.push({k,h,v,m,g,day:LN.day}); const A=document.querySelector('#alex.on'); const gi=/got it|skip the helper/i.test(document.body.innerText)||!!document.querySelector('#helper,#tutL,#tutRing'); if(gi){ window.__w.gi=(window.__w.gi||0)+1 } if(A&&LNAX.cur&&!LNU.win&&!LNU.tab&&!LNU.pop&&!LNU.paused&&!LNU.menu&&LNI.halted()){ window.__w.haltAx=(window.__w.haltAx||0)+1 } const W=window.__w; W.alexN=W.alexN||0; W.multi=W.multi||0; W.ovCard=W.ovCard||0; W.ovSpd=W.ovSpd||0; W.ovRing=W.ovRing||0; W.btn=W.btn||0; if(document.querySelectorAll('#alex .vtx').length>1) W.multi++; const cc=window.LNAX&&LNAX.cur; W.frameSel=W.frameSel||{}; W.fbad=W.fbad||{}; if(A&&cc&&cc.exp&&!/^replay/.test(cc.key)&&cc.sel){ const F=document.getElementById('alexFrame'), T=document.querySelector(cc.sel); if(F&&F.style.display==='block'&&T){ const f=F.getBoundingClientRect(), r=T.getBoundingClientRect(), a=A.getBoundingClientRect(); const cx=r.left+r.width/2, cy=r.top+r.height/2; const ok1=cx>=f.left&&cx<=f.right&&cy>=f.top&&cy<=f.bottom&&f.left>=0&&f.top>=0&&f.right<=innerWidth&&f.bottom<=innerHeight; const ov=a.left<f.right-4&&f.left+4<a.right&&a.top<f.bottom-4&&f.top+4<a.bottom; if(ok1&&!ov) W.frameSel[cc.sel]=true; else W.fbad[cc.key]=(W.fbad[cc.key]||0)+1 } else W.fbad[cc.key]=(W.fbad[cc.key]||0)+1 }
  W.ovFrame=W.ovFrame||0; W.ovWin=W.ovWin||0; W.expN=W.expN||0; if(A&&A.classList.contains('exp')) W.expN++; if(A){ const F=document.getElementById('alexFrame'); const a0=A.getBoundingClientRect(); if(F&&F.style.display==='block'){ const f=F.getBoundingClientRect(); if(a0.left<f.right&&f.left<a0.right&&a0.top<f.bottom&&f.top<a0.bottom) W.ovFrame++ } const wn=document.querySelector('#ovl .win'); if(wn&&wn.getClientRects().length){ const w2=wn.getBoundingClientRect(); if(a0.left<w2.right-6&&w2.left+6<a0.right&&a0.top<w2.bottom-6&&w2.top+6<a0.bottom) W.ovWin++ } }
  if(A){ W.alexN++; if(A.querySelector('button,[data-act],a')) W.btn++; const a=A.getBoundingClientRect(); const hit=(e)=>{ if(!e) return false; const r=e.getBoundingClientRect(); return r.width>0&&a.left<r.right&&r.left<a.right&&a.top<r.bottom&&r.top<a.bottom }; if(hit(document.querySelector('#imcard'))||hit(document.querySelector('#cards .ocard'))) W.ovCard++; if(hit(document.querySelector('#top .spd'))) W.ovSpd++; const R=document.getElementById('imRing'); if(R&&R.style.display==='block'&&hit(R)) W.ovRing++ } },100) });
@@ -66,8 +75,8 @@ const ok=(c,m)=>{ if(c){ pass++; console.log('PASS '+m) } else { fail++; console
  ok(await p.evaluate(()=>{ const a=document.getElementById('alex').getBoundingClientRect(); const e=document.elementFromPoint(300,420); const f=document.elementFromPoint(a.left+a.width/2,a.top+a.height/2); return !(e&&e.closest('#alex'))&&!!(f&&f.closest('#alex')) }),'the map beside her takes clicks; only her own rectangle is hers');
  await shot3('1-alexandra-opening');
  await p.evaluate(()=>{ LNU.speed=2 });
- { const ac=await center('#alex'); await p.mouse.click(ac.x,ac.y); await wait(300); ok(await p.evaluate(()=>!document.querySelector('#alex.on')),'a click on her closes her line'); }
- ok(!/Press the world/i.test(await how()),'HOW line not shown yet');
+ { const ac=await center('#alex'); await p.mouse.click(ac.x,ac.y); await wait(300); ok(await p.evaluate(()=>!(LNAX.cur&&LNAX.cur.key==='rations')),'a click on her closes her line (the rations line is gone; a later explanation may come at its own time)'); }
+ ok(Date.now()-tNew>4000||!/Press the world/i.test(await how()),'HOW line not shown yet (checked while it is younger than the fast ladder\'s 5 s; screenshots slow the run down)');
  await wait(5600); ok(/Here is how: press the world, then SEND/i.test(await how()),'HOW arrives as her line after the beat-1 delay (fast: 5 s): '+(await alexTxt())); ok(!/Press the world, then SEND\./.test(await card()),'no small HOW text under the card while she is on');
  await shot3('2-how-as-her-line');
  await shot('1b-how-line');
@@ -286,9 +295,9 @@ const ok=(c,m)=>{ if(c){ pass++; console.log('PASS '+m) } else { fail++; console
    ok(await p.evaluate(()=>!document.querySelector('#helper')&&!/got it/i.test(document.body.innerText)),'no GOT IT anywhere after the beats either');
    // a story block says its lines one after another: N05 is two lines
    await bigs(); await p.evaluate(()=>{ LNAX.cur=null; LNAX.lastExpAt=0; LNU.tut.q=[]; delete LNU.tut.seen.N05; });
-   await p.evaluate(()=>{ log(LN,'ship_written_off',{n:LN.ships[0].id,c:3}); }); await wait(1200);
+   await p.evaluate(()=>{ log(LN,'ship_written_off',{n:LN.ships[0].id,c:3}); }); for(let i=0;i<24&&!(await p.evaluate(()=>LNAX.log.some(l=>l.key==='N05')));i++) await wait(250);
    const n5=await p.evaluate(()=>LNAX.log.filter(l=>/^N05/.test(l.key)).map(l=>l.key)); console.log('   N05 lines:',n5.join(','));
-   ok(n5[0]==='N05',"a story block starts with its first line"); await p.evaluate(()=>{ LNAX.lastExpAt=0 }); const ac2=await center('#alex.on'); if(ac2){ await p.mouse.click(ac2.x,ac2.y); await wait(300) } await p.evaluate(()=>{ LNAX.lastExpAt=0 }); await wait(1200);
+   ok(n5[0]==='N05',"a story block starts with its first line"); await p.evaluate(()=>{ LNAX.lastExpAt=0 }); const ac2=await center('#alex.on'); if(ac2){ await p.mouse.click(ac2.x,ac2.y); await wait(300) } for(let i=0;i<24&&!(await p.evaluate(()=>LNAX.log.some(l=>l.key==='N05_1')));i++){ await p.evaluate(()=>{ LNAX.lastExpAt=0 }); await wait(250) }
    ok(await p.evaluate(()=>LNAX.log.some(l=>l.key==='N05_1')),'…and the second line comes when the first is cleared'); }
 
  // ---- save and reload: the switch and the list of heard explanations are kept; a run saved in the beats goes on in them
@@ -315,6 +324,8 @@ const ok=(c,m)=>{ if(c){ pass++; console.log('PASS '+m) } else { fail++; console
  await p.goto(FILE); await wait(400); await p.evaluate(()=>LNtut.off()); await wait(300);
  ok(await p.evaluate(()=>LN.ships.length===1&&!LNI.tut().lock&&LNIM.beat===3&&LN.hull2Given===false&&document.querySelectorAll('#tabs [data-act="tab"]').length===6),'the scenarios\' hook: one hull (the real start), everything open, beat over');
  await shot('14-helper-skipped');
+
+ await longListBlock();
 
  // ---- 1280×800: the same first beat on a smaller desk — her box is clear of the card, the time controls and the pulse; the outlines are on screen
  { await p.setViewportSize({width:1280,height:800}); await newGame('?ladder=fast'); await wait(900);
