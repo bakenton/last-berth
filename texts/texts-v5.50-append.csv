@@ -1,0 +1,136 @@
+LOG,hull_gift,A second hull is at the pier.,,"v5.50 intro v2: objective lines, Alexandra",live,new
+UI,im_bad_rations,Rations run out in {y}.,,"v5.50 intro v2: objective lines, Alexandra",live,new
+UI,im_g_farm,Settle a farm.,,"v5.50 intro v2: objective lines, Alexandra",live,new
+UI,im_h_send,Press SEND.,,"v5.50 intro v2: objective lines, Alexandra",live,new
+UI,im_h_worldSend,"Press the world, then SEND.",,"v5.50 intro v2: objective lines, Alexandra",live,new
+UI,im_g_sail,Settlers are sailing.,,"v5.50 intro v2: objective lines, Alexandra",live,new
+UI,im_h_time,Press 4× to move time.,,"v5.50 intro v2: objective lines, Alexandra",live,new
+UI,im_g_homing1,Farm founded. Its hull flies home.,,"v5.50 intro v2: objective lines, Alexandra",live,new
+UI,im_g_haul,Farm founded. Haul its food home.,,"v5.50 intro v2: objective lines, Alexandra",live,new
+UI,im_h_assignHull,Press ASSIGN on the hull.,,"v5.50 intro v2: objective lines, Alexandra",live,new
+UI,im_h_farmAssign,"Press the farm, then ASSIGN the hull.",,"v5.50 intro v2: objective lines, Alexandra",live,new
+UI,im_g_food,First food is on its way.,,"v5.50 intro v2: objective lines, Alexandra",live,new
+UI,im_g_building,A hull is being built.,,"v5.50 intro v2: objective lines, Alexandra",live,new
+UI,im_g_homing2,A hull is flying home.,,"v5.50 intro v2: objective lines, Alexandra",live,new
+UI,im_bad_nohull,{w} has no hull.,,"v5.50 intro v2: objective lines, Alexandra",live,new
+UI,im_g_putLine,Put a hull on its line.,,"v5.50 intro v2: objective lines, Alexandra",live,new
+UI,im_g_putBuilt,Hull built. Put it on a line.,,"v5.50 intro v2: objective lines, Alexandra",live,new
+UI,im_h_worldAssign,"Press {w}, then ASSIGN the hull.",,"v5.50 intro v2: objective lines, Alexandra",live,new
+UI,im_h_anyAssign,"Press a world, then ASSIGN the hull.",,"v5.50 intro v2: objective lines, Alexandra",live,new
+UI,im_bad_nofree,No free hull.,,"v5.50 intro v2: objective lines, Alexandra",live,new
+UI,im_g_build,Build one.,,"v5.50 intro v2: objective lines, Alexandra",live,new
+UI,im_h_build,Press BUILD on a hull.,,"v5.50 intro v2: objective lines, Alexandra",live,new
+UI,im_h_openYard,"Open YARD, then press BUILD.",,"v5.50 intro v2: objective lines, Alexandra",live,new
+UI,im_bad_nohullFree,No hull is free.,,"v5.50 intro v2: objective lines, Alexandra",live,new
+UI,im_g_takeOff,Take one off its line.,,"v5.50 intro v2: objective lines, Alexandra",live,new
+UI,im_h_takeOffHull,Press TAKE OFF on a hull.,,"v5.50 intro v2: objective lines, Alexandra",live,new
+UI,im_h_worldTake,"Press {w}, then TAKE OFF.",,"v5.50 intro v2: objective lines, Alexandra",live,new
+UI,im_g_second,Settle a second world.,,"v5.50 intro v2: objective lines, Alexandra",live,new
+UI,im_g_third,Settle a third world.,,"v5.50 intro v2: objective lines, Alexandra",live,new
+UI,im_okHull,A second hull is at the pier.,,"v5.50 intro v2: objective lines, Alexandra",live,new
+UI,im_okLine,Hull is on its line.,,"v5.50 intro v2: objective lines, Alexandra",live,new
+UI,im_fed,FED,,"v5.50 intro v2: objective lines, Alexandra",live,new
+UI,im_fedUp,FED ▲ +{t}/yr,,"v5.50 intro v2: objective lines, Alexandra",live,new
+UI,im_toastFarm,Rations first: settle a farm.,,"v5.50 intro v2: objective lines, Alexandra",live,new
+UI,im_how1,Here is how: {h},,"v5.50 intro v2: objective lines, Alexandra",live,new
+UI,im_how2,Try this: {h},,"v5.50 intro v2: objective lines, Alexandra",live,new
+UI,im_replay,What Alexandra said last,,"v5.50 intro v2: objective lines, Alexandra",live,new
+UI,im_none,Nothing yet.,,"v5.50 intro v2: objective lines, Alexandra",live,new
+UI,u_mAlex,Alexandra,,"v5.50 intro v2: objective lines, Alexandra",live,new
+UI,u_mAlexSaid,What Alexandra said,,"v5.50 intro v2: objective lines, Alexandra",live,new
+UI,ax_sent,Off they go. Let us hope the soil is kind to them.,,"v5.50 intro v2: objective lines, Alexandra",live,new
+UI,ax_founded,"They have landed, and the soil took. Their hull is coming home to us.",,"v5.50 intro v2: objective lines, Alexandra",live,new
+UI,ax_w2_farm,"Another farm. More bread means more of us, and I like that.",,"v5.50 intro v2: objective lines, Alexandra",live,new
+UI,ax_w2_mine,"A mine. Metal will matter soon, every new hull is made of it.",,"v5.50 intro v2: objective lines, Alexandra",live,new
+UI,ax_w2_well,A well. Fuel is what keeps all of this moving.,,"v5.50 intro v2: objective lines, Alexandra",live,new
+UI,ax_w2_works,"A works. It will want feeding, but it makes the parts we lack.",,"v5.50 intro v2: objective lines, Alexandra",live,new
+UI,ax_strand,"Both hulls on one line? Take one off, so the other world can have it.",,"v5.50 intro v2: objective lines, Alexandra",live,new
+UI,ax_built,Our new hull is ready. Let us put it where it is needed most.,,"v5.50 intro v2: objective lines, Alexandra",live,new
+UI,ax_done,"So that is the pattern: settle, haul, build. Metal and more worlds come next.",,"v5.50 intro v2: objective lines, Alexandra",live,new
+UI,ax_muse1,I keep wondering when the Night will come. Not knowing is the worst of it.,,"v5.50 intro v2: objective lines, Alexandra",live,new
+UI,ax_muse2,Most of our people are still asleep. Somebody has to keep watch for them.,,"v5.50 intro v2: objective lines, Alexandra",live,new
+UI,ax_muse3,"Look at the map. All that dark, and somewhere in it, a place to live.",,"v5.50 intro v2: objective lines, Alexandra",live,new
+UI,ax_t_rations,Rations,,"v5.50 intro v2: objective lines, Alexandra",live,new
+UI,ax_x_rations,"These are our rations, and the red year is when they run out.",,"v5.50 intro v2: objective lines, Alexandra",live,new
+UI,ax_y_rations,"Earth eats more every year, so only a farm can stop it.",,"v5.50 intro v2: objective lines, Alexandra",live,new
+UI,ax_t_map,The map,,"v5.50 intro v2: objective lines, Alexandra",live,new
+UI,ax_x_map,"Grey circles are empty worlds, and the outlined one is a farm that can feed us.",,"v5.50 intro v2: objective lines, Alexandra",live,new
+UI,ax_y_map,Settling worlds is how we grow.,,"v5.50 intro v2: objective lines, Alexandra",live,new
+UI,ax_t_send,The world window,,"v5.50 intro v2: objective lines, Alexandra",live,new
+UI,ax_x_send,"This shows how long the seam lasts; settlers leave Earth for good, so choose well.",,"v5.50 intro v2: objective lines, Alexandra",live,new
+UI,ax_y_send,"Their number is on the button, and Earth cannot get them back.",,"v5.50 intro v2: objective lines, Alexandra",live,new
+UI,ax_t_time,Time,,"v5.50 intro v2: objective lines, Alexandra",live,new
+UI,ax_x_time,"The flight takes years, so the 1×, 2× and 4× buttons move time faster.",,"v5.50 intro v2: objective lines, Alexandra",live,new
+UI,ax_y_time,Nothing is lost by waiting.,,"v5.50 intro v2: objective lines, Alexandra",live,new
+UI,ax_t_pier,The returning hull,,"v5.50 intro v2: objective lines, Alexandra",live,new
+UI,ax_x_pier,The hull that carried the settlers returns to Earth and waits there for its next job.,,"v5.50 intro v2: objective lines, Alexandra",live,new
+UI,ax_y_pier,A hull at the pier is a hull we can use.,,"v5.50 intro v2: objective lines, Alexandra",live,new
+UI,ax_t_line,A line,,"v5.50 intro v2: objective lines, Alexandra",live,new
+UI,ax_x_line,A hull on a line carries what this world makes home to Earth.,,"v5.50 intro v2: objective lines, Alexandra",live,new
+UI,ax_y_line,"It flies back and forth for ever, so one hull can feed Earth for ages.",,"v5.50 intro v2: objective lines, Alexandra",live,new
+UI,ax_t_seam,The percentage,,"v5.50 intro v2: objective lines, Alexandra",live,new
+UI,ax_x_seam,The percentage is how much of the world's seam is left before it runs dry.,,"v5.50 intro v2: objective lines, Alexandra",live,new
+UI,ax_y_seam,At zero the world is worked out and its line stops.,,"v5.50 intro v2: objective lines, Alexandra",live,new
+UI,ax_t_fed,The green number,,"v5.50 intro v2: objective lines, Alexandra",live,new
+UI,ax_x_fed,"Rations now grow instead of shrinking, so Earth's people can grow too.",,"v5.50 intro v2: objective lines, Alexandra",live,new
+UI,ax_y_fed,That is what the green number says.,,"v5.50 intro v2: objective lines, Alexandra",live,new
+UI,ax_t_hull2,The second hull,,"v5.50 intro v2: objective lines, Alexandra",live,new
+UI,ax_x_hull2,A second hull is a gift this once; later ones we must build.,,"v5.50 intro v2: objective lines, Alexandra",live,new
+UI,ax_y_hull2,"One farm will not feed us for long, so we will need more worlds.",,"v5.50 intro v2: objective lines, Alexandra",live,new
+UI,ax_t_kind_mine,A mine,,"v5.50 intro v2: objective lines, Alexandra",live,new
+UI,ax_x_kind_mine,"A mine digs metal, and every hull we build is made of metal.",,"v5.50 intro v2: objective lines, Alexandra",live,new
+UI,ax_y_kind_mine,More mines mean more hulls.,,"v5.50 intro v2: objective lines, Alexandra",live,new
+UI,ax_t_kind_well,A well,,"v5.50 intro v2: objective lines, Alexandra",live,new
+UI,ax_x_kind_well,"A well pumps fuel, and no ship can fly without it.",,"v5.50 intro v2: objective lines, Alexandra",live,new
+UI,ax_y_kind_well,Every voyage costs fuel.,,"v5.50 intro v2: objective lines, Alexandra",live,new
+UI,ax_t_kind_works,A works,,"v5.50 intro v2: objective lines, Alexandra",live,new
+UI,ax_x_kind_works,"A works turns food and metal into parts, which better hulls will need.",,"v5.50 intro v2: objective lines, Alexandra",live,new
+UI,ax_y_kind_works,"It needs feeding, so give it a line.",,"v5.50 intro v2: objective lines, Alexandra",live,new
+UI,ax_t_yardtab,The Yard,,"v5.50 intro v2: objective lines, Alexandra",live,new
+UI,ax_x_yardtab,"The Yard builds hulls, and we have none free, so we must build one.",,"v5.50 intro v2: objective lines, Alexandra",live,new
+UI,ax_y_yardtab,"Building takes years, so it is best to start early.",,"v5.50 intro v2: objective lines, Alexandra",live,new
+UI,ax_t_yard,The Yard window,,"v5.50 intro v2: objective lines, Alexandra",live,new
+UI,ax_x_yard,A hull costs what is shown here and takes {n} years to build.,,"v5.50 intro v2: objective lines, Alexandra",live,new
+UI,ax_y_yard,"We pay in metal, fuel and people.",,"v5.50 intro v2: objective lines, Alexandra",live,new
+UI,ax_t_metal,Metal,,"v5.50 intro v2: objective lines, Alexandra",live,new
+UI,ax_x_metal,Metal is what hulls are made of; Earth makes a little and mines bring more.,,"v5.50 intro v2: objective lines, Alexandra",live,new
+UI,ax_y_metal,Without metal the Yard stands idle.,,"v5.50 intro v2: objective lines, Alexandra",live,new
+UI,ax_x_yard0,A hull costs what is shown here and takes some years to build.,,"v5.50 intro v2: objective lines, Alexandra",live,new
+UI,ax_ti_mO,The objective card,,"v5.50 intro v2: objective lines, Alexandra",live,new
+UI,ax_ti_m10,The fleet,,"v5.50 intro v2: objective lines, Alexandra",live,new
+UI,ax_ti_m11,A slow line,,"v5.50 intro v2: objective lines, Alexandra",live,new
+UI,ax_ti_m12,Parts,,"v5.50 intro v2: objective lines, Alexandra",live,new
+UI,ax_ti_m14,Tech,,"v5.50 intro v2: objective lines, Alexandra",live,new
+UI,ax_ti_m15,The advisor,,"v5.50 intro v2: objective lines, Alexandra",live,new
+UI,ax_ti_m17,Space events,,"v5.50 intro v2: objective lines, Alexandra",live,new
+UI,ax_ti_m16,Ring 2,,"v5.50 intro v2: objective lines, Alexandra",live,new
+UI,ax_ti_m18,The Night,,"v5.50 intro v2: objective lines, Alexandra",live,new
+UI,ax_ti_m28,Wake and sleep on,,"v5.50 intro v2: objective lines, Alexandra",live,new
+UI,ax_ti_m19,The ark,,"v5.50 intro v2: objective lines, Alexandra",live,new
+UI,ax_ti_mPath,The path,,"v5.50 intro v2: objective lines, Alexandra",live,new
+UI,ax_ti_m7,Windows stop time,,"v5.50 intro v2: objective lines, Alexandra",live,new
+UI,ax_ti_mH,The question mark,,"v5.50 intro v2: objective lines, Alexandra",live,new
+UI,ax_ti_m13,Machines,,"v5.50 intro v2: objective lines, Alexandra",live,new
+UI,ax_ti_m27,The hive,,"v5.50 intro v2: objective lines, Alexandra",live,new
+UI,ax_ti_m20,The convoy,,"v5.50 intro v2: objective lines, Alexandra",live,new
+UI,ax_ti_m21,The last lift,,"v5.50 intro v2: objective lines, Alexandra",live,new
+UI,ax_ti_m22,A dead seam,,"v5.50 intro v2: objective lines, Alexandra",live,new
+UI,ax_ti_m25,A hub,,"v5.50 intro v2: objective lines, Alexandra",live,new
+UI,ax_ti_m26,The exchange,,"v5.50 intro v2: objective lines, Alexandra",live,new
+UI,ax_ti_mX,"The exchange, again",,"v5.50 intro v2: objective lines, Alexandra",live,new
+UI,ax_ti_m24,An overdue hull,,"v5.50 intro v2: objective lines, Alexandra",live,new
+UI,ax_ti_m23,A refused run,,"v5.50 intro v2: objective lines, Alexandra",live,new
+UI,ax_ti_mDoor,The door,,"v5.50 intro v2: objective lines, Alexandra",live,new
+UI,ax_ti_mDark,The rings go dark,,"v5.50 intro v2: objective lines, Alexandra",live,new
+UI,ax_ti_mOrd,Orders of the shift,,"v5.50 intro v2: objective lines, Alexandra",live,new
+UI,ax_ti_mGhost,A worked-out world,,"v5.50 intro v2: objective lines, Alexandra",live,new
+UI,ax_ti_mRare,A rare find,,"v5.50 intro v2: objective lines, Alexandra",live,new
+UI,ax_ti_N05,A hull lost,,"v5.50 intro v2: objective lines, Alexandra",live,new
+UI,ax_ti_N06,A world worked out,,"v5.50 intro v2: objective lines, Alexandra",live,new
+UI,ax_ti_N07,Space events,,"v5.50 intro v2: objective lines, Alexandra",live,new
+UI,ax_ti_N08,Going further,,"v5.50 intro v2: objective lines, Alexandra",live,new
+UI,ax_ti_N10,The last lift,,"v5.50 intro v2: objective lines, Alexandra",live,new
+UI,ax_ti_N11,A refused run,,"v5.50 intro v2: objective lines, Alexandra",live,new
+UI,ax_ti_N12a,Four hundred years,,"v5.50 intro v2: objective lines, Alexandra",live,new
+UI,ax_ti_N12b,One hundred years,,"v5.50 intro v2: objective lines, Alexandra",live,new
+UI,ax_ti_N12c,Twenty-five years,,"v5.50 intro v2: objective lines, Alexandra",live,new
