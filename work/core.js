@@ -328,7 +328,7 @@ var K={
      The run used to have no end but starvation. Now the sun is dying on a
      schedule. The date is not known from the start: it is the deep survey (the
      third sector) that brings back the spectra, and from that moment the desk
-     has NIGHT_YEARS to build an ark. The ark leaves on the day with whoever is
+     had years to build an ark (v5.51: the date comes only with the door). The ark leaves on the day with whoever is
      standing at home. Hands on hulls, hands on colonies, hands in transit stay.
      So the last act of the game is taking the empire apart: lines released,
      colonies lifted, hulls broken up so their crews walk home. Score = souls. */
@@ -1535,7 +1535,7 @@ function hackWin(G){
 /* ---------- the Long Night and the ark ----------
    v5.41: the third ring (or the year 1000) no longer dates the Night — it opens the ark (openArk: the hive can be bought, the ark's drive
    mark is set as the date used to set it). The date comes with the door (openDoor). nightKnown — the ark chapter is open (either way);
-   G.night — the Night has a date. revealNight stays: an old save's way, and the scenarios' hook for a dated Night */
+   G.night — the Night has a date. v5.51: revealNight removed; scenarios date it with LNdate (tools/pw-ui.js) */
 var RING_RN=['I','II','III','IV','V','VI','VII','VIII','IX','X'];
 function ringRn(i){ return RING_RN[i]||String(i+1) }   // v5.41: «ring VII» in the door's lines
 function nightKnown(G){ return !!(G.night||G.arkOpen) }
@@ -1613,14 +1613,15 @@ function endNight(G){
   var cv=arkConvoy(G);
   if(!arkReady(G)||arkRings(G)<1){
     /* v5.51 (Nikita 21.12, «If player forgot he receive basic level of arc but not nothing»): no ready ark is no longer nobody.
-       A basic ark leaves at the lowest level held (ring 1 at least): it takes who the hive holds (arkCaps), from Earth's people
-       first and the crews at the pier after; they wake by the convoy's share as in the real ark; a small cargo (arkHold of that level).
+       A basic ark leaves at the lowest level held (ring 1 at least): everyone at home boards; who has a pod (arkCaps of that level)
+       wakes by the convoy's share as in the real ark; a small cargo (arkHold of that level).
        Earth with no people and no crews at the pier carries nobody (the old 'no ark'). */
-    var lv=Math.max(1,arkRings(G)), bd=Math.min(arkBoard(G),arkCaps(lv));
+    /* review 21.12: the basic ark boards as the real ark does — everyone at home (Earth and the crews at the pier); the pods of its level
+       decide who can wake. Before, it took only as many as it had pods and the rest fell out of the books (window 924 → end 600, «left 0») */
+    var lv=Math.max(1,arkRings(G)), bd=arkBoard(G);
     G.grounded=false; G.groundedWhy=null; G.basic=bd>0;
     if(bd<=0){ G.boarded=0; G.souls=0; G.wake=0; G.capsuled=0; G.cargo=null; log(G,'night',{s:0}); return }
-    var take=Math.min(bd,Math.floor(G.earth.people)); G.earth.people=Math.max(0,G.earth.people-take);
-    G.left.home=Math.max(0,G.left.home+arkSouls(G)-bd);   // leftBehind counted a ring-less ark as taking nobody: the basic ark takes bd
+    G.left.home=0;   // leftBehind counted a ring-less ark as taking nobody: the basic ark takes everyone at home
     G.boarded=bd; G.capsuled=Math.min(bd,arkCaps(lv)); G.souls=Math.floor(G.capsuled*cv.share+1e-9); G.wake=G.souls/G.boarded; G.convoy={have:cv.have,all:cv.all};
     G.cargo=arkCargo(G,lv);
     log(G,'night',{s:G.boarded});
@@ -1645,7 +1646,7 @@ function leaveCost(G){ var col=0, w=0, tr=0, k, i;
 function leaveNow(G){ var r=canLeave(G); if(r!=='ok') return r;
   var lc=leaveCost(G);
   G.leftEarly=Math.max(0,G.night-G.day); G.stats.lostLeave=(G.stats.lostLeave||0)+lc.people+lc.crews;   // the books: the people the early launch leaves, as the dark rings book theirs (stats.dark)
-  endNight(G); log(G,'left_early',{n:G.leftEarly,p:lc.people,w:lc.worlds}); return 'ok' }
+  endNight(G); log(G,'left_early',{n:G.leftEarly,p:lc.people+lc.crews,w:lc.worlds}); return 'ok' }
 /* v5.48 (Nikita 07.12, «wanna mega factory»): the Earth foundry turns Earth's idle metal into parts. Levels 0..3, each paid once. */
 function foundryOf(G){ return G.foundry||(G.foundry={lvl:0,on:true}) }
 function foundryCost(G){ var l=foundryOf(G).lvl; return l>=K.FOUNDRY_PRICE.length?null:K.FOUNDRY_PRICE[l] }

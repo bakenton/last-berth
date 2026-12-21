@@ -1446,7 +1446,6 @@ UI	ax_ti_N11	A refused run
 UI	ax_ti_N12a	Four hundred years	
 UI	ax_ti_N12b	One hundred years	
 UI	ax_ti_N12c	Twenty-five years	
-LOG	ark_basic	No ark was ready. A basic ark took {n} people.	
 UI	u_launchIn	Launch in	
 UI	u_arkLvlSub	ark level	
 UI	u_leaveLose	{n} people stay behind and are lost.	

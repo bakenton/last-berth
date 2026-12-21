@@ -2770,7 +2770,7 @@ function winArk(){
 var LEAVE_HOLD=1000;
 function leaveRow(bad){ var r=canLeave(G), n=nightLeft(G), lc=leaveCost(G), lost=lc.people+lc.crews;   // bad: the verdict on the left says the ark stays or nobody wakes — any of its reasons, not the drive alone
   /* v5.51 (Nikita 21.12, «launch in 500 but player could launch early if he want»): the launch is held, any time after the door. Who would stay (colonies, hulls in flight, crews away) is said with the number */
-  return '<div class="ah-leave" id="leaverow"><span>'+esc(fill(T('u_leaveIn'),{n:n}))+'</span>'+(lost>0?'<span class="lw" id="leavelost">'+esc(fill(T('u_leaveLose'),{n:num(lost)}))+'</span>':'')+(!bad?'':'<span class="lw">'+esc(T('u_leaveLoses'))+'</span>')+
+  return '<div class="ah-leave" id="leaverow"><span>'+esc(fill(T('u_leaveIn'),{n:n}))+'</span>'+(lost>0?'<span class="lw" id="leavelost">'+esc(fill(T('u_leaveLose'),{n:num(lost)}))+'</span>':'')+(arkReady(G)&&arkRings(G)>=1?'':'<span class="lw">'+esc(T('u_leaveLoses'))+'</span>')+
     btn(esc(T('u_leave')),'leave',{hold:'leave',ms:LEAVE_HOLD,keys:'off'},'hbtn'+(r==='ok'&&(bad||lost>0)?' red':''),'night',off(r))+'</div>' }
 
 /* ---------- the advisor: worlds only, worst first (Nikita 15.10: «не понимаю, что делать») ----------

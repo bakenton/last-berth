@@ -21,7 +21,7 @@ const door=G=>{ G.night=G.day+K.DOOR_YEARS; G.arkOpen=G.day; G.arkMark=G.arkMark
   ck('leaveNow ok', C.leaveNow(G)==='ok'&&G.over==='night'&&G.leftEarly>0);
   ck('lost people booked: left.colonies + left.transit', G.left.colonies===151&&G.left.transit===17, G.left);
   ck('stats.lostLeave books people + crews away', G.stats.lostLeave>=167, G.stats.lostLeave);
-  const e=lg(G,'left_early')[0]; ck('left_early carries p and w', e&&e.d.p===167&&e.d.w===2, e&&e.d);
+  const e=lg(G,'left_early')[0]; ck('left_early carries p (= the warning: colonies + flight + crews) and w', e&&e.d.p===G.stats.lostLeave&&e.d.p>=167&&e.d.w===2, e&&e.d);
   ck('launch twice refused', C.canLeave(G)==='over'&&C.leaveNow(G)==='over'); }
 
 // basic ark: early launch, no ready ark
@@ -30,10 +30,10 @@ const door=G=>{ G.night=G.day+K.DOOR_YEARS; G.arkOpen=G.day; G.arkMark=G.arkMark
   const home=Math.floor(G.earth.people)+(G.ships.reduce((a,s)=>a,0));
   C.leaveNow(G);
   const cap=C.arkCaps(1);
-  ck('basic ark carries ring-1 capacity at most', G.boarded>0&&G.boarded<=cap&&G.basic===true, [G.boarded,cap]);
+  ck('basic ark boards everyone at home, ring-1 pods', G.boarded>0&&G.boarded===G.left.home+G.boarded&&G.capsuled===Math.min(G.boarded,cap)&&G.basic===true, [G.boarded,G.capsuled,cap]);
   ck('not grounded', G.grounded===false&&!lg(G,'ark_grounded').length);
   ck('log ark_basic once with n=boarded', lg(G,'ark_basic').length===1&&lg(G,'ark_basic')[0].d.n===G.boarded&&lg(G,'ark_basic')[0].d.l===1, lg(G,'ark_basic'));
-  ck('people taken from Earth', Math.abs((900-G.earth.people)-Math.min(G.boarded,900))<=1, [G.earth.people,G.boarded]);
+  ck('nobody at home left behind (everyone boards, as in the real ark)', G.left.home===0&&G.boarded>=900, [G.left.home,G.boarded]);
   ck('left.home = those who did not fit', G.left.home>=0, G.left);
   const h=C.arkHold(1); ck('cargo: ring-1 hold capped by stock', G.cargo&&G.cargo.metal<=h.metal&&G.cargo.food<=h.food&&G.cargo.food>0, G.cargo);
   ck('wake by convoy share (no reserve: nobody wakes)', G.souls===Math.floor(G.capsuled*C.arkConvoy(G).share+1e-9), [G.souls,G.capsuled]); }
@@ -49,7 +49,7 @@ const door=G=>{ G.night=G.day+K.DOOR_YEARS; G.arkOpen=G.day; G.arkMark=G.arkMark
 
 // ring paid, drive missing: basic ark at the paid level
 { const G=fresh(); door(G); G.arkMark=3; G.driveLvl=0; G.ark={rings:2,woke:2}; G.earth.people=5000;
-  C.leaveNow(G); ck('paid rings, no drive: basic at level 2 capacity', G.boarded===Math.min(5000,C.arkCaps(2))&&G.basic&&lg(G,'ark_basic')[0].d.l===2, [G.boarded,lg(G,'ark_basic')[0].d]); }
+  C.leaveNow(G); ck('paid rings, no drive: basic at level 2 capacity', G.capsuled===Math.min(G.boarded,C.arkCaps(2))&&G.basic&&lg(G,'ark_basic')[0].d.l===2, [G.boarded,lg(G,'ark_basic')[0].d]); }
 
 // real ark unchanged
 { const G=fresh(); door(G); G.arkMark=1; G.driveLvl=1; G.ark={rings:1,woke:1}; G.earth.people=900; G.earth.food=9000;

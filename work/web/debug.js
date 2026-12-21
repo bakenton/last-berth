@@ -21,7 +21,7 @@ var A={
   skip:function(n){ var g=G(), t0=g.day, t=performance.now();
     for(var i=0;i<n&&!g.over;i++){ tick(g); g.pauseNow=false; g.shiftOpen=false; if(performance.now()-t>8000){ say('прервано по времени на году '+g.day); break } }
     mark('skip '+(g.day-t0)+'y'); pause(); draw(); say('год '+g.day) },
-  toNight:function(left){ var g=G(); if(!g.night){ say('Ночь не датирована — сначала «открыть Ночь»'); return }
+  toNight:function(left){ var g=G(); if(!g.night){ say('старт не датирован — сначала «дата старта +3300»'); return }
     var n=g.night-left-g.day; if(n<=0){ say('уже позже'); return } A.skip(n) },
   res:function(k,n){ var g=G(); g.earth[k]+=n; mark(k+' +'+n); draw() },
   maxAll:function(){ var E=G().earth; E.metal=E.food=E.fuel=E.parts=50000; E.people=Math.max(E.people,3000); mark('max'); draw() },
@@ -63,7 +63,7 @@ function build(){
   p.innerHTML='<div style="color:#c0392b;font-weight:700">DEBUG <span style="float:right;cursor:pointer" data-g="close">×</span></div><div id="god-st"></div><div id="god-msg"></div>'
    +'<h4>ВРЕМЯ</h4>'+b('+1','skip:1')+b('+10','skip:10')+b('+50','skip:50')+b('+100','skip:100')+b('+500','skip:500')+b('+1000','skip:1000')+b('до Ночи −400','toNight:400')+b('−150','toNight:150')+b('−10','toNight:10')
    +'<h4>ЗЕМЛЯ</h4>'+b('металл +2k','res:metal:2000')+b('еда +2k','res:food:2000')+b('топл +2k','res:fuel:2000')+b('детали +500','res:parts:500')+b('люди +300','res:people:300')+b('всё 50k','maxAll')+b('∞ вкл/выкл','infToggle')+b('safe вкл/выкл','safe','корабли не пропадают, не гибнут')
-   +'<h4>ПРОГРЕСС</h4>'+b('открыть Ночь','night')+b('Ночь через 300','nightIn:300')+b('Ночь через 30','nightIn:30')+b('+метка привода','drive')+b('+сектор','chart')+b('ковчег-гейт готов','arkReady')+b('режиссёр сейчас','event')+b('без обучения и окон','noPro')
+   +'<h4>ПРОГРЕСС</h4>'+b('дата старта +3300','night')+b('старт через 300','nightIn:300')+b('старт через 30','nightIn:30')+b('+метка привода','drive')+b('+сектор','chart')+b('ковчег-гейт готов','arkReady')+b('режиссёр сейчас','event')+b('без обучения и окон','noPro')
    +'<h4>МИРЫ (открытый на карте)</h4>'+b('заселить','settle','бесплатный курьер + colonize')+b('залежь ∞','fill')
    +'<h4>КОРАБЛИ (свободные, на Земле)</h4><div id="god-hulls"></div>'
    +'<h4>СЛОТЫ (в этом браузере; файл — ≡ Save/Load)</h4>'+['1','2','3'].map(function(s){ return b('save '+s,'save:'+s)+b('load '+s,'load:'+s) }).join('<br>');
@@ -83,7 +83,7 @@ function build(){
 function toggle(){ p.classList.toggle('on'); refresh() }
 function refresh(){ if(!p||!p.classList.contains('on')) return; var g=G(); if(!g) return;
   var s; try{ s=snap(g) }catch(e){ s={} }
-  document.getElementById('god-st').textContent='год '+g.day+' · seed '+g.seed+(g.night?' · Ночь '+g.night:'')+(g.safe?' · SAFE':'')+(A.inf?' · ∞':'')+'\nлюди '+s.people+' еда '+s.food+' мет '+s.metal+' топл '+s.fuel+' дет '+s.parts+'\nколоний '+s.cols+' кораблей '+s.ships+' gen '+(g.gen||0)+' метка '+(g.driveLvl||0)+(g.over?'\nКОНЕЦ: '+g.over:'')+(U().win?'\nокно: '+U().win:'');
+  document.getElementById('god-st').textContent='год '+g.day+' · seed '+g.seed+(g.night?' · старт '+g.night:'')+(g.safe?' · SAFE':'')+(A.inf?' · ∞':'')+'\nлюди '+s.people+' еда '+s.food+' мет '+s.metal+' топл '+s.fuel+' дет '+s.parts+'\nколоний '+s.cols+' кораблей '+s.ships+' gen '+(g.gen||0)+' метка '+(g.driveLvl||0)+(g.over?'\nКОНЕЦ: '+g.over:'')+(U().win?'\nокно: '+U().win:'');
   var hs='', gen=g.gen||0; HULLS.forEach(function(h,i){ if(h.gen>=gen-1&&h.gen<=gen) hs+=b(h.key+' g'+h.gen,'hull:'+i) }); document.getElementById('god-hulls').innerHTML=hs }
 
 window.LBdebug={
