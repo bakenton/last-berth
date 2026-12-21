@@ -13,6 +13,10 @@
                and sizes lines by eye (`sloppy`): a third of the worlds keep one hull for good («мало»), a third get three at once
                («слишком много»). Not in the default list (the baseline is six bots): BOTS=lazy. Numbers are Claude's, set before the first run.
    Legacy bots (expand / pro / tidy / late) still run with BOTS=expand,pro,tidy,late. */
+/* v5.51 (no Night; a basic ark): the report adds, per style, med.board (median people boarded over all runs, 0 where no ark left) and basic (runs
+   that ended on a basic ark — no ready drive / no ring). PROPOSED pass rule (not enforced, no rebaseline): over the same seeds idle and greedy
+   must have the lowest med.board (they never open the door: 0) and each real style (rush / serial / ark / bank) a med.board at least 5x the
+   larger of the two floors and at least 1000, with basic <= half the seeds. */
 /* v5.41 (the door): the Night has no date until the player opens the door past the last ring. Every style opens it `doorWait`
    years after the last ring is charted once the ark's drive is there (twice as long if it is not); the ark and its drive are bought
    from the day the ark is known (the third ring), as they were from the day of the date. After the door each world is lifted by its
@@ -35,7 +39,7 @@ function load(path){
     'setVia','lineOk','isHub','lineTo','hubCheck','feedersOf','buildHub','hubBuildCheck','hubCount','hubCap','hubCost',   // hubs (nodes-1.00, in work/ since v5.01)
     'exchange','exchangeCheck','exchangeCost',
     'nightKnown','canDoor','openDoor','worldLeft','ringOut','orderTake','ordersOf',
-    'foundryOf','foundryCost','canFoundry','buildFoundry','setFoundry','foundryRate','canLeave','leaveNow','endNight','worksLost','arkHold','forgeOf','lineFull','lineBoost','foundFuel','driveSpeed','dockWorld','giftFor','hull2Gift'];   // v5.41: the door   // exchange (nodes-1.02, in work/ since v5.01)
+    'foundryOf','foundryCost','canFoundry','buildFoundry','setFoundry','foundryRate','canLeave','leaveNow','leaveCost','endNight','worksLost','arkHold','forgeOf','lineFull','lineBoost','foundFuel','driveSpeed','dockWorld','giftFor','hull2Gift'];   // v5.41: the door   // exchange (nodes-1.02, in work/ since v5.01)
   const f=new Function(src+'\n;return {'+names.map(n=>n+':(typeof '+n+'!=="undefined"?'+n+':undefined)').join(',')+'};');
   return f();
 }
@@ -456,7 +460,7 @@ function play(C,seed,days,bot,hook){
   let crew=0; G.ships.forEach(s=>{ if(s.mode!=='dead') crew+=(s.crew||0) });
   const souls = G.over==='night' ? (G.souls||0) : 0;
   return {seed, bot, day:G.day, over:G.over||'alive', worlds, sectors:C.SECTORS.length, gen:G.gen||0,
-    souls, berths:G.ark?C.arkRings(G):0, night:G.night||0, door:G.door?G.door.at:0, dark:(G.stats&&G.stats.dark)||0, aboard:G.boarded||0, caps:G.ark?C.arkCaps(C.arkRings(G)):0, convoy:G.convoy?G.convoy.have+'/'+G.convoy.all:'-', food:Math.round(G.earth.food),
+    souls, berths:G.ark?C.arkRings(G):0, night:G.night||0, door:G.door?G.door.at:0, dark:(G.stats&&G.stats.dark)||0, aboard:G.boarded||0, basic:!!G.basic, caps:G.ark?C.arkCaps(C.arkRings(G)):0, convoy:G.convoy?G.convoy.have+'/'+G.convoy.all:'-', food:Math.round(G.earth.food),
     idlePeople:Math.round(G.earth.people), crew, out:+(1+0).toFixed(2),
     score:+(depth+ (G.gen||0)*3 + C.SECTORS.length*2 + tiers*0.5).toFixed(1), couriers, big, tiers,
     deepest:Math.max(0,...Object.keys(G.colonies).map(k=>C.planet(k).sec))};
@@ -469,6 +473,7 @@ if(require.main===module){
   const seeds=(process.argv[4]||'11,22,33,44,55,66,77,88').split(',').map(Number);
   const bots=(process.env.BOTS?process.env.BOTS.split(','):['idle','greedy','rush','serial','ark','bank']);
   const agg={};
+  const med=a=>{ const b=a.slice().sort((x,y)=>x-y), n=b.length; return n?(n%2?b[(n-1)/2]:Math.round((b[n/2-1]+b[n/2])/2)):0 };
   for(const bot of bots){
     const rows=seeds.map(sd=>play(load(corePath),sd,days,bot));
     if(process.env.ARK_ROWS) require('fs').appendFileSync(process.env.ARK_ROWS,rows.map(r=>[bot,r.seed,r.over,r.day,r.idlePeople,r.crew,r.berths,r.caps,r.aboard,r.convoy,r.souls,r.food].join(String.fromCharCode(9))).join(String.fromCharCode(10))+String.fromCharCode(10));   // v5.10: one line a run — home, crew, rings, capsules, aboard, convoy, woke, food left
@@ -476,10 +481,10 @@ if(require.main===module){
     agg[bot]={score:avg(r=>r.score), worlds:avg(r=>r.worlds), sectors:avg(r=>r.sectors), gen:avg(r=>r.gen),
       deepest:avg(r=>r.deepest), day:avg(r=>r.day), alive:rows.filter(r=>r.over==='alive').length,
       courier:avg(r=>r.couriers), big:avg(r=>r.big), home:avg(r=>r.idlePeople), crew:avg(r=>r.crew),
-      souls:avg(r=>r.souls), berths:avg(r=>r.berths), sailed:rows.filter(r=>r.over==='night'&&r.souls>0).length, /* v4.29: a grounded ark (no drive, no convoy, no level) did not sail */ night:avg(r=>r.night), tiers:avg(r=>r.tiers||0)};
+      souls:avg(r=>r.souls), berths:avg(r=>r.berths), sailed:rows.filter(r=>r.over==='night'&&r.souls>0).length, medBoard:med(rows.map(r=>r.over==='night'?r.aboard:0)), basic:rows.filter(r=>r.basic).length, /* v4.29: a grounded ark (no drive, no convoy, no level) did not sail */ night:avg(r=>r.night), tiers:avg(r=>r.tiers||0)};
   }
   console.log(corePath, days+'d', seeds.length+' seeds');
-  console.log(['bot','score','worlds','sect','gen','deep','end yr','alive','courier','big','home','crew','night@','berths','souls','sailed','tiers'].join('\t'));
+  console.log(['bot','score','worlds','sect','gen','deep','end yr','alive','courier','big','home','crew','night@','berths','souls','sailed','tiers','med.board','basic'].join('\t'));
   for(const b of bots){const a=agg[b];
-    console.log([b,a.score,a.worlds,a.sectors,a.gen,a.deepest,a.day,a.alive+'/'+seeds.length,a.courier,a.big,a.home,a.crew,a.night,a.berths,a.souls,a.sailed+'/'+seeds.length,a.tiers].join('\t'));}
+    console.log([b,a.score,a.worlds,a.sectors,a.gen,a.deepest,a.day,a.alive+'/'+seeds.length,a.courier,a.big,a.home,a.crew,a.night,a.berths,a.souls,a.sailed+'/'+seeds.length,a.tiers,a.medBoard,a.basic+'/'+seeds.length].join('\t'));}
 }

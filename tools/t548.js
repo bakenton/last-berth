@@ -36,10 +36,10 @@ ck('arkHold extrapolates', C.arkHold(5).metal===24000+12000 && C.arkHold(0).meta
 // --- leave
 { const H=C.newGame(21); delete H.opened;
   ck('leave refused: door closed', C.canLeave(H)==='leaveDoor'&&C.leaveNow(H)==='leaveDoor'&&!H.over);
-  H.night=H.day+300; H.colonies.x={pop:5,store:{}}; ck('leave refused: colony alive', C.canLeave(H)==='leaveAlive'); delete H.colonies.x;
+  H.night=H.day+300; H.colonies.x={pop:5,store:{}}; ck('v5.51: leave allowed with a colony alive', C.canLeave(H)==='ok'); delete H.colonies.x;
   // fresh game has no colony: reach 0
   ck('reach 0 on fresh game', C.reach(H)===0);
-  H.ships.push({id:999,mode:'transit',cargo:{people:5,metal:0,food:0,fuel:0,parts:0},crew:1}); ck('leave refused: hull in flight with people', C.canLeave(H)==='leaveFlight');
+  H.ships.push({id:999,mode:'transit',cargo:{people:5,metal:0,food:0,fuel:0,parts:0},crew:1}); ck('v5.51: leave allowed with people in flight', C.canLeave(H)==='ok');
   H.ships.pop(); ck('canLeave ok', C.canLeave(H)==='ok');
   const night=H.night; ck('leaveNow ok', C.leaveNow(H)==='ok');
   ck('G.over set, leftEarly = years left', H.over==='night'&&H.leftEarly===night-H.day, {o:H.over,l:H.leftEarly});
@@ -48,7 +48,7 @@ ck('arkHold extrapolates', C.arkHold(5).metal===24000+12000 && C.arkHold(0).meta
   ck('after the end: canLeave over', C.canLeave(H)==='over');
   // night itself: same function, same fields
   const N=C.newGame(21); N.night=N.day+3; for(let i=0;i<4;i++) C.tick(N);
-  ck('Night itself ends the same way', N.over==='night'&&N.leftEarly===undefined&&N.boarded===H.boarded&&N.grounded===H.grounded, {o:N.over}); }
+  ck('Night itself ends the same way', N.over==='night'&&N.leftEarly===undefined&&N.boarded>0&&H.boarded>0&&N.basic===H.basic&&N.grounded===H.grounded, {o:N.over}); }
 // --- worksLost
 { let W=null; for(let s=1;s<30&&!W;s++){ const H=C.newGame(s); if(C.PLANETS.some(p=>p.kind==='works'&&p.sec===0)) W=H }
   const H=C.newGame(5); const wk=C.PLANETS.find(p=>p.kind==='works'), nw=C.PLANETS.find(p=>p.kind!=='works');

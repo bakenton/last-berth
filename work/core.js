@@ -1002,7 +1002,7 @@ function sail(G,s){
 }
 
 /* chronicle lines never roll off the cap: the log forgets traffic, not history */
-var CHRON={shift:1,first_landfall:1,epitaph:1,old_night:1,ark_sailed:1,desk_silent:1,night_dated:1,ark_drive:1,ark_grounded:1,ark_woke:1,doomsday:1};
+var CHRON={shift:1,first_landfall:1,epitaph:1,old_night:1,ark_sailed:1,ark_basic:1,desk_silent:1,night_dated:1,ark_drive:1,ark_grounded:1,ark_woke:1,doomsday:1};
 function log(G,code,d){G.logSeq=(G.logSeq||0)+1;G.log.push({day:G.day,code:code,d:d||{},seq:G.logSeq});
   if(DONE[code]) (G.done=G.done||[]).push({day:G.day,code:code,d:d||{}});   // v5.21: the objectives' list of what is done
   if(G.log.length>400){ for(var i=0;i<G.log.length;i++){ if(!CHRON[G.log[i].code]){ G.log.splice(i,1); break } } }}
@@ -1618,12 +1618,20 @@ function driveForecast(G,target){
 function endNight(G){
   G.left=leftBehind(G); G.over='night';
   var cv=arkConvoy(G);
-  if(!arkReady(G)){
-    // v4.0: an ark without a drive is a monument, not a boat; v4.24: nothing paid and no drive is just 'no ark'.
-    // v5.10: the convoy no longer holds the ark at the pier — it sets how many wake
-    G.boarded=0; G.souls=0; G.grounded=arkRings(G)>=1; G.groundedWhy='drive'; G.cargo=null;
-    log(G,'night',{s:0});
-    if(G.grounded) log(G,'ark_grounded',{b:arkSouls(G),g:G.arkMark});
+  if(!arkReady(G)||arkRings(G)<1){
+    /* v5.51 (Nikita 21.12, «If player forgot he receive basic level of arc but not nothing»): no ready ark is no longer nobody.
+       A basic ark leaves at the lowest level held (ring 1 at least): it takes who the hive holds (arkCaps), from Earth's people
+       first and the crews at the pier after; they wake by the convoy's share as in the real ark; a small cargo (arkHold of that level).
+       Earth with no people and no crews at the pier carries nobody (the old 'no ark'). */
+    var lv=Math.max(1,arkRings(G)), bd=Math.min(arkBoard(G),arkCaps(lv));
+    G.grounded=false; G.groundedWhy=null; G.basic=bd>0;
+    if(bd<=0){ G.boarded=0; G.souls=0; G.wake=0; G.capsuled=0; G.cargo=null; log(G,'night',{s:0}); return }
+    var take=Math.min(bd,Math.floor(G.earth.people)); G.earth.people=Math.max(0,G.earth.people-take);
+    G.left.home=Math.max(0,G.left.home+arkSouls(G)-bd);   // leftBehind counted a ring-less ark as taking nobody: the basic ark takes bd
+    G.boarded=bd; G.capsuled=Math.min(bd,arkCaps(lv)); G.souls=Math.floor(G.capsuled*cv.share+1e-9); G.wake=G.souls/G.boarded; G.convoy={have:cv.have,all:cv.all};
+    G.cargo=arkCargo(G,lv);
+    log(G,'night',{s:G.boarded});
+    log(G,'ark_basic',{n:G.boarded,w:G.souls,l:lv,d:arkReady(G)?1:0});
     return;
   }
   G.boarded=arkSouls(G); G.souls=arkWakeN(G); G.wake=G.boarded>0?G.souls/G.boarded:0; G.capsuled=arkCapsuled(G); G.convoy={have:cv.have,all:cv.all};
@@ -1633,13 +1641,18 @@ function endNight(G){
   if(G.boarded>0){ log(G,'ark_sailed',{s:G.boarded,b:G.left.home+G.left.hulls+G.left.colonies+G.left.transit});
     log(G,'ark_woke',{w:G.souls,s:G.boarded,g:G.driveLvl||0}) }
 }
-/* v5.48 (Nikita 07.12, «Also when player evacuated all of them before night date he can immediately start stage 2» — «yes» to Leave now):
-   the door open, no colony alive, no hull in flight with people: the run may end now, by the Night's own rules. */
-function canLeave(G){ if(G.over) return 'over'; if(!G.night) return 'leaveDoor'; if(reach(G)>0) return 'leaveAlive';
-  for(var i=0;i<G.ships.length;i++){ var s=G.ships[i]; if(s.mode==='transit'&&s.cargo&&s.cargo.people>0) return 'leaveFlight' }
-  return 'ok' }
+/* v5.51 (Nikita 21.12, «launch in 500 but player could launch early if he want»): the door open and the run not over — the ark may leave
+   now. Nothing stops it: what stays on the colonies and in flight is lost (leaveCost says how many; the interface asks for a hold). */
+function canLeave(G){ if(G.over) return 'over'; if(!G.night) return 'leaveDoor'; return 'ok' }
+/* people lost if the ark left now: on living colonies and carried in flight (not Earth's own, who board; hulls' crews away are `crews`) */
+function leaveCost(G){ var col=0, w=0, tr=0, k, i;
+  for(k in G.colonies){ var pp=Math.floor(G.colonies[k].pop); col+=pp; if(pp>0) w++ }   // worlds with people on them, not worked-out ones
+  for(i=0;i<G.ships.length;i++){ var s=G.ships[i]; if(s.mode==='dead') continue; tr+=Math.floor((s.cargo&&s.cargo.people)||0) }
+  return { people:col+tr, worlds:w, colonies:col, flight:tr, crews:crewAway(G) } }
 function leaveNow(G){ var r=canLeave(G); if(r!=='ok') return r;
-  G.leftEarly=Math.max(0,G.night-G.day); endNight(G); log(G,'left_early',{n:G.leftEarly}); return 'ok' }
+  var lc=leaveCost(G);
+  G.leftEarly=Math.max(0,G.night-G.day); G.stats.lostLeave=(G.stats.lostLeave||0)+lc.people+lc.crews;   // the books: the people the early launch leaves, as the dark rings book theirs (stats.dark)
+  endNight(G); log(G,'left_early',{n:G.leftEarly,p:lc.people,w:lc.worlds}); return 'ok' }
 /* v5.48 (Nikita 07.12, «wanna mega factory»): the Earth foundry turns Earth's idle metal into parts. Levels 0..3, each paid once. */
 function foundryOf(G){ return G.foundry||(G.foundry={lvl:0,on:true}) }
 function foundryCost(G){ var l=foundryOf(G).lvl; return l>=K.FOUNDRY_PRICE.length?null:K.FOUNDRY_PRICE[l] }
@@ -1717,7 +1730,7 @@ function arkCapsuled(G){ return Math.min(arkSouls(G),arkCaps(arkRings(G))) }
 function arkWakeN(G){ return arkReady(G) ? Math.floor(arkCapsuled(G)*arkConvoy(G).share+1e-9) : 0 }
 function arkWake(G){ var b=arkSouls(G); return b>0 ? arkWakeN(G)/b : 0 }   // the share of those aboard who wake
 /* what rides along: what is left on Earth, up to the hold of the rings held */
-function arkCargo(G){ var cap=arkHold(arkRings(G)), out={}; for(var i=0;i<4;i++){ var r=ARK_RES[i]; out[r]=Math.max(0,Math.min(Math.floor(G.earth[r]),cap[r])) } return out }
+function arkCargo(G,k){ var cap=arkHold(k||arkRings(G)), out={}; for(var i=0;i<4;i++){ var r=ARK_RES[i]; out[r]=Math.max(0,Math.min(Math.floor(G.earth[r]),cap[r])) } return out }
 function leftBehind(G){
   var col=0; for(var k in G.colonies) col+=G.colonies[k].pop;
   var tr=0; for(var i=0;i<G.ships.length;i++) tr+=(G.ships[i].cargo.people||0);
