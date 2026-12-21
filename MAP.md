@@ -4,7 +4,7 @@
 Навигация: `grep -n <имя> MAP.md` → `sed -n "<строка-40>,<строка+40>p" work/<файл>`. Код целиком не открывать.
 Формат: `строка  имя(аргументы) [длина]  назначение`. «≈ …» = комментария нет, показано начало кода.
 
-## core.js (2428 строк)
+## core.js (2429 строк)
 
 ```
     3  var VERSION  LONG NIGHT — core simulation. No DOM. Pure state + pure-ish mutators.
@@ -255,78 +255,78 @@
  1588  reachAt(l) [1]  ≈ return K.DRIVE_REACH+K.DRIVE_REACH_GROW*l }
  1589  arkReady(G) [1]  ≈ return G.arkMark!==null&&G.arkMark!==undefined&&(G.driveLvl||0)>=G.arkMark }
  1593  driveForecast(G,target) [17]  when the drive reaches generation index `target` at the pace the works keep now.
- 1611  endNight(G) [26]  v5.48: the end of the run on the Night (or earlier, by leaveNow): one rule for both. Sets G.over='night', boar
- 1639  canLeave(G) [1]  v5.51 (Nikita 21.12, «launch in 500 but player could launch early if he want»): the door open and the run not 
- 1641  leaveCost(G) [4]  people lost if the ark left now: on living colonies and carried in flight (not Earth's own, who board; hulls' 
- 1645  leaveNow(G) [4]  the books: the people the early launch leaves, as the dark rings book theirs (stats.dark)
- 1650  foundryOf(G) [1]  v5.48 (Nikita 07.12, «wanna mega factory»): the Earth foundry turns Earth's idle metal into parts. Levels 0..3
- 1651  foundryCost(G) [1]  ≈ var l=foundryOf(G).lvl; return l>=K.FOUNDRY_PRICE.length?null:K.FOUNDRY_PRICE[l] }
- 1652  canFoundry(G) [2]  ≈ if(G.over) return 'over'; if(!isOpen(G,'parts')) return 'foundryShut';
- 1654  buildFoundry(G) [3]  ≈ var r=canFoundry(G); if(r!=='ok') return r;
- 1657  setFoundry(G,on) [1]  ≈ foundryOf(G).on=!!on }
- 1658  foundryRate(G) [3]  ≈ var F=foundryOf(G); if(!F.on||F.lvl<1) return {parts:0,metal:0};
- 1662  worksLost(G,pid) [2]  v5.48: what a works fails to make for lack of feed, a year, on a 10-year average (forge.lfE, kept by forgeTall
- 1664  nightLeft(G) [1]  ≈ return G.night? Math.max(0,G.night-G.day) : null }
- 1665  var ARK_RES  ≈ ['metal','parts','food','fuel'], ARK_PAY=['food','metal'];
- 1667  arkCaps(k) [1]  v5.10: the hive. G.ark.rings — rings paid for; G.ark.woke — rings whose hack is won (a run the interface start
- 1668  ringOf(i) [1]  the ring that holds capsule No. i (from 0)
- 1669  arkPrice1(r,k) [1]  what ring k costs in this resource
- 1670  arkUnit(r,i) [1]  v5.44: a capsule of ring k is the ring's price over its capsules (the capsule ladder is gone; nothing in the U
- 1671  arkRingPrice(k) [1]  ≈ return {food:arkPrice1('food',k), metal:arkPrice1('metal',k)} }
- 1672  arkPaid(G) [1]  ≈ return (G.ark&&G.ark.rings)||0 }
- 1674  arkRings(G) [1]  the rings that hold: paid, and (the hack) their crew woken
- 1676  arkOwed(G,k) [1]  what it costs to bring the hive up to ring k: the rings not yet paid, summed
- 1677  arkHold(k) [3]  ≈ var H=K.ARK_HOLD, n=H.length, o={}, i, r;
- 1681  arkCheck(G,k) [6]  a purchase brings the hive up to ring k in one go. 'ok' or why
- 1687  arkBuy(G,k) [11]  ≈ var w=arkCheck(G,k); if(w!=='ok') return w;
- 1699  arkFix(G) [1]  a save from before v5.10 held levels I-IV: a level becomes a ring (Claude — awaiting review)
- 1704  fleetHull(s) [1]  v5.10: the convoy — the hulls the player set aside for the ark (s.reserve). Its share is those of them standin
- 1705  convoyHull(G,s) [1]  ≈ return !!s.reserve&&s.mode==='idle'&&s.at==='earth'&&!(s.from&&s.to) }
- 1706  arkConvoy(G) [5]  ≈ var all=0, have=0, way=0;
- 1713  setReserve(G,shipId,on) [5]  v4.29: a hull set aside for the ark — the yards neither break it up for idling nor take it for a line; a line 
- 1719  arkBoard(G) [1]  who boards if the ark left today: everyone on Earth and the crews at the pier — once there is a hive to board 
- 1720  arkSouls(G) [1]  ≈ return arkRings(G)>=1 ? arkBoard(G) : 0 }
- 1722  arkCapsuled(G) [1]  of them, who has a capsule; and who wakes: the capsuled, by the convoy's share. 0 until the ark drive is there
- 1723  arkWakeN(G) [1]  ≈ return arkReady(G) ? Math.floor(arkCapsuled(G)*arkConvoy(G).share+1e-9) : 0 }
- 1724  arkWake(G) [1]  the share of those aboard who wake
- 1726  arkCargo(G,k) [1]  what rides along: what is left on Earth, up to the hold of the rings held
- 1727  leftBehind(G) [5]  ≈ var col=0; for(var k in G.colonies) col+=G.colonies[k].pop;
+ 1611  endNight(G) [27]  v5.48: the end of the run on the Night (or earlier, by leaveNow): one rule for both. Sets G.over='night', boar
+ 1640  canLeave(G) [1]  v5.51 (Nikita 21.12, «launch in 500 but player could launch early if he want»): the door open and the run not 
+ 1642  leaveCost(G) [4]  people lost if the ark left now: on living colonies and carried in flight (not Earth's own, who board; hulls' 
+ 1646  leaveNow(G) [4]  the books: the people the early launch leaves, as the dark rings book theirs (stats.dark)
+ 1651  foundryOf(G) [1]  v5.48 (Nikita 07.12, «wanna mega factory»): the Earth foundry turns Earth's idle metal into parts. Levels 0..3
+ 1652  foundryCost(G) [1]  ≈ var l=foundryOf(G).lvl; return l>=K.FOUNDRY_PRICE.length?null:K.FOUNDRY_PRICE[l] }
+ 1653  canFoundry(G) [2]  ≈ if(G.over) return 'over'; if(!isOpen(G,'parts')) return 'foundryShut';
+ 1655  buildFoundry(G) [3]  ≈ var r=canFoundry(G); if(r!=='ok') return r;
+ 1658  setFoundry(G,on) [1]  ≈ foundryOf(G).on=!!on }
+ 1659  foundryRate(G) [3]  ≈ var F=foundryOf(G); if(!F.on||F.lvl<1) return {parts:0,metal:0};
+ 1663  worksLost(G,pid) [2]  v5.48: what a works fails to make for lack of feed, a year, on a 10-year average (forge.lfE, kept by forgeTall
+ 1665  nightLeft(G) [1]  ≈ return G.night? Math.max(0,G.night-G.day) : null }
+ 1666  var ARK_RES  ≈ ['metal','parts','food','fuel'], ARK_PAY=['food','metal'];
+ 1668  arkCaps(k) [1]  v5.10: the hive. G.ark.rings — rings paid for; G.ark.woke — rings whose hack is won (a run the interface start
+ 1669  ringOf(i) [1]  the ring that holds capsule No. i (from 0)
+ 1670  arkPrice1(r,k) [1]  what ring k costs in this resource
+ 1671  arkUnit(r,i) [1]  v5.44: a capsule of ring k is the ring's price over its capsules (the capsule ladder is gone; nothing in the U
+ 1672  arkRingPrice(k) [1]  ≈ return {food:arkPrice1('food',k), metal:arkPrice1('metal',k)} }
+ 1673  arkPaid(G) [1]  ≈ return (G.ark&&G.ark.rings)||0 }
+ 1675  arkRings(G) [1]  the rings that hold: paid, and (the hack) their crew woken
+ 1677  arkOwed(G,k) [1]  what it costs to bring the hive up to ring k: the rings not yet paid, summed
+ 1678  arkHold(k) [3]  ≈ var H=K.ARK_HOLD, n=H.length, o={}, i, r;
+ 1682  arkCheck(G,k) [6]  a purchase brings the hive up to ring k in one go. 'ok' or why
+ 1688  arkBuy(G,k) [11]  ≈ var w=arkCheck(G,k); if(w!=='ok') return w;
+ 1700  arkFix(G) [1]  a save from before v5.10 held levels I-IV: a level becomes a ring (Claude — awaiting review)
+ 1705  fleetHull(s) [1]  v5.10: the convoy — the hulls the player set aside for the ark (s.reserve). Its share is those of them standin
+ 1706  convoyHull(G,s) [1]  ≈ return !!s.reserve&&s.mode==='idle'&&s.at==='earth'&&!(s.from&&s.to) }
+ 1707  arkConvoy(G) [5]  ≈ var all=0, have=0, way=0;
+ 1714  setReserve(G,shipId,on) [5]  v4.29: a hull set aside for the ark — the yards neither break it up for idling nor take it for a line; a line 
+ 1720  arkBoard(G) [1]  who boards if the ark left today: everyone on Earth and the crews at the pier — once there is a hive to board 
+ 1721  arkSouls(G) [1]  ≈ return arkRings(G)>=1 ? arkBoard(G) : 0 }
+ 1723  arkCapsuled(G) [1]  of them, who has a capsule; and who wakes: the capsuled, by the convoy's share. 0 until the ark drive is there
+ 1724  arkWakeN(G) [1]  ≈ return arkReady(G) ? Math.floor(arkCapsuled(G)*arkConvoy(G).share+1e-9) : 0 }
+ 1725  arkWake(G) [1]  the share of those aboard who wake
+ 1727  arkCargo(G,k) [1]  what rides along: what is left on Earth, up to the hold of the rings held
+ 1728  leftBehind(G) [5]  ≈ var col=0; for(var k in G.colonies) col+=G.colonies[k].pop;
 
- 1733  ## THE CHRONICLE
- 1735  chronShift(G,cols) [39]  ≈ var E=G.earth, idle=0;
- 1783  ordersOf(G) [1]  v5.37 (Nikita's run 16.11, p.13: «Нужны подзадания, чтобы игроку было интересно между делом что-то делать и че
- 1784  orderCur(G,o) [8]  new hulls only: built after the order was taken
- 1792  orderLeft(G,o) [1]  ≈ return Math.max(0,Math.min(o.n,o.n-Math.max(0,orderCur(G,o)-o.at))) }
- 1803  rwPile(G,r) [2]  v5.44 (Nikita 19.11, p.8: «Награды за каждые 60 лет надо разнообразить. Сейчас это люди и курьеры. Надо что-то
- 1805  orderRewards(G,rnd) [8]  ≈ var pool=[], i, build=false;
- 1813  orderOffer(G,no) [17]  ≈ var O=ordersOf(G);
- 1830  orderTake(G,i) [3]  ≈ var O=ordersOf(G); if(!O.offer||!O.offer[i]) return 'orderNone'; if(O.on) return 'orderOn'
- 1833  giveHull(G,cls) [4]  ≈ var hi=currentHull(G,cls), h=hi===null?null:HULLS[hi]; if(!h) return null;
- 1837  orderTick(G) [11]  ≈ var O=G.orders, o=O&&!Array.isArray(O)&&O.on; if(!o) return;
+ 1734  ## THE CHRONICLE
+ 1736  chronShift(G,cols) [39]  ≈ var E=G.earth, idle=0;
+ 1784  ordersOf(G) [1]  v5.37 (Nikita's run 16.11, p.13: «Нужны подзадания, чтобы игроку было интересно между делом что-то делать и че
+ 1785  orderCur(G,o) [8]  new hulls only: built after the order was taken
+ 1793  orderLeft(G,o) [1]  ≈ return Math.max(0,Math.min(o.n,o.n-Math.max(0,orderCur(G,o)-o.at))) }
+ 1804  rwPile(G,r) [2]  v5.44 (Nikita 19.11, p.8: «Награды за каждые 60 лет надо разнообразить. Сейчас это люди и курьеры. Надо что-то
+ 1806  orderRewards(G,rnd) [8]  ≈ var pool=[], i, build=false;
+ 1814  orderOffer(G,no) [17]  ≈ var O=ordersOf(G);
+ 1831  orderTake(G,i) [3]  ≈ var O=ordersOf(G); if(!O.offer||!O.offer[i]) return 'orderNone'; if(O.on) return 'orderOn'
+ 1834  giveHull(G,cls) [4]  ≈ var hi=currentHull(G,cls), h=hi===null?null:HULLS[hi]; if(!h) return null;
+ 1838  orderTick(G) [11]  ≈ var O=G.orders, o=O&&!Array.isArray(O)&&O.on; if(!o) return;
 
- 1849  ## TICK
- 1852  prodOf(p) [1]  v5.45 step 2: output per pop per rich a year of a mine / farm / well in this world's ring (works keep REFINE)
- 1853  lineRate(G,pid) [24]  ≈ var p=planet(pid), c=G.colonies[pid]; if(!c) return null;
+ 1850  ## TICK
+ 1853  prodOf(p) [1]  v5.45 step 2: output per pop per rich a year of a mine / farm / well in this world's ring (works keep REFINE)
+ 1854  lineRate(G,pid) [24]  ≈ var p=planet(pid), c=G.colonies[pid]; if(!c) return null;
 
- 1878  ## V4.38 (NIKITA, 19.10): THE LINE'S FIT — WHICH HULL TO ADD, WHICH ONE RUNS HALF EMPTY
- 1882  var FIT_PILE  ≈ 120, // a surface pile this big is the line falling behind, and spare hulls are still clea
- 1885  hullYield(G,pid,s) [1]  what one hull carries a year on this world's line, at her speed; a hull number or {hull:i} for one not yet bui
- 1889  lineFit(G,pid) [8]  what the line must carry a year (the world's output, or what a works or a kit burns if that is more) against w
- 1899  lineSpare(G,pid) [10]  the hulls this line can lose and still carry FIT_SPARE times what it must, the biggest first. None while the w
- 1912  lineHelp(G,pid,opt) [18]  what to do about a line that falls behind: {kind:'free'|'move'|'build', sid|cls, add, gap}, or null when the h
- 1931  tickCore(G) [278]  ≈ if(G.over) return;
+ 1879  ## V4.38 (NIKITA, 19.10): THE LINE'S FIT — WHICH HULL TO ADD, WHICH ONE RUNS HALF EMPTY
+ 1883  var FIT_PILE  ≈ 120, // a surface pile this big is the line falling behind, and spare hulls are still clea
+ 1886  hullYield(G,pid,s) [1]  what one hull carries a year on this world's line, at her speed; a hull number or {hull:i} for one not yet bui
+ 1890  lineFit(G,pid) [8]  what the line must carry a year (the world's output, or what a works or a kit burns if that is more) against w
+ 1900  lineSpare(G,pid) [10]  the hulls this line can lose and still carry FIT_SPARE times what it must, the biggest first. None while the w
+ 1913  lineHelp(G,pid,opt) [18]  what to do about a line that falls behind: {kind:'free'|'move'|'build', sid|cls, add, gap}, or null when the h
+ 1932  tickCore(G) [278]  ≈ if(G.over) return;
 
- 2210  ## THE ADVISOR: THE GAME DOES THE ARITHMETIC AND SAYS WHAT WANTS A DECISION
- 2212  advice(G) [135]  ≈ var out=[], E=G.earth, i, k;
+ 2211  ## THE ADVISOR: THE GAME DOES THE ARITHMETIC AND SAYS WHAT WANTS A DECISION
+ 2213  advice(G) [135]  ≈ var out=[], E=G.earth, i, k;
 
- 2348  ## V5.21: OBJECTIVES — THE NEXT THING WORTH DOING, READ OFF THE GATES THAT ALREADY EXIST
- 2353  var FEED_THIN  ≈ 0.75; // ui.js FORGE_WARN: a works' line that brings under this share of what it burns
- 2354  var DONE  ≈ {first_landfall:1,surveyed:1,drive_mark:1,night_dated:1,ark_bought:1,ark_drive:1};
- 2355  freeWorld(G,kind) [5]  ≈ var lim=Math.min(SECTORS.length,sectorLimit(G.gen||0)), best=null;
- 2365  kitFirst(G) [5]  v5.31 → v5.32. The first upgrade package (Nikita's run 16.11, p.10: «когда можно строить upgrade package хочу 
- 2370  objectives(G) [55]  ≈ var now=[], lvl=G.driveLvl||0, s=settledCount(G), need=driveReachFor(G), nc=reach(G), k, p
- 2426  dismiss(G,key) [1]  ≈ G.dismissed[key]=G.day; return 'ok' }
- 2427  undismissAll(G) [1]  ≈ G.dismissed={}; return 'ok' }
+ 2349  ## V5.21: OBJECTIVES — THE NEXT THING WORTH DOING, READ OFF THE GATES THAT ALREADY EXIST
+ 2354  var FEED_THIN  ≈ 0.75; // ui.js FORGE_WARN: a works' line that brings under this share of what it burns
+ 2355  var DONE  ≈ {first_landfall:1,surveyed:1,drive_mark:1,night_dated:1,ark_bought:1,ark_drive:1};
+ 2356  freeWorld(G,kind) [5]  ≈ var lim=Math.min(SECTORS.length,sectorLimit(G.gen||0)), best=null;
+ 2366  kitFirst(G) [5]  v5.31 → v5.32. The first upgrade package (Nikita's run 16.11, p.10: «когда можно строить upgrade package хочу 
+ 2371  objectives(G) [55]  ≈ var now=[], lvl=G.driveLvl||0, s=settledCount(G), need=driveReachFor(G), nc=reach(G), k, p
+ 2427  dismiss(G,key) [1]  ≈ G.dismissed[key]=G.day; return 'ok' }
+ 2428  undismissAll(G) [1]  ≈ G.dismissed={}; return 'ok' }
 ```
 
 ## ui.js (3135 строк)

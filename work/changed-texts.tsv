@@ -490,4 +490,3 @@ UI	u_leave	Hold to launch now
 UI	u_leaveLoses	Not ready: only a basic ark would leave.	
 LOG	ark_sailed	THE ARK LAUNCHED. {s} aboard. {b} behind — on hulls, on worlds, on the pier. The Helm logged the departure and then logged nothing.	
 LOG	night_known	THE ARK PROGRAM OPENS. Your empire is big enough, and the galaxy is dying: past the last ring space is falling in on itself. Go to the next galaxy. Build the ark. Its launch date waits past ring {r}.	
-LOG	ark_basic	The ark program was not finished. A basic ark (level {l}) launched with {n} aboard; {w} woke.	
