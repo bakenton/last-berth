@@ -116,3 +116,12 @@
 
 ## 21.12.2026 — Nikita: "Intro only in Godot"
 Order: close v5.51 (no-Night) in HTML → mechanics table in Notion (design; Nikita edits) → the new intro is built from the table only in the Godot port. The HTML build gets bug fixes only; testers keep the v5.50 intro until Godot is playable.
+
+## 21.12.2026 — Godot spec decisions (Nikita), from the intro tables
+Notion: "Mechanics table (intro + Godot spec)" and "Intro steps (script)" (16 guides in the scheme need+why → where → show → done; Claude's drafts from core.js).
+- First world = a **mine** ("mine"). Mockup: `design/intro-mock-mine/` (check.js 49/49; flight 14 s at 2×, the ship flies home 14 s more before it can take the line).
+- **No second-hull gift** ("drop the second hull gift"): hull 2 is built from the mine's metal.
+- **No ENDS sign** on rations ("jsut delete this sign. not need"): food is warned by the goal card (foodShort, 400 y) and the red tile (< 25 y). Risk F-11, not checked.
+- **Earth metal: start 430 → 30, K.EARTH_METAL 3.2 → 1.6** ("Take 30 and 1.6"). Bots (8 seeds, 4500 y, people saved, losses): now rush 3273 · serial 3375 · ark 3239 · bank 2475; 30/1.6 → 2711 (1/8) · 3240 · 3237 (1/8) · 3138 (1/8); 0.8 rejected (~−35%, 2/8 each). idle/greedy lose 8/8 everywhere. Earth alone still reaches 40 metal (one hull) by ~year 5, so the mine matters from hull 2 on.
+- First Alexandra line (Claude draft, waits for review): "Earth's own mines are almost dry. We need a new one."
+The HTML build and the bot baseline are unchanged. Open: since v5.51 (basic ark) "sailed" no longer separates good runs from bad — the F-20 criteria need a new measure (people saved).
