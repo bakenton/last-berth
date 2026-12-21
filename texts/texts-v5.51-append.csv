@@ -1,0 +1,109 @@
+UI,u_launchIn,Launch in,,v5.51 no night,live,new
+UI,u_arkLvlSub,ark level,,v5.51 no night,live,new
+UI,u_leaveLose,{n} people stay behind and are lost.,,v5.51 no night,live,new
+UI,u_lostLeave,Lost to the early launch,,v5.51 no night,live,new
+UI,nar_arkP1,Your empire is big enough. The galaxy is dying — go to the next one. Build the ark.,,v5.51 no night,live,new
+UI,nar_N13basic,The program was not finished: a basic ark sailed with {n} aboard.,,v5.51 no night,live,new
+UI,nar_N13early,The ark sailed {y} years early with {n} aboard. {p} people stayed behind.,,v5.51 no night,live,new
+UI,statBasic,Basic ark,,v5.51 no night,live,new
+UI,statBasicV,level {l},,v5.51 no night,live,new
+UI,u_endEarly,Launched early,,v5.51 no night,live,new
+UI,tut_mCount,"The clock up here counts the years until the ark leaves, because the galaxy will not wait.",,v5.51 no night,live,new
+UI,ax_ti_mCount,The countdown,,v5.51 no night,live,new
+UI,tut_mLaunch,"Holding LAUNCH sends the ark now, and whoever is not aboard stays behind, so read the number it shows first.",,v5.51 no night,live,new
+UI,ax_ti_mLaunch,Launching early,,v5.51 no night,live,new
+UI,ax_ark_drive,"The Generation {g} drive is done, so the ark can cross; pods and the convoy decide who wakes.",,v5.51 no night,live,new
+UI,ax_doomsday,"{n} years to launch, and Earth is queuing for pods — count who is still at home.",,v5.51 no night,live,new
+UI,ax_last_flight,"That hull cannot be back before the launch, so whoever it carries stays out there.",,v5.51 no night,live,new
+UI,a_nightrecall,{n} years to launch. {h} hands on hulls away from Earth and {c} on colonies will not sail. Bring them home.,,v5.51 no night,live,changed
+LOG,night_near,{n} YEARS TO LAUNCH. {s} would sail today.,,v5.51 no night,live,changed
+LOG,shift_night,SHIFT {n} TAKES THE HELM. {n2} years to launch. Berths for {b}; {h} standing at home. The note says: stop building. Start bringing them in.,,v5.51 no night,live,changed
+LOG,old_night,The charts call the new ring OLD WATCH. Nobody at the Helm remembers who named it.,,v5.51 no night,live,changed
+UI,a_arkd_late,The ark drive (Generation {g}) is due in year {y} at this pace — {l} {yrl} after launch. Feed the drive programme.,,v5.51 no night,live,changed
+UI,a_arkd_tight,The ark drive (Generation {g}) is due in year {y} — only {l} {yrl} before launch.,,v5.51 no night,live,changed
+LOG,ark_drive,GENERATION {g} DRIVE CAN PUSH THE ARK. Now the pods and the convoy decide who wakes at the other end.,,v5.51 no night,live,changed
+LOG,ark_grounded,"THE LAUNCH CAME AND THE ARK STAYED ON THE PIER. {b} aboard, and no Generation {g} drive to push them.",,v5.51 no night,live,changed
+VOICE,doomsday.1,"{n} years to launch, and the hall of the Helm is full every morning: people stand under the name plates and wait. Some of them say the date is a lie the Helm tells to keep them digging. Some say the ark is for us and not for them, and they are not wrong about the arithmetic: pods for {b}, {h} standing at home. I have stopped reading what they paint on the bulkheads. The lines still run.",,v5.51 no night,live,changed
+VOICE,doomsday.2,"There is a congregation on the pier now. They hold a service at every launch and a wake at every landing. They do not want a pod; they say the departure is owed. The yards work around them. I have {h} at home, pods for {b}, and {n} years. I do not have time to argue with the ones who have decided.",,v5.51 no night,live,changed
+VOICE,disaster.1,"{p}: dome two lost pressure in the small hours. {q} did not wake. We have moved into dome one and it is enough room, which is the worst thing I have written to you.",,v5.51 no night,live,changed
+LOG,doomsday,"{n} YEARS TO LAUNCH. Earth has learned to live by the date: congregations on the pier, the Helm guarded, children taught the year before they are taught to read. Pods for {b}; {h} standing at home.",,v5.51 no night,live,changed
+LOG,shift_dated,SHIFT {n} TAKES THE HELM. The first to inherit a year instead of a chart: {n2} years to launch. {c} worlds answering. The note says: they will not be here for it; work anyway.,,v5.51 no night,live,changed
+LOG,shift_long,SHIFT {n} TAKES THE HELM. {n2} years to launch. Nobody at the Helm was born before the date. {c} worlds answering; the drive programme is the only line on the board anyone asks about.,,v5.51 no night,live,changed
+LOG,shift_long2,SHIFT {n} TAKES THE HELM. {n2} years to launch. The shift raises its children for one trade now: the drive. {c} worlds answering. The handover note is a drawing of the ark; the yards have not started it.,,v5.51 no night,live,changed
+LOG,shift_long3,"SHIFT {n} TAKES THE HELM. {n2} years to launch. The date is taught in schools now as a fact about the world, like the tides. {c} worlds answering, {h} hands at home, and every one of them knows the year.",,v5.51 no night,live,changed
+LOG,shift_dusk,SHIFT {n} TAKES THE HELM. {n2} years to launch. There is a congregation on the pier that holds a service at every launch. Berths for {b}; {h} standing at home. The note says: do not argue with them; count them.,,v5.51 no night,live,changed
+LOG,shift_dusk2,SHIFT {n} TAKES THE HELM. {n2} years to launch. Three of this shift asked to be struck from the berth list. The previous shift granted it and wrote nothing else. Berths for {b}; {h} standing at home.,,v5.51 no night,live,changed
+LOG,shift_dusk3,SHIFT {n} TAKES THE HELM. {n2} years to launch. The yards run three shifts; the pier runs a fourth that builds nothing and sings. {c} worlds answering. The note says: bring them in while the lines still hold.,,v5.51 no night,live,changed
+MSG,mutiny,That crew has refused the run. The hull takes no orders.,,v5.51 no night,live,changed
+MSG,night,The ark program has not opened yet.,,v5.51 no night,live,changed
+LOG,mutiny_warn,THE CREWS ARE COUNTING. In {n} years the first line ({p}) refuses to sail; from then on hulls come home and stay. To hold until launch Earth needs about {f} rations; the larders hold {h}.,,v5.51 no night,live,changed
+UI,a_mutinysoon,"Crews start refusing in {n} years ({p} first). Stock rations now: about {l} to reach the launch, {h} in the larders.",,v5.51 no night,live,changed
+UI,noteArk,The ark program,,v5.51 no night,live,changed
+UI,liftCut,Cut off. No courier would be home before launch — the {k} here stay.,,v5.51 no night,live,changed
+MSG,evacLate,Too late for {p}: a courier would not be home before launch.,,v5.51 no night,live,changed
+LOG,world_cut,{p} IS CUT OFF. No courier can go out and be home before launch. {n} people stay there.,,v5.51 no night,live,changed
+MSG,orderNight,No crew will sign for this line so close to launch.,,v5.51 no night,live,changed
+UI,u_night,Ark program,,v5.51 no night,live,changed
+UI,u_foodPastNight,past the launch,,v5.51 no night,live,changed
+UI,u_alFoodNight,Rations end {n} years before launch.,,v5.51 no night,live,changed
+UI,u_noDate,The ark program has not opened,,v5.51 no night,live,changed
+UI,u_noDateHint,It opens when ring {n} is charted — or in year {y} regardless.,,v5.51 no night,live,changed
+UI,u_theNight,The launch,,v5.51 no night,live,changed
+UI,u_ifToday,If the ark left today,,v5.51 no night,live,changed
+UI,u_aLiftC,Then {n} people stay behind,,v5.51 no night,live,changed
+UI,tut_m18,"The galaxy is dying, so the empire must leave it: the ark program is up here, and its launch year waits behind the door past the last ring.",,v5.51 no night,live,changed
+UI,tut_m19,The ark takes everyone on Earth aboard when it leaves; pods wake them by the share of the fleet standing in its convoy that day.,,v5.51 no night,live,changed
+UI,tut_m20,Press the ring to put hulls in the convoy: a hull counts only if it stands at the pier on the day of the launch.,,v5.51 no night,live,changed
+UI,tut_m21,Last lift: the year a courier must leave to bring everyone home before launch.,,v5.51 no night,live,changed
+UI,nar_N13c,Earth did not live to see the launch: hunger came first.,,v5.51 no night,live,changed
+UI,u_arkFed,last to launch,,v5.51 no night,live,changed
+UI,tut_m28,"Wake and sleep on: who would wake if the ark left today, and who would sleep on. Both numbers stay up here.",,v5.51 no night,live,changed
+UI,o_jNight,Launch,,v5.51 no night,live,changed
+UI,od_night_dated,Launch set: year {y},,v5.51 no night,live,changed
+UI,h_earth_3,Launch — the year the ark leaves. Nothing else does.,,v5.51 no night,live,changed
+UI,h_ark_w,The ark is the only way out.,,v5.51 no night,live,changed
+UI,h_world_5,Last evacuation — the year a courier must leave to bring everyone home before launch.,,v5.51 no night,live,changed
+UI,ow_surveyDate,New worlds — and the ark program.,,v5.51 no night,live,changed
+UI,tm_p25,GALAXY · outer arm ... collapsing,,v5.51 no night,live,changed
+UI,tm_p26,ARK PROGRAM · launch ... no data,,v5.51 no night,live,changed
+UI,u_evacQLate,The world is empty. No courier would be home before launch.,,v5.51 no night,live,changed
+LOG,door_opened,"THE DOOR IS OPEN. The last survey goes past ring {r} and comes back with a date: the ark launches in year {y}. Ring {r} goes dark in {d} years; the rings follow it in, one by one. There is no way back.",,v5.51 no night,live,changed
+UI,u_doorBtn,Open the door,,v5.51 no night,live,changed
+UI,u_doorPast,Past ring {r} there is no chart — only the door.,,v5.51 no night,live,changed
+UI,u_doorB1,Ring {r} is the last. Past it there is no chart — only the door.,,v5.51 no night,live,changed
+UI,u_doorB2,"Open the door and the launch gets its date: year {y}, {n} years from today. The rings go dark from the edge in — ring {r} in {d} years, the inner ones after it. Whatever is out there when its ring goes dark is lost: worlds, people, hulls.",,v5.51 no night,live,changed
+UI,tut_mDoor,"Past the last ring there is only the door, and it cannot be undone: open it when the ark is ready, because the launch gets its date and the rings go dark from the edge in.",,v5.51 no night,live,changed
+UI,tut_mDark,"Each ring goes dark on the year the chart names, so bring its people home before then: a courier must get there in time.",,v5.51 no night,live,changed
+LOG,left_early,The ark launched {n} years early. {p} people stayed behind.,,v5.51 no night,live,changed
+UI,u_leaveIn,The ark launches in {n} {yr}.,,v5.51 no night,live,changed
+UI,u_leftEarly,Launched early,,v5.51 no night,live,changed
+UI,ax_muse1,I keep wondering what is out past the edge of the map. Not knowing is the worst of it.,,v5.51 no night,live,changed
+UI,ax_ti_m18,The ark program,,v5.51 no night,live,changed
+UI,ax_ti_N12a,Four hundred years,,v5.51 no night,live,changed
+UI,nar_N12a,Four hundred years to launch. People start counting.,,v5.51 no night,live,changed
+UI,nar_N12b,One hundred years to launch. Earth queues for the ark — there are more in the line than pods.,,v5.51 no night,live,changed
+UI,nar_N12c,"Twenty-five years to launch. The ark is packed, and people keep coming.",,v5.51 no night,live,changed
+UI,hNight,Launch,,v5.51 no night,live,changed
+UI,nightT,THE LAUNCH HAS A DATE,,v5.51 no night,live,changed
+UI,endNight0,THE ARK LEFT,,v5.51 no night,live,changed
+UI,arkdLate,{n} {yr} after launch,,v5.51 no night,live,changed
+UI,nightDrive,And one thing the readings make plain: no drive we have can outrun the collapse. An ark needs a <b>Generation {g}</b> drive. Make it ready before the launch.,,v5.51 no night,live,changed
+UI,shLeft,To launch,,v5.51 no night,live,changed
+UI,lineWait_mutiny,no crew will sign for this line so close to launch,,v5.51 no night,live,changed
+UI,ffHint,Fast-forward: the shift reports do not stop the clock. Big news still does.,,v5.51 no night,live,changed
+UI,liftNone,No courier in the fleet can get there and be home before launch. A new one laid down now still could.,,v5.51 no night,live,changed
+UI,u_flFoodNight,"Rations end ≈ {y}, before launch",,v5.51 no night,live,changed
+UI,u_convoyHint,A hull counts when it stands in the convoy at Earth's pier on the day of the launch. The capsules wake by the convoy's share of the fleet.,,v5.51 no night,live,changed
+UI,ow_ark,Only those in pods leave.,,v5.51 no night,live,changed
+UI,os_door,Past the last ring: only the door,,v5.51 no night,live,changed
+UI,ow_door,Sets the launch: {k} years to bring the empire home.,,v5.51 no night,live,changed
+UI,u_nightNo,not set yet,,v5.51 no night,live,changed
+UI,u_nightKnows,Launch,,v5.51 no night,live,changed
+UI,u_nightWhen,year {y} · {n} years left,,v5.51 no night,live,changed
+UI,u_nightFrom,"The date is behind the door, past the last ring.",,v5.51 no night,live,changed
+UI,u_nightCame,"The date came from behind the door, past the last ring.",,v5.51 no night,live,changed
+UI,u_leave,Hold to launch now,,v5.51 no night,live,changed
+UI,u_leaveLoses,Not ready: only a basic ark would leave.,,v5.51 no night,live,changed
+LOG,ark_sailed,"THE ARK LAUNCHED. {s} aboard. {b} behind — on hulls, on worlds, on the pier. The Helm logged the departure and then logged nothing.",,v5.51 no night,live,changed
+LOG,night_known,"THE ARK PROGRAM OPENS. Your empire is big enough, and the galaxy is dying: past the last ring space is falling in on itself. Go to the next galaxy. Build the ark. Its launch date waits past ring {r}.",,v5.51 no night,live,changed
+LOG,ark_basic,The ark program was not finished. A basic ark (level {l}) launched with {n} aboard; {w} woke.,,v5.51 no night,live,changed

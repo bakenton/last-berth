@@ -21,7 +21,7 @@ const TMP=require('os').tmpdir();
 
   // === the Night is dated; the Ark tab shows the hive
   await run(300);
-  await p.evaluate(()=>{ if(!LN.night) revealNight(LN); LN.nightSeen=true; LNdraw() }); await U.clear();
+  await p.evaluate(()=>{ if(!LN.night) LNdate(LN); LN.nightSeen=true; LNdraw() }); await U.clear();
   const r1=await ark();
   ok('no deposit button any more', !(await p.$('#ovl [data-act="arkplan"]')));
   ok('the hive at rest: WAKE and SLEEP ON, no card yet', /Wake/.test(r1)&&/Sleep on/i.test(r1)&&!(await p.$('#arkcard')), r1.slice(0,160));
@@ -105,7 +105,7 @@ const TMP=require('os').tmpdir();
   // === strings on a second desk (v5.05: English only)
   const q=await UI.newPage(b,{file:page}); const V=UI.ui(q);
   await V.start('en',11);
-  await q.evaluate(()=>{ const E=LN.earth; E.metal=9e4;E.parts=9e4;E.fuel=9e4;E.food=9e4; LN.driveLvl=0; LN.gen=0; if(!LN.night) revealNight(LN); LN.nightSeen=true; LNdraw() });
+  await q.evaluate(()=>{ const E=LN.earth; E.metal=9e4;E.parts=9e4;E.fuel=9e4;E.food=9e4; LN.driveLvl=0; LN.gen=0; if(!LN.night) LNdate(LN); LN.nightSeen=true; LNdraw() });
   await V.clear(); await q.evaluate(()=>{ LNU.win='ark'; LNdraw() });
   await V.tap('#ovl .hold .hr[data-v="1"] .hx');
   const ru=await q.evaluate(()=>document.getElementById('ovl').textContent.replace(/\s+/g,' '));

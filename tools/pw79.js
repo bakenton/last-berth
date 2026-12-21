@@ -72,7 +72,7 @@ const out=[]; const ok=(n,c,x)=>out.push((c?'PASS ':'FAIL ')+n+(x!==undefined?' 
   ok('11: before the move the line carries; after it — the figure is off and a hatched −x stands', sid&&!r0.leave&&/Line carries\s*[1-9]/.test(r0.t)&&r1.leave&&/Line carries\s*0\.0\/yr\s*.*−/.test(r1.t)&&r1.bar==='0%', JSON.stringify({r0,r1}));
   await U.closeWin();
   // 7: paid, not hacked
-  await p.evaluate(()=>{ LN.hackGate=true; const E=LN.earth; LN.driveLvl=2; LN.gen=2; ensureGen(2); while(SECTORS.length<6) openSector(LN); revealNight(LN); LN.nightSeen=true; LN.night=3802; E.people=5180; E.metal=31400; E.food=21400; E.fuel=9100; E.parts=2460; LNU.notes=[]; LNU.pf=null; LNdraw() });
+  await p.evaluate(()=>{ LN.hackGate=true; const E=LN.earth; LN.driveLvl=2; LN.gen=2; ensureGen(2); while(SECTORS.length<6) openSector(LN); LNdate(LN); LN.nightSeen=true; LN.night=3802; E.people=5180; E.metal=31400; E.food=21400; E.fuel=9100; E.parts=2460; LNU.notes=[]; LNU.pf=null; LNdraw() });
   await U.clear(); await U.tab('ark'); await p.waitForTimeout(200);
   const before=await p.evaluate(()=>({f:Math.round(LN.earth.food),m:Math.round(LN.earth.metal)}));
   await U.tap('#ovl .hold .hr[data-v="1"] .hx'); await U.tap('#arkcard [data-act="arkbuy"]'); await p.waitForTimeout(200);

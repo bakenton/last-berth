@@ -19,7 +19,7 @@ const BOT=fs.readFileSync('pw11.js','utf8').split('const BOT=`')[1].split('`;')[
   console.log('voice lines in 300y:', vo.length, vo.slice(0,8).join(' | '));
   console.log('strips seen in 300y:', seen);
   // the date, a last flight, the pier — the events that used to raise a forced word
-  await p.evaluate(()=>{ const G=window.LN; G.nightSeen=true; revealNight(G); }); await redraw();
+  await p.evaluate(()=>{ const G=window.LN; G.nightSeen=true; LNdate(G); }); await redraw();
   let s=await strips(); console.log('night_dated strips:', s.n, JSON.stringify(s.txt));
   await p.evaluate(()=>{ const G=window.LN; G.night=G.day+20; }); await redraw();
   const k=await p.evaluate(()=>{const G=window.LN; const fr=G.ships.find(s=>s.mode==='idle'&&s.at==='earth'&&!(s.from&&s.to)); const w=Object.keys(G.colonies).find(k=>fr&&canReachSector(fr,planet(k).sec)); return {w,s:fr&&fr.id}});

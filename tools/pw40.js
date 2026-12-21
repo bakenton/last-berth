@@ -26,7 +26,7 @@ const TMP=require('os').tmpdir();
   ok('no Night — no last-lift line', await p.evaluate(id=>lastLift(LN,id)===null,mine)&&!/Last evacuation/.test(await win()));
 
   // === the Night is dated, far away: a quiet line with the year
-  const rt=await p.evaluate(id=>{ if(!LN.night) revealNight(LN); LN.nightSeen=true; return legDays(LN,'earth',id,LN.ships.filter(s=>HULLS[s.hull].key==='courier'&&s.mode!=='dead')[0])*2 },mine);
+  const rt=await p.evaluate(id=>{ if(!LN.night) LNdate(LN); LN.nightSeen=true; return legDays(LN,'earth',id,LN.ships.filter(s=>HULLS[s.hull].key==='courier'&&s.mode!=='dead')[0])*2 },mine);
   await U.clear();
   await p.evaluate(a=>{ LN.night=LN.day+a.rt+200; LNdraw() },{rt}); await show(mine);
   const w1=await win(), l1=await p.evaluate(id=>lastLift(LN,id),mine);
@@ -50,7 +50,7 @@ const TMP=require('os').tmpdir();
   ok('cut off: the window says the people stay', new RegExp(pop+' (here )?(stay|people)|stay').test(w3)||/cut off/i.test(w3), (w3.match(/.{0,60}(cut off|stay).{0,60}/i)||[''])[0]);
   await U.tap('#ovl [data-act="evac"]');
   const t3=await toasts();
-  ok('pressing it tells why', /Too late for .{1,30}: a courier would not be home before the Night/.test(t3), t3.slice(0,200));
+  ok('pressing it tells why', /Too late for .{1,30}: a courier would not be home before launch/.test(t3), t3.slice(0,200));
   ok('the rule itself refuses (abandon → evacLate)', await p.evaluate(id=>{ var s=LN.ships.filter(s=>HULLS[s.hull].key==='courier'&&s.mode==='idle'&&s.at==='earth'&&!s.mutiny)[0]; return s?abandon(LN,s.id,id):'no free courier' },mine)==='evacLate');
   await p.keyboard.press('Escape');   // v4.49: a world window stops the clock — closed before time runs
   await p.evaluate(()=>{ LNU.paused=false; LNdraw() }); let seen='';

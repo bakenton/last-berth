@@ -4,7 +4,7 @@ const {chromium}=require(process.env.LB_PLAYWRIGHT||'playwright');
 const fs=require('fs');
 const BOT=fs.readFileSync('pw11.js','utf8').split('const BOT=`')[1].split('`;')[0];
 async function capture(b,file,lang){
-  const p=await b.newPage({viewport:{width:1600,height:1000}});
+  const p=await b.newPage({viewport:{width:1600,height:1000}}); await p.addInitScript(()=>{ window.LNdate=function(G){ if(G.night) return; G.night=G.day+3300; G.pauseNow=true; if(G.arkMark===null||G.arkMark===undefined) G.arkMark=Math.min(K.GEN_LAST,Math.max(K.ARK_DRIVE_MIN,(G.driveLvl||0)+K.ARK_ABOVE)); log(G,'night_dated',{y:G.night,n:3300}) } });
   const errs=[]; p.on('pageerror',e=>errs.push(String(e)));
   const tap=async sel=>{const L=p.locator(sel).first(); await L.scrollIntoViewIfNeeded(); const bb=await L.boundingBox(); if(!bb) throw new Error('no '+sel); await p.mouse.click(bb.x+bb.width/2,bb.y+bb.height/2); await p.waitForTimeout(90)};
   const txt=async sel=>(await p.evaluate(s=>{const e=document.querySelector(s);return e?e.textContent:''},sel)).replace(/\s+/g,' ').trim();
@@ -31,7 +31,7 @@ async function capture(b,file,lang){
   await p.evaluate(()=>{ const s=[...document.querySelectorAll('[data-act="survey"]')][0]; }); 
   // ending
   // v4.24: build ark by buying level 1 (was buildArk which added berths incrementally)
-  await p.evaluate(()=>{ const G=window.LN; G.earth.people=900; G.earth.metal=1e4; G.earth.parts=1e4; G.earth.fuel=1e4; G.earth.food=1e4; if(!G.night) revealNight(G); G.nightSeen=true; arkBuy(G,1); G.night=G.day+2; for(let i=0;i<3;i++){ tick(G); G.pauseNow=false } });
+  await p.evaluate(()=>{ const G=window.LN; G.earth.people=900; G.earth.metal=1e4; G.earth.parts=1e4; G.earth.fuel=1e4; G.earth.food=1e4; if(!G.night) LNdate(G); G.nightSeen=true; arkBuy(G,1); G.night=G.day+2; for(let i=0;i<3;i++){ tick(G); G.pauseNow=false } });
   await tap('.tab[data-tab="worlds"]'); await p.waitForTimeout(150);
   S.end=await txt('#ovbox');
   await p.close();

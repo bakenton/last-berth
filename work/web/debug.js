@@ -13,6 +13,10 @@ function say(t){ var o=document.getElementById('god-msg'); if(o) o.textContent=t
 function pause(){ U().paused=true }
 
 /* ---- actions ---- */
+/* v5.51: the core's old dating call (revealNight) is gone. The panel and the scenarios' GOD.night / nightIn / arkReady still need «a dated end, no door»: the ark program
+   open, the end date set far (or by nightIn), no rings going dark. The door itself is opened as a player does (the Door window, or openDoor in the core). */
+function dateIt(g){ if(g.night) return; g.night=g.day+3300; g.pauseNow=true;
+  if(g.arkMark===null||g.arkMark===undefined) g.arkMark=Math.min(K.GEN_LAST,Math.max(K.ARK_DRIVE_MIN,(g.driveLvl||0)+K.ARK_ABOVE)); log(g,'night_dated',{y:g.night,n:3300}) }
 var A={
   skip:function(n){ var g=G(), t0=g.day, t=performance.now();
     for(var i=0;i<n&&!g.over;i++){ tick(g); g.pauseNow=false; g.shiftOpen=false; if(performance.now()-t>8000){ say('прервано по времени на году '+g.day); break } }
@@ -22,11 +26,11 @@ var A={
   res:function(k,n){ var g=G(); g.earth[k]+=n; mark(k+' +'+n); draw() },
   maxAll:function(){ var E=G().earth; E.metal=E.food=E.fuel=E.parts=50000; E.people=Math.max(E.people,3000); mark('max'); draw() },
   safe:function(){ var g=G(); g.safe=!g.safe; mark('safe '+g.safe); say('safe (корабли не пропадают): '+g.safe) },
-  night:function(){ revealNight(G()); mark('reveal night'); draw() },
-  nightIn:function(n){ var g=G(); if(!g.night) revealNight(g); g.night=g.day+n; mark('night in '+n); draw() },
+  night:function(){ dateIt(G()); mark('date the end'); draw() },
+  nightIn:function(n){ var g=G(); dateIt(g); g.night=g.day+n; mark('night in '+n); draw() },
   drive:function(){ var g=G(); driveMark(g);   /* v5.47 (the reviewer, 30.11): the core's own step, so the mark brings its gift (was a copy by hand: no gift_gen) */ while(SECTORS.length<Math.min(sectorLimit(g.gen),SECTORS.length+2)) openSector(g); mark('drive '+g.driveLvl); draw() },
   chart:function(){ openSector(G()); mark('chart'); draw() },
-  arkReady:function(){ var g=G(); if(!g.night) revealNight(g); g.driveLvl=g.arkMark; g.gen=g.driveLvl; ensureGen(g.gen); mark('ark ready'); draw() },
+  arkReady:function(){ var g=G(); dateIt(g); g.driveLvl=g.arkMark; g.gen=g.driveLvl; ensureGen(g.gen); mark('ark ready'); draw() },
   hull:function(i){ var g=G(), h=HULLS[i]; if(!h) return;
     var s={id:g.nextShip++,hull:i,cap:h.cap,gen:h.gen,crew:h.crew||0,mode:'idle',t:0,at:'earth',target:null,route:null,auto:true,
       cargo:{metal:0,food:0,fuel:0,parts:0,people:0},out:{metal:0,food:0,parts:0,people:0},take:{metal:0,food:0,fuel:0,parts:0},missDays:0,bearing:null,job:null};

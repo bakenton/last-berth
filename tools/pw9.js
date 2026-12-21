@@ -17,7 +17,7 @@ const UI=require('./pw-ui.js');
   await U.years(3,10,200); await p.waitForTimeout(100);
   await p.screenshot({path:'v3-desk.png'});
   // force the Night
-  await p.evaluate(()=>{ const G=window.LN; G.earth.metal=9000;G.earth.parts=3000;G.earth.fuel=9000;G.earth.food=9000; revealNight(G); LNdraw(); });
+  await p.evaluate(()=>{ const G=window.LN; G.earth.metal=9000;G.earth.parts=3000;G.earth.fuel=9000;G.earth.food=9000; LNdate(G); LNdraw(); });
   console.log('night modal shown:', (await p.evaluate(()=>LNI.big()))==='night', '| title:', await p.textContent('#noteL h2').catch(()=>''));
   await p.screenshot({path:'v4-night.png'});
   await U.tap('[data-act="nightok"]'); await p.waitForTimeout(200);

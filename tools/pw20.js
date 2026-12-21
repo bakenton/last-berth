@@ -7,7 +7,7 @@ const UI=require('./pw-ui.js');
  for(const vp of [{width:1280,height:720},{width:390,height:844}]){
   const p=await UI.newPage(b,{vp:vp}); const U=UI.ui(p);
   await U.start('en',309573272);
-  await p.evaluate(()=>{ const G=window.LN; for(let i=0;i<300;i++){ tick(G); G.pauseNow=false } revealNight(G); G.nightSeen=true; LNdraw() });
+  await p.evaluate(()=>{ const G=window.LN; for(let i=0;i<300;i++){ tick(G); G.pauseNow=false } LNdate(G); G.nightSeen=true; LNdraw() });
   await U.clear(); await U.tab('worlds'); await U.tab('earth'); await p.waitForTimeout(150);
   const r=await p.evaluate(()=>{ const t=document.getElementById('top'), tb=t.getBoundingClientRect();
     return {topH:Math.round(tb.height), scrollW:document.documentElement.scrollWidth, vw:innerWidth} });   // полоса в одну строку: высота ≈ 46 px

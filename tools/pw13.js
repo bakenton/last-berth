@@ -19,7 +19,7 @@ const DIR=UI.WORK+'/', URL='https://sheet.test/pub?output=csv';
   const open=async(file,route,lang)=>{
     const p=await UI.newPage(b,{file:file}); const U=UI.ui(p);
     if(route) await p.route('https://sheet.test/**',route);
-    await U.start(lang||'en'); await p.evaluate(()=>{ revealNight(window.LN); LNdraw() });
+    await U.start(lang||'en'); await p.evaluate(()=>{ LNdate(window.LN); LNdraw() });
     return {p:p,U:U} };
   // меню ≡ открывается после закрытия большого окна (Ночь открыта сценарием)
   const openMenu=async(U,p)=>{ await U.clear(); await U.tap('[data-act="pop"][data-v="menu"]'); return p.evaluate(()=>LNU.pop==='menu') };

@@ -399,3 +399,95 @@ UI	fl_gift	Gifts
 UI	h_tech_3	Parts for the programme — the second gate: hold START and a works makes them.	
 UI	u_sigArkBody	Earth can pay for the next ring of capsules.	Земля может оплатить следующее кольцо капсул. Приказ — во вкладке «Ковчег».
 UI	u_nightDrive	No drive we have can outrun the collapse. The ark needs a <b>Generation {g}</b> drive.	Ни один наш двигатель не уйдёт от схлопывания. Ковчегу нужен двигатель <b>поколения {g}</b> — счёт ведёт вкладка «Ковчег».
+UI	a_nightrecall	{n} years to launch. {h} hands on hulls away from Earth and {c} on colonies will not sail. Bring them home.	
+LOG	night_near	{n} YEARS TO LAUNCH. {s} would sail today.	
+LOG	shift_night	SHIFT {n} TAKES THE HELM. {n2} years to launch. Berths for {b}; {h} standing at home. The note says: stop building. Start bringing them in.	
+LOG	old_night	The charts call the new ring OLD WATCH. Nobody at the Helm remembers who named it.	
+UI	a_arkd_late	The ark drive (Generation {g}) is due in year {y} at this pace — {l} {yrl} after launch. Feed the drive programme.	
+UI	a_arkd_tight	The ark drive (Generation {g}) is due in year {y} — only {l} {yrl} before launch.	
+LOG	ark_drive	GENERATION {g} DRIVE CAN PUSH THE ARK. Now the pods and the convoy decide who wakes at the other end.	
+LOG	ark_grounded	THE LAUNCH CAME AND THE ARK STAYED ON THE PIER. {b} aboard, and no Generation {g} drive to push them.	
+VOICE	doomsday.1	{n} years to launch, and the hall of the Helm is full every morning: people stand under the name plates and wait. Some of them say the date is a lie the Helm tells to keep them digging. Some say the ark is for us and not for them, and they are not wrong about the arithmetic: pods for {b}, {h} standing at home. I have stopped reading what they paint on the bulkheads. The lines still run.	
+VOICE	doomsday.2	There is a congregation on the pier now. They hold a service at every launch and a wake at every landing. They do not want a pod; they say the departure is owed. The yards work around them. I have {h} at home, pods for {b}, and {n} years. I do not have time to argue with the ones who have decided.	
+VOICE	disaster.1	{p}: dome two lost pressure in the small hours. {q} did not wake. We have moved into dome one and it is enough room, which is the worst thing I have written to you.	
+LOG	doomsday	{n} YEARS TO LAUNCH. Earth has learned to live by the date: congregations on the pier, the Helm guarded, children taught the year before they are taught to read. Pods for {b}; {h} standing at home.	
+LOG	shift_dated	SHIFT {n} TAKES THE HELM. The first to inherit a year instead of a chart: {n2} years to launch. {c} worlds answering. The note says: they will not be here for it; work anyway.	
+LOG	shift_long	SHIFT {n} TAKES THE HELM. {n2} years to launch. Nobody at the Helm was born before the date. {c} worlds answering; the drive programme is the only line on the board anyone asks about.	
+LOG	shift_long2	SHIFT {n} TAKES THE HELM. {n2} years to launch. The shift raises its children for one trade now: the drive. {c} worlds answering. The handover note is a drawing of the ark; the yards have not started it.	
+LOG	shift_long3	SHIFT {n} TAKES THE HELM. {n2} years to launch. The date is taught in schools now as a fact about the world, like the tides. {c} worlds answering, {h} hands at home, and every one of them knows the year.	
+LOG	shift_dusk	SHIFT {n} TAKES THE HELM. {n2} years to launch. There is a congregation on the pier that holds a service at every launch. Berths for {b}; {h} standing at home. The note says: do not argue with them; count them.	
+LOG	shift_dusk2	SHIFT {n} TAKES THE HELM. {n2} years to launch. Three of this shift asked to be struck from the berth list. The previous shift granted it and wrote nothing else. Berths for {b}; {h} standing at home.	
+LOG	shift_dusk3	SHIFT {n} TAKES THE HELM. {n2} years to launch. The yards run three shifts; the pier runs a fourth that builds nothing and sings. {c} worlds answering. The note says: bring them in while the lines still hold.	
+MSG	mutiny	That crew has refused the run. The hull takes no orders.	
+MSG	night	The ark program has not opened yet.	
+LOG	mutiny_warn	THE CREWS ARE COUNTING. In {n} years the first line ({p}) refuses to sail; from then on hulls come home and stay. To hold until launch Earth needs about {f} rations; the larders hold {h}.	
+UI	a_mutinysoon	Crews start refusing in {n} years ({p} first). Stock rations now: about {l} to reach the launch, {h} in the larders.	
+UI	noteArk	The ark program	
+UI	liftCut	Cut off. No courier would be home before launch — the {k} here stay.	
+MSG	evacLate	Too late for {p}: a courier would not be home before launch.	
+LOG	world_cut	{p} IS CUT OFF. No courier can go out and be home before launch. {n} people stay there.	
+MSG	orderNight	No crew will sign for this line so close to launch.	
+UI	u_night	Ark program	
+UI	u_foodPastNight	past the launch	
+UI	u_alFoodNight	Rations end {n} years before launch.	
+UI	u_noDate	The ark program has not opened	
+UI	u_noDateHint	It opens when ring {n} is charted — or in year {y} regardless.	
+UI	u_theNight	The launch	
+UI	u_ifToday	If the ark left today	
+UI	u_aLiftC	Then {n} people stay behind	
+UI	tut_m18	The galaxy is dying, so the empire must leave it: the ark program is up here, and its launch year waits behind the door past the last ring.	
+UI	tut_m19	The ark takes everyone on Earth aboard when it leaves; pods wake them by the share of the fleet standing in its convoy that day.	
+UI	tut_m20	Press the ring to put hulls in the convoy: a hull counts only if it stands at the pier on the day of the launch.	
+UI	tut_m21	Last lift: the year a courier must leave to bring everyone home before launch.	
+UI	nar_N13c	Earth did not live to see the launch: hunger came first.	
+UI	u_arkFed	last to launch	
+UI	tut_m28	Wake and sleep on: who would wake if the ark left today, and who would sleep on. Both numbers stay up here.	
+UI	o_jNight	Launch	
+UI	od_night_dated	Launch set: year {y}	
+UI	h_earth_3	Launch — the year the ark leaves. Nothing else does.	
+UI	h_ark_w	The ark is the only way out.	
+UI	h_world_5	Last evacuation — the year a courier must leave to bring everyone home before launch.	
+UI	ow_surveyDate	New worlds — and the ark program.	
+UI	tm_p25	GALAXY · outer arm ... collapsing	
+UI	tm_p26	ARK PROGRAM · launch ... no data	
+UI	u_evacQLate	The world is empty. No courier would be home before launch.	
+LOG	door_opened	THE DOOR IS OPEN. The last survey goes past ring {r} and comes back with a date: the ark launches in year {y}. Ring {r} goes dark in {d} years; the rings follow it in, one by one. There is no way back.	
+UI	u_doorBtn	Open the door	
+UI	u_doorPast	Past ring {r} there is no chart — only the door.	
+UI	u_doorB1	Ring {r} is the last. Past it there is no chart — only the door.	
+UI	u_doorB2	Open the door and the launch gets its date: year {y}, {n} years from today. The rings go dark from the edge in — ring {r} in {d} years, the inner ones after it. Whatever is out there when its ring goes dark is lost: worlds, people, hulls.	
+UI	tut_mDoor	Past the last ring there is only the door, and it cannot be undone: open it when the ark is ready, because the launch gets its date and the rings go dark from the edge in.	
+UI	tut_mDark	Each ring goes dark on the year the chart names, so bring its people home before then: a courier must get there in time.	
+LOG	left_early	The ark launched {n} years early. {p} people stayed behind.	
+UI	u_leaveIn	The ark launches in {n} {yr}.	
+UI	u_leftEarly	Launched early	
+UI	ax_muse1	I keep wondering what is out past the edge of the map. Not knowing is the worst of it.	
+UI	ax_ti_m18	The ark program	
+UI	ax_ti_N12a	Four hundred years	
+UI	nar_N12a	Four hundred years to launch. People start counting.	
+UI	nar_N12b	One hundred years to launch. Earth queues for the ark — there are more in the line than pods.	
+UI	nar_N12c	Twenty-five years to launch. The ark is packed, and people keep coming.	
+UI	hNight	Launch	
+UI	nightT	THE LAUNCH HAS A DATE	
+UI	endNight0	THE ARK LEFT	
+UI	arkdLate	{n} {yr} after launch	
+UI	nightDrive	And one thing the readings make plain: no drive we have can outrun the collapse. An ark needs a <b>Generation {g}</b> drive. Make it ready before the launch.	
+UI	shLeft	To launch	
+UI	lineWait_mutiny	no crew will sign for this line so close to launch	
+UI	ffHint	Fast-forward: the shift reports do not stop the clock. Big news still does.	
+UI	liftNone	No courier in the fleet can get there and be home before launch. A new one laid down now still could.	
+UI	u_flFoodNight	Rations end ≈ {y}, before launch	
+UI	u_convoyHint	A hull counts when it stands in the convoy at Earth's pier on the day of the launch. The capsules wake by the convoy's share of the fleet.	
+UI	ow_ark	Only those in pods leave.	
+UI	os_door	Past the last ring: only the door	
+UI	ow_door	Sets the launch: {k} years to bring the empire home.	
+UI	u_nightNo	not set yet	
+UI	u_nightKnows	Launch	
+UI	u_nightWhen	year {y} · {n} years left	
+UI	u_nightFrom	The date is behind the door, past the last ring.	
+UI	u_nightCame	The date came from behind the door, past the last ring.	
+UI	u_leave	Hold to launch now	
+UI	u_leaveLoses	Not ready: only a basic ark would leave.	
+LOG	ark_sailed	THE ARK LAUNCHED. {s} aboard. {b} behind — on hulls, on worlds, on the pier. The Helm logged the departure and then logged nothing.	
+LOG	night_known	THE ARK PROGRAM OPENS. Your empire is big enough, and the galaxy is dying: past the last ring space is falling in on itself. Go to the next galaxy. Build the ark. Its launch date waits past ring {r}.	
+LOG	ark_basic	The ark program was not finished. A basic ark (level {l}) launched with {n} aboard; {w} woke.	

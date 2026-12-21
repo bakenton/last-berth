@@ -87,7 +87,7 @@ function reloadTexts(){
 function textsVisible(){ return !!TXT_URL || /[?&]dev\b/.test(location.search) }
 
 
-var TONE={ring_tremor:'bd',ark_gift:'gd',night_known:'bd',door_opened:'bd',ring_dark:'bd',ring_dark_near:'bd',world_dark:'bd',voice:'vo',shift:'ch',first_landfall:'ch',epitaph:'ch',old_night:'ch',ark_sailed:'ch',ark_woke:'ch',ark_grounded:'ch',ark_noconvoy:'ch',ark_drive:'gd',desk_silent:'ch',night_dated:'bd',night_near:'bd',mutiny_warn:'bd',world_cut:'bd',food_horizon:'bd',ark_block:'gd',crash:'bd',reassigned:'hi',surveyed:'gd',drive_mark:'gd',earth_dead:'bd',colony_founded:'gd',delivered:'gd',awaiting:'hi',quota_ok:'gd',relay_up:'gd',ship_returns:'gd',search_found:'gd',punitive_ok:'gd',hyper:'gd',relief_done:'gd',evacuated:'hi',
+var TONE={ring_tremor:'bd',ark_gift:'gd',night_known:'bd',door_opened:'bd',ring_dark:'bd',ring_dark_near:'bd',world_dark:'bd',voice:'vo',shift:'ch',first_landfall:'ch',epitaph:'ch',old_night:'ch',left_early:'ch',ark_basic:'ch',ark_sailed:'ch',ark_woke:'ch',ark_grounded:'ch',ark_noconvoy:'ch',ark_drive:'gd',desk_silent:'ch',night_dated:'bd',night_near:'bd',mutiny_warn:'bd',world_cut:'bd',food_horizon:'bd',ark_block:'gd',crash:'bd',reassigned:'hi',surveyed:'gd',drive_mark:'gd',earth_dead:'bd',colony_founded:'gd',delivered:'gd',awaiting:'hi',quota_ok:'gd',relay_up:'gd',ship_returns:'gd',search_found:'gd',punitive_ok:'gd',hyper:'gd',relief_done:'gd',evacuated:'hi',
  quota_miss:'bd',ship_missing:'bd',colony_failed:'bd',ship_written_off:'bd',depleted:'hi',works_idle:'hi',starved:'bd',earth_short:'bd',ev_rich:'gd',ev_seam:'gd',ev_short:'bd',mutiny:'bd',ev_wreck:'bd',ev_disaster:'bd',doomsday:'ch',dropped:'dim',drive_started:'gd',hub_lost:'bd',fragment:'hi',order_sent:'hi'};
 
 var KIND={mine:'kMine',farm:'kFarm',well:'kWell',works:'kWorks'};
@@ -108,7 +108,7 @@ var I={
  speed:gp('M4 17 A8 8 0 1 1 20 17')+gp('M12 16 L16 10'),
  range:gp('M12 12 m-2 0 a2 2 0 1 0 4 0 a2 2 0 1 0 -4 0')+gp('M12 12 m-6 0 a6 6 0 1 0 12 0 a6 6 0 1 0 -12 0','stroke-dasharray="2.5 2"')+gp('M12 12 m-10 0 a10 10 0 1 0 20 0 a10 10 0 1 0 -20 0','stroke-dasharray="1.5 2.5" opacity=".6"'),
  lift:gp('M6 3 H18 M6 21 H18 M7 3 C7 9 17 9 17 12 C17 15 7 15 7 21 M17 3 C17 9 7 9 7 12')+fp('M9 19 L12 16 L15 19 Z'),
- night:fp('M15 3 A9.5 9.5 0 1 0 21 17 A8 8 0 0 1 15 3 Z'),
+ night:gp('M12 12 m-8.5 0 a8.5 8.5 0 1 0 17 0 a8.5 8.5 0 1 0 -17 0')+fp('M12 12 m-3 0 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0'),   // v5.51: the ark program's sign (a ring and its centre) — was a moon
  ark:fp('M2 12 L7 7 H18 L22 12 L18 17 H7 Z')+gp('M10 7 V17 M14 7 V17','stroke="#0B0B0C"'),
  drive:fp('M3 8 H11 V16 H3 Z')+fp('M11 8 L16 5 V19 L11 16 Z')+gp('M18 8 H22 M18 12 H23 M18 16 H22'),
  mine:gp('M5 19 L15 9')+gp('M9 5 C13 3 18 5 20 10 C16 8 13 7 9 5 Z')+fp('M3 20 H9 V22 H3 Z'),
@@ -521,8 +521,10 @@ function voiceWatch(){
     else if(e.code==='night_known'){ (U.gifts=U.gifts||[]).unshift({code:'ship'});   // PATH: the ship is opened — one plate, after whatever window stands (giftFlush), ahead of a ring's gift still waiting
       voice('night_known','role_sci',{r:roman(K.RING_LAST-1),g:roman(G.arkMark)},{force:true,day:e.day,seq:e.seq}) }   // v5.41
     else if(e.code==='door_opened') voice('door_opened','role_sci',{y:d.y,r:d.r,d:d.d},{force:true,day:e.day,seq:e.seq});
-    else if(e.code==='ark_drive') voice('ark_drive','role_sci',{g:roman(d.g),w:d.w,y:d.y},{force:true,day:e.day,seq:e.seq});
-    else if(e.code==='doomsday') voice('doomsday','role_chief',{n:d.n,b:d.b,h:d.h},{force:true,day:e.day,seq:e.seq});
+    else if(e.code==='ark_drive'){ voice('ark_drive','role_sci',{g:roman(d.g),w:d.w,y:d.y},{force:true,day:e.day,seq:e.seq});
+      alexSay('ark_drive',fill(T('ax_ark_drive'),{g:roman(d.g)}),'happy',1.6,{force:true}) }   // v5.51: the three events silent since v5.49 speak through her box too
+    else if(e.code==='doomsday'){ voice('doomsday','role_chief',{n:d.n,b:d.b,h:d.h},{force:true,day:e.day,seq:e.seq});
+      alexSay('doomsday',fill(T('ax_doomsday'),{n:d.n}),'sad',1.6,{force:true}) }
     else if(e.code==='shift'&&d.k==='dated') voice('date_shift','role_chief',{y:G.night},{quiet:true,day:e.day,seq:e.seq});
     else if(e.code==='mutiny') voice('mutiny','role_captain',{hull:d.n,p:d.p},{seed:hash32(0x5c,d.n),day:e.day,seq:e.seq,sub:fill(T('pfHull'),{n:d.n,k:U.capt[d.n]||1})});
     else if(e.code==='colony_failed') voice('crash','role_captain',{hull:d.n,p:d.p},{seed:hash32(0x56,d.n),day:e.day,seq:e.seq,sub:fill(T('pfHull'),{n:d.n,k:U.capt[d.n]||1})});
@@ -546,7 +548,8 @@ function voiceWatch(){
     else if(e.code==='colony_founded'){ U.founded++; voice('colony_founded','role_head',{pop:d.pop,p:d.p},{seed:hash32(0x51,(+String(d.p).slice(1)||0)),day:e.day,seq:e.seq}) }
     else if(e.code==='ship_missing'){ var sm=shipById(G,d.n); voice('ship_missing','role_duty',{hull:d.n,crew:sm?sm.crew:0},{day:e.day,seq:e.seq}) }
     else if(e.code==='evacuated'||e.code==='evac_partial') voice('evacuated','role_head',{pop:d.pop,p:d.p},{seed:hash32(0x52,(+String(d.p).slice(1)||0)),day:e.day,seq:e.seq});
-    else if((e.code==='launch_colony'||e.code==='launch_evac')&&G.night){ var sh=shipById(G,d.n); if(sh&&sh.total*2>nightLeft(G)) voice('last_flight','role_captain',{hull:d.n},{force:true,seed:hash32(0x54,d.n),day:e.day,seq:e.seq,sub:fill(T('pfHull'),{n:d.n,k:U.capt[d.n]||1})}) }
+    else if((e.code==='launch_colony'||e.code==='launch_evac')&&G.night){ var sh=shipById(G,d.n); if(sh&&sh.total*2>nightLeft(G)){ voice('last_flight','role_captain',{hull:d.n},{force:true,seed:hash32(0x54,d.n),day:e.day,seq:e.seq,sub:fill(T('pfHull'),{n:d.n,k:U.capt[d.n]||1})});
+      if(!AX.heard.last_flight){ AX.heard.last_flight=true; alexSay('last_flight',T('ax_last_flight'),'sad',1.6,{force:true}) } } }   // said once: a hull that cannot be back is not news every time
   }
   U.voiceSeq=maxSeq;
   // captains: a crossing longer than a career hands the hull to the next one
@@ -1276,8 +1279,8 @@ function winGoals(){ var O=objectives(G), l=objNow(O), D=O.drive, A=O.ark, h='';
     h+='<div class="opg">'+objBar(fill(T('o_jWorlds'),{n:D.need}),Math.min(D.settled,D.need)+' / '+D.need,D.settled/Math.max(1,D.need))+objBar(T('o_jParts'),num(D.work)+' / '+num(D.workNeed),D.work/Math.max(1,D.workNeed),C.parts)+'</div>'+
       '<div class="ogv">'+esc(T('o_jGives'))+'</div>' }
   /* v5.26: the Night is in the journal from year 0 — no date; the way to it (the ring that dates it, core's NIGHT_TRIGGER_SECTORS)
-     is named once the rings and the Tech tab are open. No rule and no reward: revealNight is as it was */
-  if(!G.night){ h+=sec(esc(T('o_jNight')),esc(T('u_nightNo')));   // v5.41: the date is behind the door, past the last ring
+     is named once the rings and the Tech tab are open. No rule and no reward. */
+  if(!G.night&&nightKnown(G)){ h+=sec(esc(T('o_jNight')),esc(T('u_nightNo')));   // v5.41: the date is behind the door, past the last ring; v5.51: said only once the ark program is open
     if(can('tech')&&can('ring2')) h+='<div class="ock yet"><i>✗</i><b>'+esc(T('o_jDate'))+'</b><span>'+esc(fill(T('o_jDateV'),{n:roman(K.RING_LAST-1),a:SECTORS.length,k:K.RING_LAST}))+'</span></div>' }
   if(A&&can('ark')){ if(G.night) h+=sec(esc(T('o_jNight')),esc(fill(T('o_jYear'),{y:A.night}))); else h+=sec(esc(T('u_tabArk')));
     h+='<div class="ah-big"><div class="wk"><small>'+esc(T('u_wake'))+'</small><b>'+num(A.wake)+'</b></div><div class="sl"><small>'+esc(T('u_sleepOn'))+'</small><b>'+num(Math.max(0,A.board-A.wake))+'</b></div></div>';
@@ -1347,11 +1350,13 @@ function drawTop(){
   var h='<div class="logo"><svg class="mk" viewBox="0 0 120 120" aria-hidden="true"><use href="#i-mark"/></svg>LAST BERTH</div><div class="yr"><small>'+esc(T('u_year'))+'</small><b>'+G.day+'</b></div>';
   /* v5.26 (Nikita 13.11: «если сразу будет ночь, то это хороший хук, но когда — пока неизвестно»; a live player left at year 405
      without ever seeing what the game is about): the Night stands up here from year 0, with or without the helper — no year
-     until revealNight dates it (.nd), then the year and the years left, as before */
+     until the door dates it (.nd before it), then the years left */
   /* v5.47 (Nikita 30.11: «i wanna have opportunity to click night and little understand what is it»): the tile is a button, a small card under it */
   var nb=function(cls){ return '<button type="button" class="yr night'+cls+(U.pop==='night'?' on':'')+'" data-act="pop" data-v="night" aria-label="'+attr(T('u_night'))+'">' };
-  h+=G.night?nb('')+'<small>'+ic('night',11,C.red)+esc(T('u_night'))+'</small><b>'+G.night+'</b><span>'+esc(fill(T('u_yearsN'),{n:nightLeft(G)}))+'</span></button>'
-    :nb(' nd')+'<small>'+ic('night',11,C.red)+esc(T('u_night'))+'</small><b>'+esc(T('u_nightQ'))+'</b><span>'+esc(T('u_nightNo'))+'</span></button>';
+  /* v5.51 (Nikita 21.12, «remove all nights mentions»): nothing about the end at the start; from the ark program's opening (ring 3 or year 1000) the tile says
+     ARK PROGRAM and the ark's level; behind the door it counts the years to the launch (G.night - G.day) and names the year */
+  if(G.night) h+=nb('')+'<small>'+ic('night',11,C.red)+esc(T('u_launchIn'))+'</small><b>'+nightLeft(G)+'</b><span>'+esc(fill(T('o_jYear'),{y:G.night}))+'</span></button>';
+  else if(nightKnown(G)) h+=nb(' nd')+'<small>'+ic('night',11,C.ark)+esc(T('u_night'))+'</small><b>'+arkRings(G)+'</b><span>'+esc(T('u_arkLvlSub'))+'</span></button>';
   if(can('ark')&&nightKnown(G)){ var twk=arkWakeN(G), tab_=arkSouls(G); h+='<div class="yr wso" id="topwake"><small>'+esc(T('u_topWake'))+'</small><b style="color:'+C.food+'">'+num(twk)+'</b><span>·</span><b style="color:'+C.ark+'">'+num(Math.max(0,tab_-twk))+'</b></div>' }
   if(can('advisor')){ var n=advRows().filter(function(r){ return r[0]!==C.mid }).length; h+='<button class="adv'+(U.pop==='adv'?' on':'')+(n?'':' calm')+'" type="button" data-act="pop" data-v="adv">'+ic('warn',15)+'<span>'+esc(T('u_needs'))+'</span><b>'+n+'</b></button>' }
   var hz=halted();
@@ -1598,7 +1603,7 @@ function hWm(kind){ return '<span style="color:'+KCOL[kind]+'">'+wmark(kind,true
 function hDep(){ var p=planet(U.win); return resIc(p&&p.kind!=='works'?p.dep:'metal',15) }
 function fullHelpIc(){ return '<b class="htx" style="color:'+C.food+'">'+FULL_G+'</b>' }
 var HELP={
-  earth:function(){ var a=[resIc('people',15),resIc('food',15),ic('night',15,C.red),resIc('metal',15),resIc('parts',15)]; if(foundryShown()) a.push([resIc('parts',15),T('h_earth_6')]); return a },   // v5.48: the foundry's line only when its block is there
+  earth:function(){ var a=[resIc('people',15),resIc('food',15)]; if(nightKnown(G)) a.push([ic('night',15,C.red),T('h_earth_3')]); a.push([resIc('metal',15),T('h_earth_4')],[resIc('parts',15),T('h_earth_5')]); if(foundryShown()) a.push([resIc('parts',15),T('h_earth_6')]); return a },   // v5.48: the foundry's line only when its block is there
   yard:function(){ return [ic('hold',15,C.mid),ic('speed',15,C.mid),ic('range',15,C.mid),resIc('metal',15),genB(G.gen||0),shipIc('courier',26),ic('pier',15,C.people)] },
   ark:function(){ return [hHex(C.ark,true),hHex(C.mid,false),hHex(CLSCOL.courier,true),hDot(C.food),hDot(C.ark),ic('drive',15,C.ark)] },
   worlds:function(){ return [hWm('mine'),hWm('farm'),hWm('well'),hWm('works'),ic('range',15,C.mid),'<b class="htx">%</b>'] },
@@ -1660,7 +1665,7 @@ function winEarth(){ var E=G.earth, nd=G.need||earthNeed(G), t=peopleRate(), h='
   h+=sec(esc(T('u_home')))+'<div class="hero" style="color:'+C.people+'">'+num(E.people)+'<span>'+esc(T('u_peopleW'))+(t!==null?' · '+(t>=0?'+':'−')+Math.abs(t).toFixed(1)+esc(T('u_perYr')):'')+'</span></div>';
   var bx=birthX(); h+=row(resIc('people',13)+esc(T('u_births')),birthTxt(bx),birthCol(bx))+hint(esc(fill(T('u_birthsHint'),{lo:birthTxt(K.FED_MIN),hi:birthTxt(K.FED_MAX),n:K.FED_YEARS,y:Math.floor(E.food/Math.max(0.1,nd.food||1))})));
   h+=row(resIc('food',13)+esc(T('u_foodUntil')),G.foodFc?'≈ '+G.foodFc.y:esc(T(G.night?'u_foodPastNight':'u_foodLong')),G.foodFc?C.red:null);
-  h+=G.night?row(ic('night',13,C.red)+esc(T('u_night')),G.night+' · '+esc(fill(T('u_yearsN'),{n:nightLeft(G)})),C.red):row(ic('night',13,C.red)+esc(T('u_night')),esc(T('u_nightNo')),C.mid);   // v5.26: the row is there before the date too (the «?» sheet names it)
+  if(nightKnown(G)) h+=G.night?row(ic('night',13,C.red)+esc(T('u_launchIn')),nightLeft(G)+' · '+esc(fill(T('o_jYear'),{y:G.night})),C.red):row(ic('night',13,C.ark)+esc(T('u_night')),esc(T('u_nightNo')),C.mid);   // v5.26: the row is there before the date too (the «?» sheet names it)
   h+=row(esc(T('u_liveWorlds')),reach(G))+row(esc(T('u_crossings')),'×'+driveSpeed(G).toFixed(2));
   var pop=0, tr=0; for(var ck in G.colonies) pop+=G.colonies[ck].pop; for(var i=0;i<G.ships.length;i++) tr+=(G.ships[i].cargo.people||0);
   h+=row(esc(T('u_onHulls')),num(crewOut(G)+tr))+row(esc(T('u_onWorlds')),num(pop));
@@ -1698,23 +1703,25 @@ function bigHtml(kind){
   /* v4.36: the end, the Night and the shift speak in the Institute's voice, Alexandra's line under it (NAR N-13, N-09, N-04) */
   if(kind==='over'){ var btns='<div class="nbtn">'+btn(esc(T('exportLog')),'export')+btn(esc(T('newGame')),'new',null,'pri')+'</div>';
     if(G.over==='night'){ var sl=G.souls||0, lb=G.left||leftBehind(G), tier=sl<=0?0:(sl<300?1:(sl<1200?2:3)), behind=lb.home+lb.hulls+lb.colonies+lb.transit;
-      var sailed=!G.grounded&&(G.boarded||0)>0, why='', noWake=sailed?G.boarded-sl:0;
+      var sailed=!G.grounded&&(G.boarded||0)>0, why='', noWake=sailed?G.boarded-sl:0, early=(G.leftEarly||0)>0, lostE=(G.stats&&G.stats.lostLeave)||0;
       if(!sailed){ if(G.grounded) why=fill(T('nar_rsDrive'),{g:roman(G.arkMark)}); else why=T('nar_rsLevel') }
-      return '<div class="nwin '+(sailed&&tier?'good':'bad')+'">'+icap(T('u_year')+' '+G.day+' · '+T('u_theNight'))+
-        (sailed?'<div class="nbig" style="color:'+C.ark+'"><small>'+esc(T('nar_aboard'))+'</small><b>'+num(G.boarded)+'</b></div><p>'+esc(fill(T('nar_N13a'),{n:num(G.boarded)}))+'</p>'
+      /* v5.51: a basic ark (no ready one at the launch) is an ark that carried people; an early launch says so, how early and who stayed; the countdown's own launch is just the launch */
+      var sayEnd=G.basic?fill(T('nar_N13basic'),{n:num(G.boarded)}):(early?fill(T('nar_N13early'),{y:G.leftEarly,n:num(G.boarded),p:num(lostE)}):fill(T('nar_N13a'),{n:num(G.boarded)}));
+      return '<div class="nwin '+(sailed&&tier?'good':'bad')+'">'+icap(T('u_year')+' '+G.day+' · '+T(early?'u_endEarly':'u_theNight'))+
+        (sailed?'<div class="nbig" style="color:'+C.ark+'"><small>'+esc(T('nar_aboard'))+'</small><b>'+num(G.boarded)+'</b></div><p>'+esc(sayEnd)+'</p>'
                :'<p>'+esc(fill(T('nar_N13b'),{reason:why}))+'</p>')+'<div class="rws">'+
         rw2(esc(T('statSouls')),num(G.boarded||0),(G.boarded||0)?'good':'bad')+
         rw2(esc(T('statWoke')),G.grounded?esc(T('arkNoDrive')):num(sl)+' · '+Math.round((G.wake||0)*100)+'%',tier?'good':'bad')+(noWake>0?rw2(esc(T('statNoWake')),num(noWake),'warn'):'')+
-        rw2(esc(T('statBerths')),arkRings(G)+' · '+num(arkCaps(arkRings(G))))+(G.convoy?rw2(esc(T('statConvoy')),G.convoy.have+' / '+G.convoy.all):'')+(G.cargo?rw2(esc(T('statCargo')),price(G.cargo,null)):'')+
+        (G.basic?rw2(esc(T('statBasic')),esc(fill(T('statBasicV'),{l:Math.max(1,arkRings(G))})),'warn'):'')+rw2(esc(T('statBerths')),Math.max(arkRings(G),G.basic?1:0)+' · '+num(arkCaps(Math.max(arkRings(G),G.basic?1:0))))+(G.convoy?rw2(esc(T('statConvoy')),G.convoy.have+' / '+G.convoy.all):'')+(G.cargo?rw2(esc(T('statCargo')),price(G.cargo,null)):'')+
         rw2(esc(T('statLeft')),num(behind)+' · '+lb.hulls+' '+esc(T('lbHulls'))+' · '+lb.colonies+' '+esc(T('lbCol')),'warn')+
-        (G.leftEarly>0?rw2(esc(T('u_leftEarly')),esc(fill(T('u_yearsN'),{n:G.leftEarly}))):'')+
+        (early?rw2(esc(T('u_leftEarly')),esc(fill(T('u_yearsN'),{n:G.leftEarly}))):'')+(early&&lostE>0?rw2(esc(T('u_lostLeave')),num(lostE),'warn'):'')+
         rw2(esc(T('statDay')),G.day)+rw2(esc(T('statSec')),SECTORS.length)+rw2(esc(T('statPeak')),G.stats.peak)+rw2(esc(T('statDrive')),G.driveLvl||0)+(G.stats.mutinies?rw2(esc(T('statMutiny')),G.stats.mutinies,'warn'):'')+'</div>'+
         chronLines(3)+alx(T(sailed?'nar_N13a_a':'nar_N13b_a'))+btns+'</div>' }
     return '<div class="nwin bad">'+icap(T('u_year')+' '+G.day)+'<div class="nbig" style="color:'+C.red+'"><small>'+esc(T('food'))+'</small><b>0</b></div><p>'+esc(T(G.night?'nar_N13c':'nar_N13d'))+'</p><div class="rws">'+
       rw2(esc(T('statDay')),G.day)+rw2(esc(T('statSec')),SECTORS.length)+rw2(esc(T('statCol')),G.stats.founded)+rw2(esc(T('statPeak')),G.stats.peak)+rw2(esc(T('statDrive')),G.driveLvl||0)+rw2(esc(T('statLost')),G.stats.lost)+'</div>'+
       chronLines(3)+alx(T(G.night?'nar_N13c_a':'nar_N13d_a'))+btns+'</div>' }
-  if(kind==='night') return '<div class="nwin bad">'+xb('nightok')+icap(T('u_year')+' '+G.day)+'<div class="nbig" style="color:'+C.red+'"><small>'+esc(T('u_night'))+'</small><b>'+(G.night||'????')+'</b></div>'+
-    [G.night?'nar_N09_1':'nar_N09n_1','nar_N09_2','nar_N09_3'].map(function(k){ return '<p>'+esc(fill(T(k),{year:G.night}))+'</p>' }).join('')+
+  if(kind==='night') return '<div class="nwin ark">'+xb('nightok')+icap(T('u_year')+' '+G.day)+'<div class="nbig" style="color:'+C.ark+'"><small>'+esc(T('u_night'))+'</small></div>'+
+    ['nar_arkP1','nar_N09n_1','nar_N09_3'].map(function(k){ return '<p>'+esc(T(k))+'</p>' }).join('')+
     '<div class="rws">'+rw2(ic('drive',13,C.ark)+esc(T('u_arkDrive')),esc(fill(T('u_genPlus'),{g:roman(G.arkMark)})),'warn')+'</div>'+'<div class="nbtn">'+btn(esc(T('u_continueBtn')),'nightok',null,'pri')+'</div></div>';
   /* v5.43 (Nikita 18.11: «Смена смены пульта пока фигня полная. Каждые 80 лет и перекрывает весь экран и даёт метрики, которые я даже не
      смотрю. Там щас одно полезно — два задания на смену»): no shift window; the two orders sit on the objective card (ordCard) */
@@ -1833,7 +1840,9 @@ var TMSG={
  m23:{at:function(){ return '#hr-'+U.tut.mut },k:'tut_m23'},
  /* v5.42 (Nikita 17.11: «игра учит всему что мы добавили?» — «Да, делай одним куском»): what came after v5.33 and had no word of the helper */
  mDoor:{at:'#ringbtn',k:'tut_mDoor',pre:function(){ return canDoor(G)==='ok'?{}:null }},   // v5.41: the door, the first time it stands on the chart
- mDark:{at:'#top .night',k:'tut_mDark',pre:function(){ return G.door?{}:null }},   // v5.41: the rings go dark
+ mDark:{at:'#top .night',k:'tut_mDark',pre:function(){ return G.door?{}:null }},   // v5.41: the rings go dark; v5.51: told at the first ring's warning (DARK_WARN years before it), not at the door
+ mCount:{at:'#top .night',k:'tut_mCount',pre:function(){ return G.night?{}:null }},   // v5.51: the clock behind the door — the years to the launch
+ mLaunch:{at:'#leaverow',k:'tut_mLaunch',pre:function(){ return G.night&&!G.over?{}:null }},   // v5.51: the launch row of the ark window, the first time it is on screen
  mOrd:{at:'#cards .ordc',k:'tut_mOrd',pre:function(){ var O=G.orders; if(!O||O.on||!O.offer||!O.offer.length) return null; return {} }},   // v5.37: the orders of the shift; v5.43: on the card, not in the journal
  mGhost:{at:function(){ return '#map .wd.gh[data-p="'+U.tut.gh+'"]' },k:'tut_mGhost',pre:function(){ return U.tut.gh&&G.ghost&&G.ghost[U.tut.gh]?{}:null }},   // v5.35: a hub on a worked-out world
  mRare:{at:'#map .rsign',k:'tut_mRare',pre:function(){ return document.querySelector('#map .rsign')?{}:null }}   // v5.35: a rare find on the chart
@@ -1885,7 +1894,7 @@ function tutQuiet(){ var t=U.tut, i;
   for(var k=0;k<=t.step;k++) STEPS[k].q.forEach(function(id){ t.seen[id]=1 });
   if(Object.keys(G.colonies).some(isDead)){ t.seen.N06=1; t.seen.m22=1 }
   if(G.ships.some(function(s){ return s.mode==='missing' })){ t.seen.m24=1 }
-  if(canDoor(G)==='ok') t.seen.mDoor=1; if(G.door) t.seen.mDark=1; if(G.orders&&(G.orders.on||(G.orders.offer&&G.orders.offer.length))) t.seen.mOrd=1;   // v5.42 (the reviewer): a run under way is not told the things it already has
+  if(canDoor(G)==='ok') t.seen.mDoor=1; if(G.door) t.seen.mCount=1; if(G.door&&Object.keys(G.door.dark).some(function(i){ return G.door.dark[i]-G.day<=K.DARK_WARN })) t.seen.mDark=1; if(G.orders&&(G.orders.on||(G.orders.offer&&G.orders.offer.length))) t.seen.mOrd=1;   // v5.42 (the reviewer): a run under way is not told the things it already has
   if(Object.keys(G.ghost||{}).length) t.seen.mGhost=1; if(Object.keys(G.colonies).length>3) t.seen.mRare=1;
   t.seq=G.log.length?G.log[G.log.length-1].seq||0:0 }
 function tutLog(){ var t=U.tut, mx=t.seq;
@@ -1893,7 +1902,8 @@ function tutLog(){ var t=U.tut, mx=t.seq;
     if(e.code==='ship_written_off'){ var s=shipById(G,d.n); tutPush('N05',{ship:s?hname(s):fill(T('hullNo'),{n:d.n}),n:num(d.c||0)}) }
     else if(e.code==='world_cut') tutPush('N10',{world:pname(d.p),n:num(d.n||0)});
     else if(e.code==='mutiny'&&!t.seen.N11){ t.mut=d.n; var sm=shipById(G,d.n); tutPush('N11',{ship:sm?hname(sm):fill(T('hullNo'),{n:d.n})}); tutPush('m23') }
-    else if(e.code==='night_near'){ var nn={400:'N12a',100:'N12b',25:'N12c'}[d.n]; if(nn) tutPush(nn) } }
+    else if(e.code==='night_near'){ var nn={400:'N12a',100:'N12b',25:'N12c'}[d.n]; if(nn) tutPush(nn) }
+    else if(e.code==='ring_dark_near') tutPush('mDark') }
   t.seq=mx }
 function tutJit(){ var t=U.tut, w=U.win, quiet=!AX.cur&&!t.q.length;
   if(!t.seen.N06||!t.seen.m22){ var dk=Object.keys(G.colonies).filter(isDead)[0]; if(dk){ t.dead=dk; tutPush('N06',{world:pname(dk),n:num(G.colonies[dk].pop)}); tutPush('m22') } }
@@ -1903,14 +1913,14 @@ function tutJit(){ var t=U.tut, w=U.win, quiet=!AX.cur&&!t.q.length;
   if(quiet&&t.help&&!t.seen.mX&&can('earth')&&!(G.stats.ex>0)){ var xr=exOpen().filter(exLow)[0]; if(xr) exWant(xr,EX_N[xr][1],EX_SPARE_Q) }   // v5.31: a stock running out, two piles beside it
   if(quiet&&t.help&&!U.win&&!U.tab&&t.step>=4){   // v5.42 (after the yard step — the opening stays as it was): the things after v5.33, each told once, the first time it is there
     if(!t.seen.mDoor&&canDoor(G)==='ok'&&el('ringbtn')&&!el('ringbtn').hidden) tutPush('mDoor');
-    else if(!t.seen.mDark&&G.door) tutPush('mDark');
+    else if(!t.seen.mCount&&G.night&&!G.over) tutPush('mCount');
     else if(!t.seen.mOrd&&G.orders&&!G.orders.on&&G.orders.offer&&G.orders.offer.length&&!G.shiftOpen) tutPush('mOrd');
     else if(!t.seen.mGhost&&can('parts')&&hubCap(G)>=1){ var gk=Object.keys(G.ghost||{}).filter(function(k){ var q=planet(k); return q&&q.kind!=='works'&&secVis(q.sec) })[0]; if(gk&&document.querySelector('#map .wd.gh[data-p="'+gk+'"]')){ t.gh=gk; tutPush('mGhost') } }
     else if(!t.seen.mRare&&document.querySelector('#map .rsign')) tutPush('mRare') }
   if(!t.help||!quiet||!w) return;   // the window ones speak only while that window is up
   var c=planet(w)&&G.colonies[w], ll=c&&lastLift(G,w);
   if(w==='earth'||w==='yard'||w==='ark'){ tutPush('m7'); tutPush('mH') }
-  if(w==='ark'&&nightKnown(G)&&can('ark')){ tutPush('m27'); tutPush('m20') }
+  if(w==='ark'&&nightKnown(G)&&can('ark')){ if(G.night&&document.querySelector('#leaverow')) tutPush('mLaunch'); tutPush('m27'); tutPush('m20') }
   if(c&&can('machines')&&(kitOpen(G)||kitTier(c))) tutPush('m13');
   if(c&&can('lift')&&ll&&ll.st!=='going') tutPush('m21');
   if(c&&can('parts')&&planet(w).kind!=='works') tutPush('m25');
@@ -2758,9 +2768,10 @@ function winArk(){
     sec(esc(T('u_hiveHead')),esc(T('u_hiveConvoy')))+hiveSvg(sel)+lg+'</div><div class="ah-r">'+hk+big+ppl+card+'</div></div>'+fate+'</div></div></div>' }
 /* v5.48 (Nikita 07.12, «when player evacuated all of them before night date he can immediately start stage 2»): the door is open — the run may end now, by the Night's own rules; held, as the door and the drive are */
 var LEAVE_HOLD=1000;
-function leaveRow(bad){ var r=canLeave(G), n=nightLeft(G);   // bad: the verdict on the left says the ark stays or nobody wakes — any of its reasons, not the drive alone
-  return '<div class="ah-leave" id="leaverow"><span>'+esc(fill(T('u_leaveIn'),{n:n}))+'</span>'+(!bad?'':'<span class="lw">'+esc(T('u_leaveLoses'))+'</span>')+
-    btn(esc(T('u_leave')),'leave',{hold:'leave',ms:LEAVE_HOLD,keys:'off'},'hbtn'+(r==='ok'&&bad?' red':''),'night',off(r))+'</div>' }
+function leaveRow(bad){ var r=canLeave(G), n=nightLeft(G), lc=leaveCost(G), lost=lc.people+lc.crews;   // bad: the verdict on the left says the ark stays or nobody wakes — any of its reasons, not the drive alone
+  /* v5.51 (Nikita 21.12, «launch in 500 but player could launch early if he want»): the launch is held, any time after the door. Who would stay (colonies, hulls in flight, crews away) is said with the number */
+  return '<div class="ah-leave" id="leaverow"><span>'+esc(fill(T('u_leaveIn'),{n:n}))+'</span>'+(lost>0?'<span class="lw" id="leavelost">'+esc(fill(T('u_leaveLose'),{n:num(lost)}))+'</span>':'')+(!bad?'':'<span class="lw">'+esc(T('u_leaveLoses'))+'</span>')+
+    btn(esc(T('u_leave')),'leave',{hold:'leave',ms:LEAVE_HOLD,keys:'off'},'hbtn'+(r==='ok'&&(bad||lost>0)?' red':''),'night',off(r))+'</div>' }
 
 /* ---------- the advisor: worlds only, worst first (Nikita 15.10: «не понимаю, что делать») ----------
    A row says the problem in numbers, what follows, and a button that names the fix; the button opens the world with the

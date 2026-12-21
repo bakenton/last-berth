@@ -23,7 +23,7 @@ const out=[]; const ok=(n,c,x)=>out.push((c?'PASS ':'FAIL ')+n+(x!==undefined?' 
   ok('no Skip button on the top bar', !(await p.$('[data-act="skip"]')) && await p.isVisible('#top [data-act="spd"]'));
   // 4. the Night still stops the clock
   await U.clear();
-  await p.evaluate(()=>{ LN.driveLvl=2; LN.gen=2; ensureGen(2); revealNight(LN); LNU.paused=false; LNdraw() }); await p.waitForTimeout(400);
+  await p.evaluate(()=>{ LN.driveLvl=2; LN.gen=2; ensureGen(2); LNdate(LN); LNU.paused=false; LNdraw() }); await p.waitForTimeout(400);
   ok('Night stops the clock', await p.evaluate(()=>LNI.big()==='night'&&LNI.halted()===true&&!LN.nightSeen));
   await U.tap('#noteL [data-act="nightok"]'); await p.evaluate(()=>{ LNU.paused=true });
   // 5. dead seam: hulls stand down, the order is refused, the world offers only evacuation

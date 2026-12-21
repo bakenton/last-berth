@@ -10,7 +10,7 @@ const out=[]; const ok=(n,v,x)=>out.push((v?'PASS ':'FAIL ')+n+(x!==undefined?' 
 const shot=async(p,n,el)=>{ if(!SHOTS) return; if(el) await el.screenshot({path:path.join(SHOTS,n+'.png')}); else await p.screenshot({path:path.join(SHOTS,n+'.png')}) };
 // общее состояние: поздняя середина партии, Ночь датирована, кольцо I куплено, конвой неполный
 async function setup(p){ await p.evaluate(()=>{ LNU.shiftStop=false; LN.safe=true; const E=LN.earth;
-  LN.driveLvl=2; LN.gen=2; ensureGen(2); while(SECTORS.length<6) openSector(LN); revealNight(LN); LN.nightSeen=true;
+  LN.driveLvl=2; LN.gen=2; ensureGen(2); while(SECTORS.length<6) openSector(LN); LNdate(LN); LN.nightSeen=true;
   LN.driveLvl=5; LN.gen=5; ensureGen(5); LN.day=2900; LN.night=3802;
   E.people=5180; E.metal=31400; E.food=21400; E.fuel=9100; E.parts=2460;
   arkBuy(LN,1);

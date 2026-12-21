@@ -89,7 +89,7 @@ const out=[]; const ok=(n,c,x)=>out.push((c?'PASS ':'FAIL ')+n+(x!==undefined?' 
 
   // 6. the ark: a paid ring waits for the hack (the run's second hack)
   await U.pause();
-  await p.evaluate(()=>{ const G=LN; if(!G.night) revealNight(G); G.nightSeen=true; const c=arkRingPrice(1); ['metal','food'].forEach(r=>{ G.earth[r]+=c[r]+10 }); LNdraw() });
+  await p.evaluate(()=>{ const G=LN; if(!G.night) LNdate(G); G.nightSeen=true; const c=arkRingPrice(1); ['metal','food'].forEach(r=>{ G.earth[r]+=c[r]+10 }); LNdraw() });
   await U.closeBig(); await U.tab('ark');
   await U.tap('#ovl .hold .hr[data-v="1"] .hx'); await U.tap('#arkcard [data-act="arkbuy"]');   // v5.10: press ring I, FILL RING I
   ok('ark ring I paid: not counted until the hack', await p.evaluate(()=>LN.ark.rings===1&&arkRings(LN)===0&&LN.hackQ.length===1&&LN.hackQ[0].k==='ark'));

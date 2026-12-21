@@ -12,7 +12,8 @@ svg.gi{fill:currentColor}
 .logo{font-weight:700;letter-spacing:.22em;font-size:14px;display:flex;align-items:center;gap:10px;white-space:nowrap}.logo .mk{width:26px;height:26px;flex:none}
 .yr{white-space:nowrap}.yr small{text-transform:uppercase;display:flex;align-items:center;gap:4px;font-size:9.5px;letter-spacing:.18em;color:var(--mid);font-weight:600}.yr b{font:600 20px var(--n)}.yr span{font-size:11px;color:var(--mid);margin-left:6px}
 .night small,.night b{color:var(--red)}
-.yr.night.nd b{color:var(--mid);letter-spacing:.08em}   /* v5.26: the Night before its date — no year, no alarm yet */
+.yr.night.nd small,.yr.night.nd b{color:var(--ark)}
+.yr.night.nd b{letter-spacing:.08em}   /* v5.26: the Night before its date — no year, no alarm yet */
 .adv{text-transform:uppercase;display:flex;align-items:center;gap:8px;border:1px solid var(--ppl);color:var(--ppl);padding:5px 8px 5px 10px;font-size:11px;font-weight:600;letter-spacing:.12em;white-space:nowrap}
 .adv b{background:var(--ppl);color:#000;padding:0 6px;font:600 12px var(--n)}.adv.on{background:var(--ppl);color:#000}.adv.on b{background:#000;color:var(--ppl)}
 .adv.calm{border-color:var(--dim);color:var(--dim)}.adv.calm b{background:var(--dim)}
@@ -264,7 +265,7 @@ svg.gi{fill:currentColor}
 /* big windows: a note, the Night, the shift, the end — time stops */
 #noteL{position:absolute;inset:0;z-index:30;background:rgba(5,5,6,.85);display:none;align-items:center;justify-content:center}#noteL.on{display:flex}
 .nwin{width:640px;max-height:calc(100% - 40px);overflow:auto;border:1px solid var(--mid);background:var(--pan);padding:22px 30px;display:flex;flex-direction:column;gap:11px}
-.nwin.bad{border-color:var(--red)}.nwin.good{border-color:var(--food)}
+.nwin.bad{border-color:var(--red)}.nwin.good{border-color:var(--food)}.nwin.ark{border-color:var(--ark)}
 .lmark2{width:84px;height:84px;align-self:center;margin:-6px 0 -4px;flex:none}.icap{display:flex;justify-content:space-between;gap:12px;font-size:10.5px;letter-spacing:.34em;color:var(--mid);font-weight:600;border-bottom:1px solid var(--ln);padding-bottom:9px;text-transform:uppercase}.icap span{color:var(--dim);letter-spacing:.18em}
 .nbig{display:flex;align-items:baseline;gap:14px}.nbig small{font-size:11px;letter-spacing:.24em;font-weight:600;text-transform:uppercase}.nbig b{font:600 42px/1 var(--n)}
 .nwin h2{margin:0;font-size:24px;letter-spacing:.06em;font-weight:600;text-transform:uppercase}.nwin.bad h2{color:var(--red)}.nwin.good h2{color:var(--food)}
@@ -616,7 +617,7 @@ button.yr:hover,button.yr.on{border-color:var(--ln);background:var(--pan)}
 .pa-back{margin-right:4px;padding:4px 9px;border:1px solid var(--mid);font:700 12px var(--h);letter-spacing:.14em;text-transform:uppercase;white-space:nowrap}
 .pa-back:hover{background:var(--ink);color:#000}
 .pa-note{display:flex;align-items:center;gap:9px}.pa-note b{font:700 13px var(--h);letter-spacing:.06em}
-.ah-fate.lv{padding-top:7px;padding-bottom:7px}.ah-leave{display:flex;align-items:center;gap:12px;font:normal 12.5px var(--h);color:var(--mid)}.ah-leave .lw{color:var(--red)}.ah-leave .b{white-space:nowrap;padding-top:5px;padding-bottom:5px}
+.ah-fate.lv{padding-top:7px;padding-bottom:7px}.ah-leave{display:flex;align-items:center;gap:12px;font:normal 12.5px var(--h);color:var(--mid)}.ah-leave .lw{color:var(--red)}.ah-fate.lv>div:first-child{flex:none;max-width:42%}.ah-fate.lv .ah-leave{flex:1 1 auto;flex-wrap:wrap;justify-content:flex-end;gap:4px 12px;margin-left:14px;text-align:right}   /* v5.51: the launch row may carry two warnings: it wraps instead of squeezing the verdict */.ah-leave .b{white-space:nowrap;padding-top:5px;padding-bottom:5px}
 #foundryblk>.sec:first-child{margin-top:14px}.fsw{margin:6px 0 4px}.fsw button{min-width:44px}
 .wlost{display:flex;justify-content:space-between;align-items:center;gap:10px;border:1px solid var(--ppl);color:var(--ppl);padding:7px 10px;font-size:12.5px;margin:8px 0}.wlost span{display:flex;align-items:center;gap:8px}
 .fline{display:flex;align-items:center;gap:10px;font-size:12.5px;color:var(--mid);margin:8px 0}.fline span{display:flex;align-items:center;gap:8px}.fline .fb{flex:0 0 64px;height:4px;background:var(--pan2);position:relative}.fline .fb u{position:absolute;left:0;top:0;bottom:0;background:var(--mid)}.fline.on{color:var(--food)}

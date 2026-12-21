@@ -10,7 +10,7 @@ const TMP=require('os').tmpdir();
 (async()=>{ try{
   const b=await chromium.launch({executablePath:process.env.LB_CHROMIUM||undefined});
  for(lang of ['en','ru']){
-  const p=await b.newPage({viewport:{width:1600,height:900}}); p.setDefaultTimeout(8000);
+  const p=await b.newPage({viewport:{width:1600,height:900}}); p.setDefaultTimeout(8000); await p.addInitScript(()=>{ window.LNdate=function(G){ if(G.night) return; G.night=G.day+3300; G.pauseNow=true; if(G.arkMark===null||G.arkMark===undefined) G.arkMark=Math.min(K.GEN_LAST,Math.max(K.ARK_DRIVE_MIN,(G.driveLvl||0)+K.ARK_ABOVE)); log(G,'night_dated',{y:G.night,n:3300}) } });
   const errs=[]; p.on('pageerror',e=>errs.push(String(e)));
   await p.route('**/fonts.googleapis.com/**',r=>r.fulfill({status:200,contentType:'text/css',body:fs.readFileSync('fonts-local.css','utf8')}));
   const tap=async sel=>{const L=p.locator(sel).first(); const bb=await L.boundingBox(); if(!bb) throw new Error('no '+sel); await p.mouse.click(bb.x+bb.width/2,bb.y+bb.height/2); await p.waitForTimeout(150)};
@@ -67,7 +67,7 @@ const TMP=require('os').tmpdir();
   else ok('ring notice (survey not available on this seed: '+n4.can+')', true);
 
   // convoy picker
-  await p.evaluate(()=>{ if(!LN.night) revealNight(LN); LN.nightSeen=true; LNU.tab='earth'; LNU.paused=true;
+  await p.evaluate(()=>{ if(!LN.night) LNdate(LN); LN.nightSeen=true; LNU.tab='earth'; LNU.paused=true;
     var g=convoyGen(LN); ensureGen(g); LN.gen=g; LN.driveLvl=g; var E=LN.earth; E.metal=9e6;E.parts=9e6;E.fuel=9e6;E.food=9e6;E.people=9e4; for(var j=0;j<3;j++){ var id=(g)*3+j; buildShip(LN,id); buildShip(LN,id) } LN._b0=buildShip(LN,0);
     for(var i=0;i<LN.ships.length;i++){ var s=LN.ships[i]; if(s.mode==='building'){ s.mode='idle'; s.at='earth'; s.t=0 } } LNU.notes=[]; LNU.pf=null; LNdraw() });
   await p.waitForTimeout(300);

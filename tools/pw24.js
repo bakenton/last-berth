@@ -89,7 +89,7 @@ const out=[]; const ok=(n,c,x)=>out.push((c?'PASS ':'FAIL ')+n+(x!==undefined?' 
   ok('canKit tiermax at 4', await p.evaluate(id=>{ const c=LN.colonies[id]; c.kit=null; c.tier=4; return canKit(LN,id)==='tiermax' },mine));
   await p.evaluate(id=>{ LN.colonies[id].tier=1 },mine);
   // 7. the ark drive: two marks above the one held on the day of the date; 3300 years
-  await p.evaluate(()=>{ LN.driveLvl=4; LN.gen=4; ensureGen(4); revealNight(LN); LN.nightSeen=true; LNdraw() });
+  await p.evaluate(()=>{ LN.driveLvl=4; LN.gen=4; ensureGen(4); LNdate(LN); LN.nightSeen=true; LNdraw() });
   ok('arkMark = driveLvl+2', await p.evaluate(()=>LN.arkMark===6));
   ok('Night in 3300 years', await p.evaluate(()=>LN.night-LN.day===3300));
   await U.clear();

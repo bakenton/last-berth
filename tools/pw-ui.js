@@ -8,6 +8,8 @@ const URL=()=>require('url').pathToFileURL(WORK).href;
 // страница с ошибками и помощниками; file — имя сборки в work/ (page.html = long-night.html)
 async function newPage(b,{vp={width:1600,height:1000},file='page.html'}={}){
   const p=await b.newPage({viewport:vp}); p.errs=[]; p.on('pageerror',e=>p.errs.push(String(e)));
+  /* v5.51: the old dating call (revealNight) is gone from the core; a scenario that needs a dated end far away uses this: the same state (G.night, the ark's mark), no door */
+  await p.addInitScript(()=>{ window.LNdate=function(G){ if(G.night) return; G.night=G.day+3300; G.pauseNow=true; if(G.arkMark===null||G.arkMark===undefined) G.arkMark=Math.min(K.GEN_LAST,Math.max(K.ARK_DRIVE_MIN,(G.driveLvl||0)+K.ARK_ABOVE)); log(G,'night_dated',{y:G.night,n:3300}) } });
   p.file=file; return p }
 
 function ui(p){

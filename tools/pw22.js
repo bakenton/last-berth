@@ -21,7 +21,7 @@ const out=[]; const ok=(n,c,x)=>out.push((c?'PASS ':'FAIL ')+n+(x!==undefined?' 
   const price=await p.evaluate(()=>{ ensureGen(3); const h=HULLS.find(h=>h.key==='freighter'&&h.gen===3); return {metal:h.metal,parts:h.parts,cap:h.cap} });
   ok('gen IV freighter costs about 4.4k metal / 3.3k parts', price.metal<5000&&price.parts>3000, JSON.stringify(price));
   // 4. mutiny: date the Night close, keep lines running, watch crews come home
-  await p.evaluate(()=>{ const G=LN; if(!G.night) revealNight(G); G.night=G.day+220; G.nightSeen=true; G.earth.food=1e5; G.earth.metal=1e5; G.earth.fuel=1e5; LNdraw() });
+  await p.evaluate(()=>{ const G=LN; if(!G.night) LNdate(G); G.night=G.day+220; G.nightSeen=true; G.earth.food=1e5; G.earth.metal=1e5; G.earth.fuel=1e5; LNdraw() });
   const before=await p.evaluate(()=>LN.ships.filter(s=>s.from&&s.to&&s.mode!=='dead').length);
   const mut=await p.evaluate(()=>{ const G=LN; let first=null; for(let i=0;i<200&&!G.over;i++){ tick(G); G.pauseNow=false; const m=G.log.find(e=>e.code==='mutiny'); if(m&&first===null) first=G.night-m.day; }
     return {first, n:G.stats.mutinies, home:G.ships.filter(s=>s.mutiny&&s.mode==='idle'&&s.at==='earth').length, lined:G.ships.filter(s=>s.from&&s.to&&s.mode!=='dead').length, far:G.log.filter(e=>e.code==='mutiny'&&e.d.at==='far').length, earth:G.log.filter(e=>e.code==='mutiny'&&e.d.at==='earth').length} });

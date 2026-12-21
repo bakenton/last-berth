@@ -5,7 +5,7 @@ const BOT=fs.readFileSync('pw11.js','utf8').split('const BOT=`')[1].split('`;')[
 (async()=>{
   const b=await chromium.launch({executablePath:process.env.LB_CHROMIUM||undefined});
   for(const vp of [{width:1280,height:720},{width:1600,height:1000}]){
-    const p=await b.newPage({viewport:vp});
+    const p=await b.newPage({viewport:vp}); await p.addInitScript(()=>{ window.LNdate=function(G){ if(G.night) return; G.night=G.day+3300; G.pauseNow=true; if(G.arkMark===null||G.arkMark===undefined) G.arkMark=Math.min(K.GEN_LAST,Math.max(K.ARK_DRIVE_MIN,(G.driveLvl||0)+K.ARK_ABOVE)); log(G,'night_dated',{y:G.night,n:3300}) } });
     const errs=[]; p.on('pageerror',e=>errs.push(String(e)));
     // v4.30 (Nikita, 11.10): the full-screen notices (#note) cover the rail and the dock; close them before a click, as pfok is closed
     const tap=async sel=>{ for(let i=0;i<8&&await p.isVisible('#note [data-act="noteok"]');i++){ const nb=await p.locator('#note [data-act="noteok"]').first().boundingBox(); if(!nb) break; await p.mouse.click(nb.x+nb.width/2,nb.y+nb.height/2); await p.waitForTimeout(120) }
@@ -15,7 +15,7 @@ const BOT=fs.readFileSync('pw11.js','utf8').split('const BOT=`')[1].split('`;')[
     await tap('[data-lang="ru"]'); await tap('[data-act="oskip"]'); await tap('[data-act="gskip"]'); await p.evaluate(()=>{LNU.shiftStop=false}); await p.addScriptTag({content:BOT});
     await p.evaluate(()=>botRun(520));
     // a tall dock: night on (ark row), old idle hulls (scrap row); a tall advisor: many worlds piling
-    await p.evaluate(()=>{ const G=window.LN; G.nightSeen=true; if(!G.night) revealNight(G); G.earth.metal=9000; G.earth.parts=3000; G.earth.fuel=9000; G.earth.food=9000; });
+    await p.evaluate(()=>{ const G=window.LN; G.nightSeen=true; if(!G.night) LNdate(G); G.earth.metal=9000; G.earth.parts=3000; G.earth.fuel=9000; G.earth.food=9000; });
     // v4.16 (F-04): after 520 bot years every charted world is taken — the full-screen 'no free worlds' stop covers the page and ate every click below
     await p.evaluate(()=>LNdraw()); if(await p.isVisible('#nofree')) await tap('[data-act="nofreeclose"]');
     await tap('.tab[data-tab="worlds"]'); await tap('.tab[data-tab="earth"]'); await p.waitForTimeout(150);

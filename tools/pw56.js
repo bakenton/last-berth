@@ -25,7 +25,7 @@ const shot=async(p,n)=>{ if(SHOTS) await p.screenshot({path:path.join(SHOTS,n+'.
     const lost=await waitFor(async()=>(await H()).panel==='lost',80000);
     ok(tag+' three hits lose the hack', lost, 'after '+((Date.now()-t0)/1000).toFixed(1)+' s · '+JSON.stringify(await H()).slice(0,140)); return lost };
   const setup=async(p,U,cell)=>{ await U.start('en',11,{hack:true}); await U.clear();
-    await p.evaluate(()=>{ const G=LN; if(!G.night) revealNight(G); G.nightSeen=true; G.earth.food+=20000; G.earth.metal+=9000; LNdraw() });
+    await p.evaluate(()=>{ const G=LN; if(!G.night) LNdate(G); G.nightSeen=true; G.earth.food+=20000; G.earth.metal+=9000; LNdraw() });
     await U.closeBig(); await U.tab('ark'); await cell('#ovl .hold .hr[data-v="1"] .hx'); await U.tap('#arkcard [data-act="arkbuy"]'); await p.waitForTimeout(200) };
 
   // ---- A. lost, RETRY, won ----
@@ -68,7 +68,7 @@ const shot=async(p,n)=>{ if(SHOTS) await p.screenshot({path:path.join(SHOTS,n+'.
   // ---- C. a hull whose crew refused: the Yard offers the convoy (found by the mouse run of 11.11: the card had SCRAP only) ----
   { const [p,U]=await mk(); const {txt}=helpers(p);
     await U.start('en',11); await U.clear();
-    const id=await p.evaluate(()=>{ const G=LN; if(!G.night) revealNight(G); G.nightSeen=true; const s=G.ships.find(x=>x.mode!=='dead'&&x.mode!=='missing'&&x.mode!=='building'); if(!s) return null;
+    const id=await p.evaluate(()=>{ const G=LN; if(!G.night) LNdate(G); G.nightSeen=true; const s=G.ships.find(x=>x.mode!=='dead'&&x.mode!=='missing'&&x.mode!=='building'); if(!s) return null;
       s.mode='idle'; s.at='earth'; s.from=null; s.to=null; s.pend=null; s.job=null; s.reserve=false; s.mutiny=true; LNdraw(); return s.id });
     await U.closeBig(); await U.tab('yard'); await p.waitForTimeout(200);
     const sel='#ovl [data-act="reserve"][data-s="'+id+'"][data-on="1"]'; const c0=await p.evaluate(()=>arkConvoy(LN).have);

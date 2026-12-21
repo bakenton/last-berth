@@ -16,7 +16,7 @@ const shot=async(p,n)=>{ if(SHOTS) await p.screenshot({path:path.join(SHOTS,n+'.
   // ---- A. the hack on a ring (a run with the gate on) ----
   { const [p,U]=await mk(); const {txt,waitFor,cell}=helpers(p); const H=()=>p.evaluate(()=>LBhack.state());
     await U.start('en',11,{hack:true}); await U.clear();
-    await p.evaluate(()=>{ const G=LN; if(!G.night) revealNight(G); G.nightSeen=true; G.earth.food+=20000; G.earth.metal+=9000; LNdraw() });
+    await p.evaluate(()=>{ const G=LN; if(!G.night) LNdate(G); G.nightSeen=true; G.earth.food+=20000; G.earth.metal+=9000; LNdraw() });
     await U.closeBig(); await U.tab('ark'); await cell('#ovl .hold .hr[data-v="1"] .hx'); await U.tap('#arkcard [data-act="arkbuy"]');
     const a=await p.evaluate(()=>({paid:arkPaid(LN),held:arkRings(LN),q:(LN.hackQ||[]).map(h=>h.k+h.l).join(),wait:document.querySelectorAll('#ovl .hold .hx.wait').length,on:document.querySelectorAll('#ovl .hold .hr:not(#cvring) .hx.on').length,next:arkCheck(LN,2)}));
     ok('A ring I paid waits for the hack: not counted, drawn dashed, ring II refused', a.paid===1&&a.held===0&&a.q==='ark1'&&a.wait===6&&a.on===0&&a.next==='hack', JSON.stringify(a));
@@ -38,7 +38,7 @@ const shot=async(p,n)=>{ if(SHOTS) await p.screenshot({path:path.join(SHOTS,n+'.
     const pid=await p.evaluate(()=>{ const G=LN, pl=PLANETS.filter(q=>q.sec===0&&!G.colonies[q.id])[0]; const r=colonize(G,G.ships[0].id,pl.id,40,0); return r==='ok'?pl.id:('!'+r) });
     await U.until(async()=>await p.evaluate(id=>!!LN.colonies[id],pid),200); await U.pause();
     const line=await p.evaluate(id=>{ const G=LN, s=G.ships.filter(x=>x.mode==='idle'&&x.at==='earth'&&!x.from)[0]; return s?setLine(G,s.id,id,'earth'):'noship' },pid);
-    await p.evaluate(()=>{ const G=LN; if(!G.night) revealNight(G); G.nightSeen=true; G.earth.food+=20000; G.earth.metal+=9000; LNdraw() });
+    await p.evaluate(()=>{ const G=LN; if(!G.night) LNdate(G); G.nightSeen=true; G.earth.food+=20000; G.earth.metal+=9000; LNdraw() });
     await U.closeBig(); await U.tab('ark'); await cell('#cvring .hx');
     let card=(await txt('#arkcard')).replace(/\s+/g,' '); const c0=await p.evaluate(()=>arkConvoy(LN));
     ok('B a hull on a line: «On the lines 1 · CALL HOME»', line==='ok'&&/On the lines \| 1 \| CALL HOME/i.test(card), 'colony '+pid+' line '+line+' · '+card);

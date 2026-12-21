@@ -333,7 +333,6 @@ var K={
      So the last act of the game is taking the empire apart: lines released,
      colonies lifted, hulls broken up so their crews walk home. Score = souls. */
   NIGHT_TRIGGER_SECTORS:3, NIGHT_TRIGGER_YEAR:1000,   // dated on the third sector, or by year 1000 regardless
-  NIGHT_YEARS:3300,                                   // v4.4 (Nikita 25.09, run 381774366: drive IV at 1794, Night 2994 — 1200 empty years): ×1.5, filled by kits
   ARK_ABOVE:2,                                        // v4.4: the ark drive is this many marks above the one you hold on the day of the date (was 1)
   /* v5.41 — the door (Nikita 16–17.11: «Точка невозврата и все… Если ты перешёл границу дальше только ночь»; «ночь… дата ночи будет
      известна только после того, как мы откроем эту дверь… нужно задать какой-то отрезок времени… за это время игрок должен будет разобрать
@@ -1584,12 +1583,6 @@ function ringDark(G,sec){ G.door.out[sec]=G.day; var lw=0, lp=0, ls=0, lc=0, k, 
 function liftLate(G,pid,s){ if(!G.night) return false; var l=legDays(G,'earth',pid,s), e=worldEnd(G,pid);
   if(G.day+l>=e&&e<G.night) return 'evacDark';   // the reviewer: its own reason — the ring goes dark before she is there
   return G.day+l>=e||G.day+l*2>G.night ? 'evacLate' : false }
-function revealNight(G){
-  if(G.night) return;
-  G.night=G.day+K.NIGHT_YEARS; G.pauseNow=true;
-  if(G.arkMark===null||G.arkMark===undefined) G.arkMark=Math.min(K.GEN_LAST,Math.max(K.ARK_DRIVE_MIN,(G.driveLvl||0)+K.ARK_ABOVE));   // v4.4: two marks above, not one; v5.41: set once, capped
-  log(G,'night_dated',{y:G.night,n:K.NIGHT_YEARS});
-}
 /* ---------- v4.0: the second date ---------- */
 function workAt(l){ return Math.round(K.DRIVE_WORK*Math.pow(K.DRIVE_WORK_GROW,l)) }
 function reachAt(l){ return K.DRIVE_REACH+K.DRIVE_REACH_GROW*l }

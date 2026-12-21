@@ -20,16 +20,16 @@ const out=[]; const ok=(name,cond,extra)=>{ out.push((cond?'PASS ':'FAIL ')+name
   }
   // ---------- A: English, the drive gets there ----------
   let p=await open('en');
-  // v5.26: the Night stands in the top bar from year 0 — without a year until it is dated (was: no cell before the date)
-  ok('A night cell before the date: there, with no year', await p.evaluate(()=>{ const e=document.querySelector('#top .yr.night'); return !!e&&e.classList.contains('nd')&&!/\d/.test(e.querySelector('b').textContent) }));
-  await p.evaluate(()=>{ botRun(430); const G=window.LN; if(!G.night) revealNight(G); LNdraw(); });
+  // v5.51: nothing about the end in the top bar until the ark program opens (was: the Night from year 0, without a year)
+  ok('A no end cell in the top bar before the ark program opens', await p.evaluate(()=>!document.querySelector('#top .yr.night')));
+  await p.evaluate(()=>{ botRun(430); const G=window.LN; if(!G.night) LNdate(G); LNdraw(); });
   const modal=await p.big();
   // v4.35: текст ночи назвал поколение двигателя, фраза про «два года» из нарратива ушла (срок — во вкладке Ark)
   ok('A night modal names the ark drive (v4.36: a row under N-09)', /Ark drive\s*gen (IV|V|VI)\+/.test(modal), modal.slice(0,240));
   await p.screenshot({path:'w1-night.png'});
   await p.U.tap('[data-act="nightok"]'); await p.pf();
   const hd=await p.evaluate(()=>({year:+((document.querySelector('#top .yr b')||{}).textContent||'NaN'),night:+((document.querySelector('#top .yr.night b')||{}).textContent||'NaN'),G:{day:LN.day,night:LN.night}}));
-  ok('A header shows the year and the Night (макет v7)', hd.year===hd.G.day && hd.night===hd.G.night, JSON.stringify(hd));
+  ok('A header shows the year and the years to launch (v5.51: LAUNCH IN n)', hd.year===hd.G.day && hd.night===hd.G.night-hd.G.day, JSON.stringify(hd));
   await p.screenshot({path:'w2-header.png',clip:{x:0,y:0,width:1600,height:70}});
   const rail=await p.arkTxt();
   // v5.10: the hive has no drive row — WAKE, SLEEP ON and the verdict; with no ring the verdict says so
@@ -72,7 +72,7 @@ const out=[]; const ok=(name,cond,extra)=>{ out.push((cond?'PASS ':'FAIL ')+name
 
   // ---------- B: the drive never comes (v5.05: the game is English only; the Russian run is gone) ----------
   p=await open('en');
-  await p.evaluate(()=>{ botRun(200); const G=window.LN; G.driveLvl=0; G.gen=0; revealNight(G); LNdraw(); });
+  await p.evaluate(()=>{ botRun(200); const G=window.LN; G.driveLvl=0; G.gen=0; LNdate(G); LNdraw(); });
   await p.U.tap('[data-act="nightok"]'); await p.pf();
   const hr=await p.evaluate(()=>({night:(document.querySelector('#top .yr.night')||{textContent:''}).textContent,year:(document.querySelector('#top .yr')||{textContent:''}).textContent,G:{night:LN.night}}));
   ok('B header: the Night date', !!hr.night&&hr.night.indexOf(String(hr.G.night))>=0, JSON.stringify(hr));
@@ -87,9 +87,9 @@ const out=[]; const ok=(name,cond,extra)=>{ out.push((cond?'PASS ':'FAIL ')+name
   await p.U.tab('ark');
   await p.evaluate(()=>{ window.LN.night=window.LN.day+2; LNdraw() });
   await p.U.until(()=>p.evaluate(()=>!!window.LN.over),200,10); await p.U.pause();
-  const endB=await p.evaluate(()=>({over:LN.over,souls:LN.souls,grounded:LN.grounded,rings:arkRings(LN),log:LN.log.filter(e=>e.code==='ark_grounded').length}));
+  const endB=await p.evaluate(()=>({over:LN.over,souls:LN.souls,grounded:LN.grounded,rings:arkRings(LN),log:LN.log.filter(e=>e.code==='ark_grounded').length,basic:!!LN.basic}));
   const ovB=await p.big();
-  ok('B grounded: 0 souls, grounded log, verdict text', endB.grounded&&endB.souls===0&&endB.log===1&&/The Night/.test(ovB)&&/The ark did not sail/.test(ovB), JSON.stringify(endB)+' | '+ovB.slice(0,300));
+  ok('B v5.51: no ready ark — a basic ark leaves (not grounded), the end screen says so', !endB.grounded&&endB.log===0&&endB.basic&&/The launch/.test(ovB)&&/basic ark sailed with/.test(ovB), JSON.stringify(endB)+' | '+ovB.slice(0,300));
   await p.screenshot({path:'w7-grounded.png'});
   ok('B no page errors', !p.errs.length, p.errs.join(' | '));
   await b.close();

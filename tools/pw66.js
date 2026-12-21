@@ -94,8 +94,8 @@ const nums=t=>(String(t).match(/[\d][\d\s   ]*(?:\.\d+)?/g)||[]).map(x=>+x.
   if(!BEFORE){
     ok('B: «desk» is left only in ten rows no code of the build reads (the old intro, prologue and windows; TEXTS-PLAIN 22.11: chronTag, gDone, open.c3–c5 say HELM now)', TX.desk.sort().join()==='UI.endB,UI.endChron,UI.endNightB3,UI.logDesk,UI.nar_N01_4,UI.nightGo,UI.openBegin,UI.shiftT,UI.startSkip,UI.t5go', TX.desk.join(' '));
     ok('B: every shift line says SHIFT N TAKES THE HELM', TX.takes===22, TX.takes);
-    ok('C: doomsday.1 — the hall of the Helm and the name plates, no square; EN and RU keep {n} {b} {h}', /hall of the Helm/.test(TX.doom[2])&&/name plates/.test(TX.doom[2])&&!/square|desk/.test(TX.doom[2])&&/зал Пульта/.test(TX.doom[3])&&!/площадь/.test(TX.doom[3])&&['{n}','{b}','{h}'].every(k=>TX.doom[2].includes(k)&&TX.doom[3].includes(k)), TX.doom[2].slice(0,120));
-    ok('C: shift_long2 — the shift raises its children for the drive, no students', /raises its children for one trade now: the drive/.test(TX.long2[2])&&!/student|desk/i.test(TX.long2[2])&&!/учеников/.test(TX.long2[3])&&['{n}','{n2}','{c}'].every(k=>TX.long2[2].includes(k)&&TX.long2[3].includes(k)), TX.long2[2]) }
+    ok('C: doomsday.1 — the hall of the Helm and the name plates, no square; EN and RU keep {n} {b} {h}', /hall of the Helm/.test(TX.doom[2])&&/name plates/.test(TX.doom[2])&&!/square|desk/.test(TX.doom[2])&&['{n}','{b}','{h}'].every(k=>TX.doom[2].includes(k)), TX.doom[2].slice(0,120));
+    ok('C: shift_long2 — the shift raises its children for the drive, no students', /raises its children for one trade now: the drive/.test(TX.long2[2])&&!/student|desk/i.test(TX.long2[2])&&['{n}','{n2}','{c}'].every(k=>TX.long2[2].includes(k)), TX.long2[2]) }
   // seen by the player: the shift window, a shift line and the doomsday voice
   await p.evaluate(()=>{ LNU.shiftStop=true; for(let i=0;i<200&&!LN.shiftOpen;i++){ tick(LN); LN.pauseNow=false } LNdraw() }); await p.waitForTimeout(400);
   const sh=await p.evaluate(()=>({big:LNI.big(), t:document.getElementById('noteL').innerText.replace(/\s+/g,' ')}));
@@ -280,7 +280,7 @@ const nums=t=>(String(t).match(/[\d][\d\s   ]*(?:\.\d+)?/g)||[]).map(x=>+x.
     log(LN,'shift',{k:'long',n:4,n2:300,c:reach(LN),h:1,b:0,i:0}); LNU.notes=[]; LNU.pf=null; LNdraw(); return {over:LN.over, day:LN.day} }); await r.waitForTimeout(500);
   const ch=await r.evaluate(()=>{ const e=document.querySelector('#noteL .chron'); return {big:LNI.big(), t:e?e.innerText.replace(/\s+/g,' '):'', all:document.getElementById('noteL').innerText.replace(/\s+/g,' ').slice(0,300)} });
   await shot(r,'b2-end-window-chronicle','#noteL');
-  ok('B, C: the end window\'s chronicle shows the shift\'s line as written — «SHIFT 4 TAKES THE HELM. 300 years to the Night. The shift raises its children for one trade now: the drive.»', !!en.over&&/SHIFT 4 TAKES THE HELM\. 300 years to the Night\. The shift raises its children for one trade now: the drive\./.test(ch.t)&&!/desk/i.test(ch.all), JSON.stringify(en)+' '+ch.t.slice(-330));
+  ok('B, C: the end window\'s chronicle shows the shift\'s line as written — «SHIFT 4 TAKES THE HELM. 300 years to launch. The shift raises its children for one trade now: the drive.»', !!en.over&&/SHIFT 4 TAKES THE HELM\. 300 years to launch\. The shift raises its children for one trade now: the drive\./.test(ch.t)&&!/desk/i.test(ch.all), JSON.stringify(en)+' '+ch.t.slice(-330));
   ok('no page errors (third page)', r.errs.length===0, r.errs.join(' | '));
   }
   await b.close();

@@ -74,7 +74,7 @@ const out=[]; const ok=(n,c,x)=>out.push((c?'PASS ':'FAIL ')+n+(x!==undefined?' 
   await p.evaluate(()=>{ LN.earth.metal=3000; LNdraw() });
 
   // 6. physicist line without a forecast: a sentence, no "year —"
-  await p.evaluate(()=>{ LN.night=null; LN.nightSeen=false; LN.arkMark=null; revealNight(LN); LNdraw() });
+  await p.evaluate(()=>{ LN.night=null; LN.nightSeen=false; LN.arkMark=null; LNdate(LN); LNdraw() });
   await U.closeBig(); await p.evaluate(()=>{ LNU.win=null; LNdraw() });   // v5.49: no strip
   const pf=await p.evaluate(()=>{ const e=document.getElementById('pfL'); return e?e.textContent.replace(/\s+/g,' '):'' });
   ok('physicist: v5.49 — no strip; the word is a journal line only', pf.trim()===''&&(await p.evaluate(()=>LN.log.some(l=>l.code==='voice'&&l.d.role==='role_sci'&&/^night_dated/.test(l.d.k)))), pf.slice(0,300));
@@ -83,7 +83,7 @@ const out=[]; const ok=(n,c,x)=>out.push((c?'PASS ':'FAIL ')+n+(x!==undefined?' 
   // 7. 0 berths at the Night: no "ark left on schedule" chronicle line
   await p.evaluate(()=>{ LN.driveLvl=LN.arkMark; LN.gen=LN.arkMark; ensureGen(LN.gen); LN.ark.rings=0; LN.ark.woke=0; /* v5.10: no ring of pods filled (was: 0 berths) */ LN.night=LN.day+2; for(let i=0;i<3;i++){ tick(LN); LN.pauseNow=false } LNdraw() });
   const N=await p.evaluate(()=>({over:LN.over, sailed:LN.log.some(l=>l.code==='ark_sailed'), woke:LN.log.some(l=>l.code==='ark_woke'), night:LN.log.some(l=>l.code==='night'), title:document.getElementById('noteL').textContent.slice(0,120)}));
-  ok('0 berths: ending is Night without ark_sailed / ark_woke lines', N.over==='night'&&!N.sailed&&!N.woke&&N.night&&/The ark did not sail: not one ring of pods was filled/i.test(N.title), JSON.stringify(N));   // v4.36: N-13 (b)
+  ok('0 berths: ending is Night without ark_sailed / ark_woke lines', N.over==='night'&&!N.sailed&&!N.woke&&N.night&&/basic ark sailed with/i.test(N.title), JSON.stringify(N));   // v4.36: N-13 (b); v5.51: no ring of pods — a basic ark leaves, with no ark_sailed / ark_woke chronicle lines (they belong to the real ark)
 
   ok('no page errors (EN)', p.errs.length===0, p.errs.join(' | '));
   await b.close();

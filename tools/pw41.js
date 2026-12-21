@@ -19,7 +19,7 @@ const out=[]; const ok=(n,c,x)=>out.push((c?'PASS ':'FAIL ')+n+(x!==undefined?' 
   ok('at the start only rations and people are seen', await p.evaluate(()=>[...document.querySelectorAll('#res .rc[data-r]')].map(e=>e.dataset.r).join()==='food,people'));
   ok('at the start no tab is open — the PATH tab waits for ring 2 (v5.49, Nikita 14.12: «2nd ring»)', await p.evaluate(()=>document.querySelectorAll('#tabs [data-act="tab"]').length===0));
   // v5.26: the Night is in the top bar from year 0 with no date, the ark is a shut outline among the blank tabs
-  ok('at the start the Night is seen without a date, the last tab is blank (v5.49)', await p.evaluate(()=>{ const e=document.querySelector('#top .yr.night.nd'), t=document.querySelector('#tabs').lastElementChild; return !!e&&!/\d/.test(e.textContent)&&t.classList.contains('tlk')&&!document.getElementById('topwake') }));
+  ok('at the start nothing of the end is in the top bar, the last tab is blank (v5.49, v5.51)', await p.evaluate(()=>{ const e=document.querySelector('#top .yr.night'), t=document.querySelector('#tabs').lastElementChild; return !e&&t.classList.contains('tlk')&&!document.getElementById('topwake') }));
   // v5.10: the Night step grew (m28 «WAKE · SLEEP ON» between m18 and m19, the Ark window's m27/m20) — more steps, more time
   const r=await TUT.drive(p,U,{cap:260,deadline:T0+200000,shots:process.env.LB_SHOTS?'pw41':null});
   const S=r.seen, M=r.marks, F=M.final;
@@ -39,7 +39,7 @@ const out=[]; const ok=(n,c,x)=>out.push((c?'PASS ':'FAIL ')+n+(x!==undefined?' 
   ok('FUEL shows in the settlers\' price once the first world is sent', M.fuelInPrice===2, M.fuelInPrice);
   ok('her reaction at the first landing (beat 1)', !!M.v_founded&&/landed/i.test(M.v_founded), M.v_founded);
   ok('v5.43: no shift window on the way — the shift passes without a stop', !S.includes('N04'), S.join(' '));
-  ok('the Night window is N-09 (v5.41: no date — collapsing from the edge in, «????»)', /collapsing from the edge in/.test(M.n09||'')&&/\?\?\?\?/.test(M.n09||''), (M.n09||'').slice(0,160));
+  ok('the ark-program window (v5.51): the empire is big enough, the galaxy is collapsing from the edge in, no date', /Your empire is big enough/i.test(M.n09||'')&&/collapsing from the edge in/.test(M.n09||'')&&!/\bnight\b/i.test(M.n09||''), (M.n09||'').slice(0,160));
   ok('v5.41: m18 — the Night is up there, its year behind the door', /behind the door/.test((M.h_m18||{}).text||''), (M.h_m18||{}).text);
   ok('a new tab shows a yellow dot until opened', M.earthDot===true&&M.earthDotAfter===false, M.earthDot+' '+M.earthDotAfter);
   // by occasion: the first look into Earth tells time stops (m7) — checked below on a quiet queue

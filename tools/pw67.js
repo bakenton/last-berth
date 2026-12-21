@@ -111,7 +111,7 @@ const digits=t=>(String(t).match(/\d[\d\s   ]*/g)||[]).map(x=>+x.replace(/\
   // ---------- 3: the hive — the rings turn in sight, the core is a threat; levels 1 and 3, two frames each ----------
   const [q,Q]=await mk(); const HS=()=>q.evaluate(()=>LBhack.state());
   await Q.start('en',11,{hack:true}); await Q.clear();
-  await q.evaluate(()=>{ const G=LN; if(!G.night) revealNight(G); G.nightSeen=true; G.earth.food+=90000; G.earth.metal+=60000; LNdraw() });
+  await q.evaluate(()=>{ const G=LN; if(!G.night) LNdate(G); G.nightSeen=true; G.earth.food+=90000; G.earth.metal+=60000; LNdraw() });
   const ring=async k=>{ await Q.closeBig(); if(!(await q.evaluate(()=>LNU.tab==='ark'||LNU.win==='ark'))) await Q.tab('ark'); await q.waitForTimeout(250);
     const pt=await q.evaluate(k=>{ const e=document.querySelector('#ovl .hold .hr[data-v="'+k+'"] .hx'); if(!e) return null; e.scrollIntoView({block:'nearest'}); const r=e.getBoundingClientRect(); return {x:r.left+r.width/2,y:r.top+r.height/2} },k);
     if(!pt) return false; await q.mouse.click(pt.x,pt.y); await q.waitForTimeout(250); await Q.tap('#arkcard [data-act="arkbuy"]'); await q.waitForTimeout(250);

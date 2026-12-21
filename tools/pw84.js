@@ -2,7 +2,7 @@
 //  1  foundry: hidden while parts are shut; level 0 block; the upgrade button by a real click: level, metal paid, rate text; the switch;
 //     the reason when metal is short; the top level has no button; years pass and parts grow, metal falls
 //  2  leave: absent before the door; with a colony alive — disabled with the reason; a short press does nothing; held — the end screen
-//     with «Left before the Night»; the ark not ready — the red warning, and the end is the Night's own (grounded)
+//     with «Launched early»; v5.51: a colony alive no longer blocks it — a warning with the number and the hold; the ark not ready — the red warning, and a basic ark leaves
 //  3  lost parts: a works with lfE set shows the line, with lfE 0 shows none
 //  4  screenshots in work/playtest/v548/, no page errors
 const {chromium}=require(process.env.LB_PLAYWRIGHT||'playwright');
@@ -93,19 +93,20 @@ async function run(b,vp){
   ok('2: before the door — no leave button', !(await p.$('#leaverow')));
   await p.evaluate(()=>{ LN.night=LN.day+60; LNdraw() }); await U.clear(); await ark();
   let lr=await txt(p,'#leaverow');
-  ok('2: the door open, nobody alive — one line in the verdict bar: years to the Night and the button', /The Night is in 60 years\./.test(lr||'')&&/Hold to leave now/i.test(lr||'')&&await p.evaluate(()=>canLeave(LN)==='ok'&&!document.querySelector('#leaverow [data-hold]').getAttribute('aria-disabled')), lr);
+  ok('2: the door open, nobody alive — one line in the verdict bar: years to the launch and the button, no loss warning', /The ark launches in 60 years\./.test(lr||'')&&/Hold to launch now/i.test(lr||'')&&!(await p.$('#leavelost'))&&await p.evaluate(()=>canLeave(LN)==='ok'&&!document.querySelector('#leaverow [data-hold]').getAttribute('aria-disabled')), lr);
   // a colony alive
   const ids=await works(p,U); await p.evaluate(()=>{ LN.night=LN.day+60; LN.arkOpen=1; LN.arkMark=0; LNdraw() }); await U.clear(); await ark();
   const bl=await p.evaluate(()=>{ const e=document.querySelector('#leaverow [data-hold]'); return e&&{dis:e.getAttribute('aria-disabled'),why:e.dataset.why} });
   await U.tap('#leaverow [data-hold]'); await p.waitForTimeout(200);
-  ok('2: a colony alive — disabled, the press says why, the run goes on', bl&&bl.dis==='true'&&bl.why==='leaveAlive'&&/A colony is still alive/.test(await toast(p)||'')&&await p.evaluate(()=>!LN.over), JSON.stringify(bl)+' '+await toast(p));
+  const lc=await p.evaluate(()=>{ const c=leaveCost(LN); return c.people+c.crews }), lt0=await txt(p,'#leavelost');
+  ok('2: a colony alive — v5.51: not disabled, a warning with the number of people who stay behind, a short press does nothing', bl&&bl.dis!=='true'&&lc>0&&new RegExp('^'+String(lc).replace(/(\d)(?=(\d{3})+$)/g,'$1\\s?')+' people stay behind and are lost\\.$').test(lt0||'')&&await p.evaluate(()=>!LN.over), JSON.stringify(bl)+' '+lt0+' '+lc);
   await shot('4-leave-disabled');
   // evacuate: wipe the colonies as the evacuation would
   await p.evaluate(()=>{ for(const k in LN.colonies) delete LN.colonies[k]; LN.ships.forEach(s=>{ if(s.cargo) s.cargo.people=0 }); LNdraw() }); await U.clear(); await ark();
   ok('2: no colony left — enabled', await p.evaluate(()=>canLeave(LN)==='ok'&&!document.querySelector('#leaverow [data-hold]').getAttribute('aria-disabled')));
   await p.evaluate(()=>{ LN.arkMark=3; LN.driveLvl=0; LNdraw() }); await ark();
   lr=await txt(p,'#leaverow');
-  ok('2: the ark not ready — the red warning is there', /The Night is in 60 years\. Leaving now loses the run\./.test(lr||'')&&await p.evaluate(()=>!!document.querySelector('#leaverow .lw')), lr);
+  ok('2: the ark not ready — the red warning is there', /The ark launches in 60 years\.( [\d\s]+ people stay behind and are lost\.)? Not ready: only a basic ark would leave\./.test(lr||'')&&await p.evaluate(()=>!!document.querySelector('#leaverow .lw')), lr);
   await shot('5-leave-not-ready');
   // ready again: a short press does nothing, a long one leaves
   await p.evaluate(()=>{ LN.arkMark=0; LN.driveLvl=0; LNdraw() }); await ark();
@@ -116,17 +117,17 @@ async function run(b,vp){
   ok('2: a short press does nothing', await p.evaluate(()=>!LN.over));
   await U.hold('#leaverow [data-hold]',1500); await p.waitForTimeout(300);
   s=await p.evaluate(()=>({over:LN.over,left:LN.leftEarly,acts:LN.actions.filter(a=>a.k==='leave').length,log:LN.log.filter(e=>e.code==='left_early').length}));
-  ok('2: held — the run ends on the Night\'s own outcome, years saved counted, recorded', s.over==='night'&&s.left>=want-1&&s.left<=want&&s.acts===1&&s.log===1, JSON.stringify([s,want,dy]));
+  ok('2: held — the run ends on the launch\'s own outcome, years saved counted, recorded', s.over==='night'&&s.left>=want-1&&s.left<=want&&s.acts===1&&s.log===1, JSON.stringify([s,want,dy]));
   const end=await txt(p,'#noteL');
-  ok('2: the end screen shows «Left before the Night — N years»', new RegExp('Left before the Night\\s*'+s.left+' years').test(end||''), end);
+  ok('2: the end screen shows «Launched early — N years», and not the old «on schedule»', new RegExp('Launched early\\s*'+s.left+' years').test(end||'')&&!/on schedule|night/i.test(end||''), end);
   await shot('7-end-left');
-  // not ready: leaving loses the run exactly as at the Night
+  // not ready: v5.51 — a basic ark leaves instead of nobody
   await U.start('en',SEED+2); await U.pause(); await quiet(p);
   await p.evaluate(()=>{ LN.arkOpen=1; LN.nightSeen=true; LN.arkMark=3; LN.driveLvl=0; LN.night=LN.day+60; LNdraw() }); await U.clear(); await ark();
   await U.hold('#leaverow [data-hold]',1500); await p.waitForTimeout(300);
-  s=await p.evaluate(()=>({over:LN.over,sail:!LN.grounded&&(LN.boarded||0)>0,souls:LN.souls}));
-  ok('2: not ready — leaving ends the run without sailing (the Night\'s rule)', s.over==='night'&&!s.sail&&!s.souls, JSON.stringify(s));
-  ok('2: and the end screen still says how early', /Left before the Night\s*60 years/.test(await txt(p,'#noteL')||''), await txt(p,'#noteL'));
+  s=await p.evaluate(()=>({over:LN.over,sail:!LN.grounded&&(LN.boarded||0)>0,basic:!!LN.basic,boarded:LN.boarded}));
+  ok('2: not ready — leaving ends the run with a basic ark that carried people (v5.51)', s.over==='night'&&s.basic&&s.sail&&s.boarded>0, JSON.stringify(s));
+  ok('2: and the end screen says it was early', /Launched early\s*60 years/.test(await txt(p,'#noteL')||'')&&/Basic ark/.test(await txt(p,'#noteL')||''), await txt(p,'#noteL'));
 
   // ---- 3 lost parts
   await U.start('en',SEED); await U.pause(); await quiet(p);
