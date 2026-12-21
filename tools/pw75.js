@@ -39,10 +39,16 @@ const out=[]; const ok=(n,c,x)=>out.push((c?'PASS ':'FAIL ')+n+(x!==undefined?' 
   await U.clear(); m=await wait('mDoor'); await shot('t4-mDoor');
   ok('mDoor: the door past the last ring', m.msg==='mDoor'&&/only the door/i.test(m.tx||'')&&await ring(), JSON.stringify(m));
   await gotIt();
-  // mDark: after the door
+  // v5.51: after the door she says mCount (the countdown); mDark comes later, at the first ring_dark_near (a ring DARK_WARN years from going dark), not at the door
   await p.evaluate(()=>{ openDoor(LN); LNU.pf=null; LNdraw() }); await U.clear();
-  m=await wait('mDark'); await shot('t5-mDark');
-  ok('mDark: the rings go dark — the ring names say when', m.msg==='mDark'&&/go(es)? dark/i.test(m.tx||'')&&await ring(), JSON.stringify(m));
+  m=await wait('mCount'); await shot('t5-mCount');
+  ok('mCount: after the door — the clock counts the years until the ark leaves (v5.51)', m.msg==='mCount'&&/years until the ark leaves/i.test(m.tx||'')&&await ring(), JSON.stringify(m));
+  await gotIt();
+  const early=await p.evaluate(()=>{ for(let i=0;i<3;i++) LNdraw(); return LNI.tut().line });
+  ok('mDark: not told at the door — no ring is near its dark yet (v5.51)', early!=='mDark', early);
+  await p.evaluate(()=>{ const d=LN.door.dark[SECTORS.length-1]; LN.day=d-K.DARK_WARN-1; for(let i=0;i<3;i++){ tick(LN); LN.pauseNow=false } LNU.notes=[]; LNdraw() }); await U.clear();
+  m=await wait('mDark'); await shot('t6-mDark');
+  ok('mDark: a ring about to go dark (ring_dark_near) — the ring names say when', m.msg==='mDark'&&/goes? dark/i.test(m.tx||'')&&await ring(), JSON.stringify(m));
   await gotIt();
   const again=await p.evaluate(()=>{ for(let i=0;i<5;i++) LNdraw(); return LNI.tut().line });
   ok('each is told once', !again, again);

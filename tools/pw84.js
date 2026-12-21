@@ -108,6 +108,7 @@ async function run(b,vp){
   lr=await txt(p,'#leaverow');
   ok('2: the ark not ready — the red warning is there', /The ark launches in 60 years\.( [\d\s]+ people stay behind and are lost\.)? Not ready: only a basic ark would leave\./.test(lr||'')&&await p.evaluate(()=>!!document.querySelector('#leaverow .lw')), lr);
   await shot('5-leave-not-ready');
+  ok('2: after the door, not ready — the verdict says a basic ark, not «stays» next to the launch (v5.51)', await p.evaluate(()=>{ const t=(document.querySelector('#arkfate b')||{innerText:''}).innerText; return /basic ark/i.test(t)&&!/stays/i.test(t) }));
   // ready again: a short press does nothing, a long one leaves
   await p.evaluate(()=>{ LN.arkMark=0; LN.driveLvl=0; LNdraw() }); await ark();
   ok('2: the drive ready but no ring of pods — the verdict is still «stays», so the warning stays too (main session, 07.12)', await p.evaluate(()=>{ const f=document.querySelector('#arkfate'); return !f.classList.contains('ok')&&!!document.querySelector('#leaverow .lw')&&document.querySelector('#leaverow [data-hold]').classList.contains('red') }));

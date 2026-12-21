@@ -23,7 +23,7 @@ const out=[]; const ok=(n,c,x)=>out.push((c?'PASS ':'FAIL ')+n+(x!==undefined?' 
     const s1=await p.evaluate(()=>{ LN.safe=true; LN.sig={hub:1,ark:1,drive:1}; GOD.maxAll(); while(SECTORS.length<3) openSector(LN);
       for(let i=0;i<3;i++){ tick(LN); LN.pauseNow=false } LN.nightSeen=true; LNU.notes=[]; LNdraw();
       const hd=document.querySelector('.yr.night'); return {known:nightKnown(LN), night:LN.night, mark:LN.arkMark, hd:hd&&hd.textContent, buy:arkBuy(LN,1), rings:arkRings(LN)} });
-    ok('1'+tag+': ring III opens the ark with no date — the top says ????, ring 1 of the ark is bought before the door', s1.known&&!s1.night&&/\?\?\?\?/.test(s1.hd||'')&&s1.buy==='ok'&&s1.rings===1, JSON.stringify(s1));
+    ok('1'+tag+': ring III opens the ark with no date — v5.51: the top says ARK PROGRAM and the ark level (no ????), ring 1 of the ark is bought before the door', s1.known&&!s1.night&&/ark program/i.test(s1.hd||'')&&!/\?\?\?\?|night/i.test(s1.hd||'')&&s1.buy==='ok'&&s1.rings===1, JSON.stringify(s1));
     // 2: the last ring, the door
     await p.evaluate(()=>{ LN.driveLvl=5; LN.gen=5; ensureGen(5); GOD.maxAll(); while(SECTORS.length<K.RING_LAST) openSector(LN);
       const w=PLANETS.filter(q=>q.sec<2&&q.kind!=='works').sort((a,b)=>a.dist-b.dist).slice(0,8); w.forEach(q=>{ LNU.win=q.id; GOD.settle(); LNU.win=null });
@@ -31,7 +31,7 @@ const out=[]; const ok=(n,c,x)=>out.push((c?'PASS ':'FAIL ')+n+(x!==undefined?' 
     await p.waitForTimeout(400); await p.evaluate(()=>LNdraw()); await p.waitForTimeout(200);
     const rb=await p.evaluate(()=>{ const e=document.getElementById('ringbtn'), bt=e&&e.querySelector('.b'); return {vis:!!e&&!e.hidden, door:!!bt&&bt.classList.contains('door'), txt:e&&e.textContent, sv:canSurvey(LN), cd:canDoor(LN)} });
     await U.clear(); await p.waitForTimeout(200); await shot(p,'d1-door-on-chart'+tag);
-    ok('2'+tag+': past ring VII there is no survey («last») — the chart holds the door: «Only the Night»', rb.vis&&rb.door&&/only the night/i.test(rb.txt||'')&&rb.sv==='last'&&rb.cd==='ok', JSON.stringify(rb));
+    ok('2'+tag+': past ring VII there is no survey («last») — the chart holds the door: «The door / Open the door» (v5.51)', rb.vis&&rb.door&&/the door/i.test(rb.txt||'')&&/open the door/i.test(rb.txt||'')&&!/night/i.test(rb.txt||'')&&rb.sv==='last'&&rb.cd==='ok', JSON.stringify(rb));
     await U.tap('#ringbtn .b.door'); await p.waitForTimeout(300);
     const w=await p.evaluate(()=>{ const e=document.querySelector('.win.door'); if(!e) return null; const r=e.getBoundingClientRect(); return {txt:e.textContent, checks:e.querySelectorAll('.ock').length, inScr:r.left>=-1&&r.right<=innerWidth+1&&r.top>=-1, hold:!!document.getElementById('doorhold')} });
     await shot(p,'d2-door-window'+tag,'.win.door');
@@ -41,8 +41,8 @@ const out=[]; const ok=(n,c,x)=>out.push((c?'PASS ':'FAIL ')+n+(x!==undefined?' 
     ok('2'+tag+': a press alone does nothing', !n0, n0);
     const hb=await (await p.$('#doorhold')).boundingBox(); await p.mouse.move(hb.x+hb.width/2,hb.y+hb.height/2); await p.mouse.down(); await p.waitForTimeout(800);
     await shot(p,'d3-door-holding'+tag,'.win.door'); await p.waitForTimeout(1500); await p.mouse.up(); await p.waitForTimeout(400);
-    const n1=await p.evaluate(()=>{ LNU.notes=[]; LNdraw(); const hd=document.querySelector('.yr.night b'); return {night:LN.night, day:LN.day, door:LN.door&&LN.door.at, win:LNU.win, hd:hd&&hd.textContent} });
-    ok('2'+tag+': held ~2 s — the door is open: the Night dated '+'DOOR_YEARS ahead, the window closed, the year on top', n1.night===n1.day+500&&n1.door===n1.day&&!n1.win&&n1.hd===String(n1.night), JSON.stringify(n1));
+    const n1=await p.evaluate(()=>{ LNU.notes=[]; LNdraw(); const hd=document.querySelector('.yr.night b'), t=document.querySelector('.yr.night'); return {night:LN.night, day:LN.day, door:LN.door&&LN.door.at, win:LNU.win, hd:hd&&hd.textContent, tx:t&&t.textContent} });
+    ok('2'+tag+': held ~2 s — the door is open: the launch dated '+'DOOR_YEARS ahead, the window closed, the top says LAUNCH IN {years left} and the year (v5.51)', n1.night===n1.day+500&&n1.door===n1.day&&!n1.win&&n1.hd===String(n1.night-n1.day)&&/launch in/i.test(n1.tx||'')&&new RegExp('year\\s*'+n1.night).test(n1.tx||''), JSON.stringify(n1));
     if(!tag){
       // 3: the rings say when they go dark; a world and a hull on ring VII
       await p.evaluate(()=>{ LNU.pop=null; LN.nightSeen=true; LNdraw() }); await p.waitForTimeout(300);

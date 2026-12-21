@@ -89,9 +89,9 @@ const out=[]; const ok=(n,c,x)=>out.push((c?'PASS ':'FAIL ')+n+(x!==undefined?' 
   ok('objective: the first ark ring, no convoy yet', now.indexOf('o_ark')>=0&&now.indexOf('o_convoy')<0, now.join(' '));
   await U.tap('#cards .ocard');
   tx=await p.innerText('#goals');
-  ok('journal: the Night with its year, wake and sleep on', /the night/i.test(tx)&&/year \d+/i.test(tx)&&/wake/i.test(tx)&&/sleep on/i.test(tx), tx.replace(/\n/g,' | ').slice(0,500));
+  ok('journal: the launch with its year, wake and sleep on (v5.51: «Launch / Year N», no Night)', /launch/i.test(tx)&&!/night/i.test(tx)&&/year \d+/i.test(tx)&&/wake/i.test(tx)&&/sleep on/i.test(tx), tx.replace(/\n/g,' | ').slice(0,500));
   ok('journal: three checks — pods, convoy, ark drive; not red three thousand years before the Night', await p.evaluate(()=>document.querySelectorAll('#goals .ock').length===3&&document.querySelectorAll('#goals .ock.yet').length===3));
-  ok('journal: what is done, newest first', /drive ii/i.test(tx)&&/ring surveyed/i.test(tx)&&/the night dated/i.test(tx), tx.replace(/\n/g,' | ').slice(-300));
+  ok('journal: what is done, newest first', /drive ii/i.test(tx)&&/ring surveyed/i.test(tx)&&/launch set: year/i.test(tx), tx.replace(/\n/g,' | ').slice(-300));
   await shot('5-journal-night');
   const arkI=await p.evaluate(()=>objectives(LN).now.findIndex(o=>o.code==='o_ark'));
   await U.tap('#goals [data-act="goal"][data-v="'+arkI+'"]');

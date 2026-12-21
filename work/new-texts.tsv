@@ -1464,3 +1464,4 @@ UI	ax_ti_mLaunch	Launching early
 UI	ax_ark_drive	The Generation {g} drive is done, so the ark can cross; pods and the convoy decide who wakes.	
 UI	ax_doomsday	{n} years to launch, and Earth is queuing for pods — count who is still at home.	
 UI	ax_last_flight	That hull cannot be back before the launch, so whoever it carries stays out there.	
+UI	u_arkBasicV	ONLY A BASIC ARK	
