@@ -113,3 +113,6 @@
 - Интерфейс (следом, одна сессия на `ui.js`): перенос макета v4 в игру — карточка цели ударов 1–2, мигание, Александра (объяснения, реплики, «…», список в меню, выключатель), тексты в таблицу.
 - Переходное решение Claude, ждёт оценки: шаги старого помощника после удара 2 (детали, Tech, кольцо 2, Ночь) пока остаются со своими текстами, но идут тем же окном Александры без кнопки GOT IT — до дизайна ударов 3–5.
 - Не входит: удары 3–5, первая встреча с Ночью.
+
+## 21.12.2026 — Nikita: "Intro only in Godot"
+Order: close v5.51 (no-Night) in HTML → mechanics table in Notion (design; Nikita edits) → the new intro is built from the table only in the Godot port. The HTML build gets bug fixes only; testers keep the v5.50 intro until Godot is playable.
