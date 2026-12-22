@@ -1118,7 +1118,7 @@ var K={
   QUOTA_PERIOD:40,
   Q_METAL:55, Q_FOOD:45, Q_PARTS:26, Q_PARTS_FROM:5, Q_GROW_M:1.105, Q_GROW_F:1.115, Q_GROW_P:1.12,
   EARTH_DECAY:0.96,
-  EARTH_METAL:3.2, EARTH_FOOD:4.3, EARTH_FUEL:1.6, EARTH_PEOPLE:2.0,   // v4.8 (Nikita, 27.09, run 468256117: people stuck at ~80 from year 1400, 14 worlds, cannot expand) 1.5 → 2.0
+  EARTH_METAL:1.6, EARTH_FOOD:4.3, EARTH_FUEL:1.6, EARTH_PEOPLE:2.0,   // v4.8 (Nikita, 27.09, run 468256117: people stuck at ~80 from year 1400, 14 worlds, cannot expand) 1.5 → 2.0
   EARTH_CREW:70,       // hands at home that give Earth its baseline output
   /* v3.3 (Nikita, 22.09: "людей как-то копится много, будто бы они нафиг не нужны").
      Earth's output used to cap at x1.55, which is reached at 260 hands; his run
@@ -1502,7 +1502,7 @@ function newGame(seed){
   seed = seed||((Math.random()*1e9)|0);
   var G={
     seed:seed, rnd:mulberry32(seed), day:0, over:null,
-    earth:{metal:430, food:230, fuel:240, parts:0, people:128, lost:0, lostCrew:0,
+    earth:{metal:70, food:230, fuel:240, parts:0, people:128, lost:0, lostCrew:0,
            pMetal:K.EARTH_METAL, pFood:K.EARTH_FOOD, pFuel:K.EARTH_FUEL},
     colonies:{}, ships:[], orders:{offer:[],on:null}, log:[], nextShip:1, nextMissing:1, opened:{food:0},   // v4.34: the day each resource was first met (openRes)
     driveLvl:0, gen:0, drive:null, driveWork:0, sectors:0, dismissed:{}, actions:[], ghost:{}, settled:{},
@@ -1522,7 +1522,7 @@ function startHull(G){ var s={id:G.nextShip++,hull:0,cap:HULLS[0].cap,crew:HULLS
   G.ships.push(s); return s }
 /* v5.50 (Nikita 14.12, 17.12): the second hull. The first food delivered to Earth from a colony brings one more hull of the starting class to the pier,
    free, once per game. Its crew is taken from Earth's people exactly as the start hull's is (so the pier is manned and Earth pays in people, not the gift). */
-function hull2Gift(G){ if(G.hull2Given!==false||!(G.delivered.food>0)) return null;
+function hull2Gift(G){ return null; if(G.hull2Given!==false||!(G.delivered.food>0)) return null;
   G.hull2Given=true; G.earth.people-=HULLS[0].crew; fl(G,'people.crew',-HULLS[0].crew); var s=startHull(G); log(G,'hull_gift'); return s }
 
 /* reach = live settlements. The relay used to add +2; it is gone (Nikita, 23.09: orders no longer carry anything, so halving lag bought nothing). */
@@ -3810,7 +3810,7 @@ function wmark(kind,on,sz){ sz=sz||14; var m=WMARK[kind].replace('/>',on?' fill=
 var U={tut:tutBlank(), hist:[], wtab:'world', ttab:'over', lang:'en', langPicked:false, menu:false, speed:2, paused:false, acc:0, last:0, ff:false,
   tab:null, win:null, pop:null, filter:'all', addTab:'free', who:{}, scrapArm:null, focus:null, notes:[], ovlOff:false};
 var G=null;
-function can(k){ return !U.tut.lock||!!U.tut.open[k] }
+function can(k){ if(k==='yard'&&typeof MM!=='undefined'&&MM) return !!MM.done; return !U.tut.lock||!!U.tut.open[k] }
 function T(k,p){ var s=(L[U.lang][k]!==undefined?L[U.lang][k]:k); return fill(s,p) }
 var YRS={en:['year','years','years'],ru:['год','года','лет']};
 function yrs(n){ n=Math.abs(Math.round(+n||0)); var a=YRS[U.lang]||YRS.en;
@@ -5026,7 +5026,7 @@ function drawRes(){ var E=G.earth, nd=G.need||earthNeed(G), h='';
     var t=k==='people'?peopleRate():trend(k), tt='';
     if(t!==null){ var up=t>=0.05, dn=t<=-0.05; tt='<span class="'+(up?'up':(dn?'dn':'fl'))+'">'+(up?'▲ +':(dn?'▼ −':'— '))+Math.abs(t).toFixed(1)+esc(T('u_perYr'))+'</span>' }
     var bad=(k==='food'&&(G.hungry||E.food/Math.max(0.1,nd.food)<25))||(k==='metal'&&(G.cold||E.metal/Math.max(0.1,nd.metal)<25))||(k==='fuel'&&E.fuel<30);
-    var fc=k==='food'?(G.foodFc||(G.day<200?foodForecast(G):null)):null, ends=fc?'<em>'+esc(fill(T('u_ends'),{y:fc.y}))+'</em>':'';   // v4.36: the core forecasts from year 200; the strip shows the end from year 0
+    var fc=k==='food'?(G.foodFc||(G.day<200?foodForecast(G):null)):null, ends=false&&fc?'<em>'+esc(fill(T('u_ends'),{y:fc.y}))+'</em>':'';   // v4.36: the core forecasts from year 200; the strip shows the end from year 0
     if(k==='food'&&(!fc||fc.n>K.FOOD_HORIZON)&&IM.beat===2&&(G.delivered.food||0)>0){ var tg_=trend('food'); ends='<em class="imgrow'+(Date.now()<IM.flash?' fl':'')+'">'+esc(tg_!==null&&tg_>0.05?fill(T('im_fedUp'),{t:tg_.toFixed(1)}):T('im_fed'))+'</em>' }   // v5.50: in beat 2 the red ENDS turns into the green number once food is home
     if(k==='people'){ var bx=birthX(); ends='<em style="color:'+birthCol(bx)+'" title="'+attr(fill(T('u_birthsHint'),{lo:birthTxt(K.FED_MIN),hi:birthTxt(K.FED_MAX),n:K.FED_YEARS,y:Math.floor(E.food/Math.max(0.1,nd.food||1))}))+'">'+esc(fill(T('u_birthTop'),{x:birthTxt(bx)}))+'</em>' }
     h+='<div class="rc'+(bad?' bad':'')+(U.gtick&&U.gtick[k]>Date.now()?' tk':'')+(U.pop==='flow:'+k?' on':'')+'" data-r="'+k+'" data-act="pop" data-v="flow:'+k+'"><small>'+resIc(k,13)+esc(T(k).toUpperCase())+ends+'</small><b style="color:'+C[k]+'">'+num(E[k])+'</b>'+tt+'</div>' });
@@ -5779,7 +5779,7 @@ var EXP=[
 var MM={mine:null,started:false,landed:false,done:false,t0:0,day0:0,sp0:0,flight:null,filler:!/[?&]filler=0/.test(location.search),fillT:0,log:[]};
 window.LNMM=MM;
 document.addEventListener('click',function(e){ var t=e.target; if(t&&t.closest&&t.closest('#ovl [data-act="who"]')) MM.shipTapped=true },true);   // the ship row was pressed (the panel pre-selects the only hull, so the choice itself is not a signal)
-var MMX={need:'We need metal. One ship is not enough.', start:'Start from your first world.', ship:'This is our ship.', send:'Send it with the settlers.',
+var MMX={need:"Earth's own mines are almost dry. We need a new one.", start:'Start from your first world.', ship:'This is our ship.', send:'Send it with the settlers.',
   time:'Start time here. Adjust speed also here.', filler:'Faster time, faster metal.', landed:'We landed. The ship flies home first.', home:'The ship is home. Open the mine.', line:'Put the ship on a line. It carries the metal home.',
   wait:'The mine works by itself. The ship brings the metal.', first:'First metal is home.'};
 function mmBad(){ return 'A new hull costs '+HULLS[0].metal+' metal.' }

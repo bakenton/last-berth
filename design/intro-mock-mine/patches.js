@@ -7,7 +7,7 @@ const MM=String.raw`
 var MM={mine:null,started:false,landed:false,done:false,t0:0,day0:0,sp0:0,flight:null,filler:!/[?&]filler=0/.test(location.search),fillT:0,log:[]};
 window.LNMM=MM;
 document.addEventListener('click',function(e){ var t=e.target; if(t&&t.closest&&t.closest('#ovl [data-act="who"]')) MM.shipTapped=true },true);   // the ship row was pressed (the panel pre-selects the only hull, so the choice itself is not a signal)
-var MMX={need:'We need metal. One ship is not enough.', start:'Start from your first world.', ship:'This is our ship.', send:'Send it with the settlers.',
+var MMX={need:"Earth's own mines are almost dry. We need a new one.", start:'Start from your first world.', ship:'This is our ship.', send:'Send it with the settlers.',
   time:'Start time here. Adjust speed also here.', filler:'Faster time, faster metal.', landed:'We landed. The ship flies home first.', home:'The ship is home. Open the mine.', line:'Put the ship on a line. It carries the metal home.',
   wait:'The mine works by itself. The ship brings the metal.', first:'First metal is home.'};
 function mmBad(){ return 'A new hull costs '+HULLS[0].metal+' metal.' }
@@ -50,8 +50,14 @@ function mmSeeded(k,fn){ return fn }
 `;
 
 module.exports={
- 'core.js':[],
+ 'core.js':[   // Godot spec 21-22.12 (Nikita): start metal 70, Earth's own metal 1.6, no second-hull gift
+  ['earth:{metal:430,','earth:{metal:70,'],
+  ['EARTH_METAL:3.2,','EARTH_METAL:1.6,'],
+  ['function hull2Gift(G){','function hull2Gift(G){ return null;']
+ ],
  'ui.js':[
+  ["ends=fc?'<em>'","ends=false&&fc?'<em>'"],   // no ENDS sign on rations (Nikita 21.12: 'delete this sign')
+  ['function can(k){ return','function can(k){ if(k===\'yard\'&&typeof MM!==\'undefined\'&&MM) return !!MM.done; return'],   // Yard closed until the mine guide is done (intro only)
   ['G=newGame(seed||undefined); tutNew();','G=newGame(seed||'+SEED+'); tutNew();'],
   // the first world is the nearest free MINE (was: farm); the beat-1 send guard follows (imOkFarm)
   ["function imFarms(){ return ringFree(0,'farm') }","function imFarms(){ return ringFree(0,'mine') }"],

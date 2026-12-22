@@ -28,7 +28,9 @@ const watchdog=()=>{ window.__w={bad:[],keys:{}}; setInterval(()=>{ const W=wind
   ok(await H.waitRingOn(W),'step 1: the ring blinks on the first world (a mine in ring I): '+mine);
   ok(await H.nBlink()===1,'step 1: exactly one blinking target');
   ok(await p.evaluate(m=>PLANETS.find(q=>q.id===m).kind==='mine'&&PLANETS.find(q=>q.id===m).sec===0,mine),'step 1: that world is a mine in sector 0');
-  let a=await H.waitAlex(/need metal/i,3000); ok(/We need metal\. One ship is not enough\./.test(a),'step 1: Alexandra: '+a);
+  let a=await H.waitAlex(/almost dry/i,3000); ok(/Earth's own mines are almost dry\. We need a new one\./.test(a),'step 1: Alexandra: '+a);
+  ok(await p.evaluate(()=>Math.round(LN.earth.metal)===70&&K.EARTH_METAL===1.6),'step 1: Earth starts with 70 metal, own output 1.6');
+  ok(await p.evaluate(()=>!document.querySelector('.tab[data-v="yard"]')),'step 1: the Yard tab is closed');
   a=await H.waitAlex(/Start from your first world/,8000); ok(/Start from your first world\./.test(a),'step 1: then Alexandra: '+a);
   ok(await p.evaluate(()=>getComputedStyle(document.getElementById('alexFrame')).display==='none'),'step 1: no second outline besides the blinking ring');
   ok(await H.ringOn(W),'step 1: ring still on the world while she speaks');
@@ -76,6 +78,7 @@ const watchdog=()=>{ window.__w={bad:[],keys:{}}; setInterval(()=>{ const W=wind
   const t6=Date.now(); for(let i=0;i<900;i++){ if(await p.evaluate(()=>LN.delivered.metal>0)) break; await wait(100); if(i===60) await H.tap('#top [data-act="spd"][data-v="4"]').catch(()=>{}) }
   console.log('   line trip to first metal home: '+((Date.now()-t6)/1000).toFixed(1)+' s (x4 after the first 6 s)');
   ok(await p.evaluate(()=>LN.delivered.metal>0),'step 6: first metal delivered to Earth (delivered '+Math.round(await p.evaluate(()=>LN.delivered.metal))+')');
+  { let y=false; for(let i=0;i<30&&!y;i++){ y=await p.evaluate(()=>!!document.querySelector('.tab[data-v="yard"]')); if(!y) await wait(100) } ok(y,'step 6: the Yard tab opens after the first metal'); }
   await wait(600); ok(await p.evaluate(()=>document.getElementById('mmEnd').className==='on'&&/beat 1 done/i.test(document.getElementById('mmEnd').innerText)),'step 6: the end card "Beat 1 done"'); await shot('step-6');
   const W2=await p.evaluate(()=>window.__w); ok(W2.bad.length===0,'no old helper / voice / tutorial window / modal at any moment ('+JSON.stringify(W2.bad.slice(0,2))+')');
   const stray=Object.keys(W2.keys).filter(k=>!MOCK_KEYS.includes(k)); ok(stray.length===0,'Alexandra said only mock lines (stray keys: '+stray.join(',')+')');
